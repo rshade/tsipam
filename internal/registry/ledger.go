@@ -10,8 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rshade/tsacl/pkg/ipcalc"
-
 	"github.com/rshade/tsipam/internal/diagnostics"
 )
 
@@ -149,13 +147,17 @@ func (l *Ledger) ReserveSiteID(
 	return id, site, resultMetadata, changed, nil
 }
 
-// ReleaseSiteID removes id. An absent id in an existing registry is a no-op.
+// ReleaseSiteID removes id, unless a space maps it. An absent id in an existing
+// registry is a no-op.
 func (l *Ledger) ReleaseSiteID(ctx context.Context, tailnet, id string) (string, bool, error) {
 	id, err := NormalizeSiteID(id)
 	if err != nil {
 		return "", false, err
 	}
 	changed, err := l.release(ctx, tailnet, "releasing site ID "+id, "site-ID", func(tx Tx) (bool, error) {
+		if mappedErr := refuseMappedSiteID(tx, id); mappedErr != nil {
+			return false, mappedErr
+		}
 		return tx.DeleteSiteID(id)
 	})
 	if err != nil {
@@ -193,170 +195,6 @@ func (l *Ledger) ListSiteIDs(ctx context.Context, tailnet string) ([]SiteIDEntry
 		return entries[i].ID < entries[j].ID
 	})
 	return entries, nil
-}
-
-// ReserveSubnetPool reserves cidr for site, creating the registry when needed.
-func (l *Ledger) ReserveSubnetPool(
-	ctx context.Context, tailnet, cidr, site string, metadata ReservationMetadata,
-) (string, string, ReservationMetadata, bool, error) {
-	cidr, err := NormalizeSubnetCIDR(cidr)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	site, err = NormalizeSiteName(site)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	metadata, err = normalizeMetadata(metadata)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-
-	var (
-		changed        bool
-		resultMetadata ReservationMetadata
-		event          string
-	)
-	err = l.store.Update(l.after(ctx, &event), tailnet, TxOptions{
-		CreateIfMissing: true,
-		Require:         []MapKind{MapSubnetPools},
-		Action:          ActionReserve,
-		Now:             l.now,
-	}, func(tx Tx) error {
-		pools, readErr := tx.SubnetPools()
-		if readErr != nil {
-			return readErr
-		}
-		existing, exists := pools[cidr]
-		if conflictErr := checkSubnetPoolConflict(existing, exists, pools, cidr, site); conflictErr != nil {
-			return conflictErr
-		}
-		newEntry, unchanged := resolveReservationEntry(existing, exists, site, metadata, l.now)
-		if unchanged {
-			resultMetadata = existing.ReservationMetadata
-			event = "subnet-pool reservation already present"
-			return nil
-		}
-		if putErr := tx.PutSubnetPool(cidr, newEntry); putErr != nil {
-			return fmt.Errorf("reserving subnet CIDR %s: %w", cidr, putErr)
-		}
-		changed = true
-		resultMetadata = newEntry.ReservationMetadata
-		event = "subnet-pool reservation written"
-		return nil
-	})
-	if err = wrapCommit(err, "reserving subnet CIDR %s: %w", cidr); err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	return cidr, site, resultMetadata, changed, nil
-}
-
-// AllocateSubnetPool reserves the first free size-bit child of pool for site.
-func (l *Ledger) AllocateSubnetPool(
-	ctx context.Context,
-	tailnet, pool string,
-	size int,
-	site string,
-	liveTaken []string,
-	metadata ReservationMetadata,
-) (string, string, ReservationMetadata, bool, error) {
-	poolPrefix, err := NormalizeAllocationPool(pool, size)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	taken, err := parseLiveTaken(liveTaken)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	site, err = NormalizeSiteName(site)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	metadata, err = normalizeMetadata(metadata)
-	if err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-
-	var (
-		cidr           string
-		resultMetadata ReservationMetadata
-		changed        bool
-		event          string
-	)
-	err = l.store.Update(l.after(ctx, &event), tailnet, TxOptions{
-		CreateIfMissing: true,
-		Require:         []MapKind{MapSubnetPools},
-		Action:          ActionAllocate,
-		Now:             l.now,
-	}, func(tx Tx) error {
-		pools, readErr := tx.SubnetPools()
-		if readErr != nil {
-			return readErr
-		}
-		if replay, ok := findTicketReplay(pools, poolPrefix, site, metadata.Ticket); ok {
-			cidr = replay.CIDR
-			resultMetadata = replay.ReservationMetadata
-			event = "subnet-pool allocation replayed by ticket"
-			return nil
-		}
-		for reserved := range pools {
-			prefix, parseErr := netip.ParsePrefix(reserved)
-			if parseErr != nil {
-				return fmt.Errorf("stored subnet CIDR %s: %w", reserved, parseErr)
-			}
-			taken = AppendTaken(taken, prefix)
-		}
-		block, ok := ipcalc.NextFree(poolPrefix, size, taken)
-		if !ok {
-			return &SubnetPoolExhaustedError{Pool: poolPrefix.String(), Size: size}
-		}
-		cidr = block.String()
-		newEntry, _ := resolveReservationEntry(Entry{}, false, site, metadata, l.now)
-		if putErr := tx.PutSubnetPool(cidr, newEntry); putErr != nil {
-			return fmt.Errorf("allocating subnet CIDR %s: %w", cidr, putErr)
-		}
-		changed = true
-		resultMetadata = newEntry.ReservationMetadata
-		event = "subnet-pool allocation written"
-		return nil
-	})
-	if err = wrapCommit(err, "allocating subnet CIDR %s: %w", cidr); err != nil {
-		return "", "", ReservationMetadata{}, false, err
-	}
-	return cidr, site, resultMetadata, changed, nil
-}
-
-// ReleaseSubnetPool removes cidr. An absent reservation is a no-op.
-func (l *Ledger) ReleaseSubnetPool(ctx context.Context, tailnet, cidr string) (string, bool, error) {
-	cidr, err := NormalizeSubnetCIDR(cidr)
-	if err != nil {
-		return "", false, err
-	}
-	changed, err := l.release(ctx, tailnet, "releasing subnet CIDR "+cidr, "subnet-pool", func(tx Tx) (bool, error) {
-		return tx.DeleteSubnetPool(cidr)
-	})
-	if err != nil {
-		return "", false, err
-	}
-	return cidr, changed, nil
-}
-
-// ListSubnetPools returns reservations sorted by network address.
-func (l *Ledger) ListSubnetPools(ctx context.Context, tailnet string) ([]SubnetPoolEntry, error) {
-	var pools map[string]Entry
-	err := l.store.View(ctx, tailnet, TxOptions{Require: []MapKind{MapSubnetPools}}, func(snap Snapshot) error {
-		var readErr error
-		pools, readErr = snap.SubnetPools()
-		if readErr != nil {
-			return readErr
-		}
-		l.logLoaded(snap, false)
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return sortedSubnetPoolEntries(pools), nil
 }
 
 // ReserveServiceAddress reserves an IPv4 host for a service.
@@ -587,32 +425,20 @@ func (l *Ledger) ListUDPPorts(ctx context.Context, tailnet, site string) ([]UDPP
 	return entries, nil
 }
 
-// LoadForPlanning reads the maps plan and check compare. It does not create
-// a missing registry. UDP-port validation stays isolated from this read.
-func (l *Ledger) LoadForPlanning(ctx context.Context, tailnet string) (Allocations, error) {
-	var out Allocations
-	err := l.store.View(ctx, tailnet, TxOptions{Require: []MapKind{
-		MapSiteIDs, MapSubnetPools, MapServiceAddresses,
-	}}, func(snap Snapshot) error {
-		var readErr error
-		if out.SiteIDs, readErr = snap.SiteIDs(); readErr != nil {
-			return readErr
-		}
-		if out.SubnetPools, readErr = snap.SubnetPools(); readErr != nil {
-			return readErr
-		}
-		out.ServiceAddresses, readErr = snap.ServiceAddresses()
-		return readErr
-	})
-	if err != nil {
-		return Allocations{}, err
-	}
-	return out, nil
-}
-
 func (l *Ledger) release(
 	ctx context.Context,
 	tailnet, prefix, diagnosticName string,
+	deleteFn func(Tx) (bool, error),
+) (bool, error) {
+	return l.remove(ctx, tailnet, ActionRelease, prefix, diagnosticName+" reservation", deleteFn)
+}
+
+// remove runs a deletion and records what came of it.
+func (l *Ledger) remove(
+	ctx context.Context,
+	tailnet string,
+	action Action,
+	prefix, diagnosticName string,
 	deleteFn func(Tx) (bool, error),
 ) (bool, error) {
 	var (
@@ -620,7 +446,7 @@ func (l *Ledger) release(
 		event   string
 	)
 	err := l.store.Update(l.after(ctx, &event), tailnet, TxOptions{
-		Action: ActionRelease,
+		Action: action,
 		Now:    l.now,
 	}, func(tx Tx) error {
 		var delErr error
@@ -630,11 +456,11 @@ func (l *Ledger) release(
 		}
 		switch {
 		case repaired(tx):
-			event = diagnosticName + " reservation removed by raw-key repair"
+			event = diagnosticName + " removed by raw-key repair"
 		case changed:
-			event = diagnosticName + " reservation removed"
+			event = diagnosticName + " removed"
 		default:
-			event = diagnosticName + " reservation already absent"
+			event = diagnosticName + " already absent"
 		}
 		return nil
 	})
@@ -660,9 +486,21 @@ func (l *Ledger) logLoaded(snap Snapshot, includeUDP bool) {
 	diagnostics.Debug(l.logger, "registry loaded", args...)
 }
 
+// isRefusal reports a rule's own answer, which is complete as it stands.
+func isRefusal(err error) bool {
+	if _, inUse := errors.AsType[*InUseError](err); inUse {
+		return true
+	}
+	_, invalid := errors.AsType[*InvalidInputError](err)
+	return invalid
+}
+
 // prefixMutation adds the operation prefix to a patch failure. Fail-closed
 // and repair messages already carry their final text.
 func prefixMutation(prefix string, err error) error {
+	if isRefusal(err) {
+		return err
+	}
 	if err == nil || strings.HasPrefix(err.Error(), "cannot determine whether") ||
 		strings.HasPrefix(err.Error(), "repairing ") {
 		return err

@@ -25,6 +25,7 @@ func (s *Service) ListHistory(ctx context.Context, p *ipam.ListHistoryPayload) (
 		out[i] = &ipam.RegistryEvent{
 			At: event.At, Action: string(event.Action), Kind: event.Kind.String(), Key: event.Key,
 			Site: nonEmptyPtr(event.Site), Actor: nonEmptyPtr(event.Actor),
+			Tenant: nonEmptyPtr(event.Tenant), Space: nonEmptyPtr(event.Space),
 			Before: eventValue(event.Before), After: eventValue(event.After),
 		}
 	}
@@ -55,8 +56,8 @@ func eventValue(value *registry.EventValue) *ipam.RegistryEventValue {
 		return nil
 	}
 	return &ipam.RegistryEventValue{
-		Target: value.Target,
-		Owner:  nonEmptyPtr(value.Owner), Description: nonEmptyPtr(value.Description),
+		Target: value.Target, Usage: nonEmptyPtr(value.Usage),
+		Owner: nonEmptyPtr(value.Owner), Description: nonEmptyPtr(value.Description),
 		Ticket: nonEmptyPtr(value.Ticket), ReservedAt: nonEmptyPtr(value.ReservedAt),
 	}
 }

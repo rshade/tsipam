@@ -1,0 +1,12 @@
+2026-03-01T00:00:00Z	reserve	subnet_pool	10.30.0.0/24	-	-	hq-vpc owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com
+2026-03-01T00:00:00Z	release	subnet_pool	10.0.0.0/24	-	Berlin owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	-	user:carol@example.com	tenant=globex	space=corp
+2026-03-01T00:00:00Z	reserve	subnet_pool	10.0.0.0/24	-	-	Berlin owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com	tenant=globex	space=corp
+2026-03-01T00:00:00Z	reserve	subnet_pool	10.0.0.0/24	-	Boston owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	Boston usage=external owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com	tenant=acme	space=corp
+2026-03-01T00:00:00Z	reserve	subnet_pool	10.0.0.0/24	-	-	Boston owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com	tenant=acme	space=corp
+2026-03-01T00:00:00Z	unmap	site_mapping	3	-	Boston	-	user:carol@example.com	tenant=acme	space=corp
+2026-03-01T00:00:00Z	map	site_mapping	3	-	-	Boston	user:carol@example.com	tenant=acme	space=corp
+2026-03-01T00:00:00Z	reserve	site_id	3	-	-	hq-vpc owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com
+2026-03-01T00:00:00Z	reserve	address_space	corp	-	-	-	user:carol@example.com	tenant=globex
+2026-03-01T00:00:00Z	reserve	tenant	globex	-	-	-	user:carol@example.com
+2026-03-01T00:00:00Z	reserve	address_space	corp	-	-	owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com	tenant=acme
+2026-03-01T00:00:00Z	reserve	tenant	acme	-	-	owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z	user:carol@example.com

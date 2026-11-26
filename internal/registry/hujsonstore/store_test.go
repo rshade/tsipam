@@ -262,7 +262,7 @@ func TestListAndPlanningDebugAttributes(t *testing.T) {
 	}
 	assertLoadedAttrs(t, logger.events, true)
 	logger.reset()
-	if _, err := ledger.ListSubnetPools(ctx, tailnet); err != nil {
+	if _, err := ledger.ListSubnetPools(ctx, tailnet, registry.SpaceRef{}); err != nil {
 		t.Fatal(err)
 	}
 	assertLoadedAttrs(t, logger.events, false)

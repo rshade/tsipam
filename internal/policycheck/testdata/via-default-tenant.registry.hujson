@@ -1,0 +1,1 @@
+{"tenants": {"default": {"addressSpaces": {"lab": {"sites": {"3": "Boston"}, "subnetPools": {"10.0.0.0/24": {"site": "Boston"}}}}}}}

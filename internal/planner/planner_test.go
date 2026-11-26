@@ -21,7 +21,22 @@ var updateGolden = flag.Bool("update", false, "update planner golden reports")
 
 func TestCompareAllocations(t *testing.T) {
 	t.Parallel()
-	raw, err := os.ReadFile(filepath.Join("testdata", "allocations.registry.hujson"))
+	assertFixtureGolden(t, "allocations")
+}
+
+func TestCompareSpaceFixtures(t *testing.T) {
+	t.Parallel()
+	for _, stem := range []string{"tenants", "two-sites", "external", "attribution"} {
+		t.Run(stem, func(t *testing.T) {
+			t.Parallel()
+			assertFixtureGolden(t, stem)
+		})
+	}
+}
+
+func assertFixtureGolden(t *testing.T, stem string) {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", stem+".registry.hujson"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +50,7 @@ func TestCompareAllocations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	inventory, err := os.ReadFile(filepath.Join("testdata", "allocations.inventory.json"))
+	inventory, err := os.ReadFile(filepath.Join("testdata", stem+".inventory.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,17 +63,17 @@ func TestCompareAllocations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertReportGolden(t, got)
+	assertReportGolden(t, stem, got)
 	slices.Reverse(live.Devices)
 	slices.Reverse(live.Services)
 	reordered, err := planner.Compare(reg, live)
 	if err != nil {
 		t.Fatal(err)
 	}
-	assertReportGolden(t, reordered)
+	assertReportGolden(t, stem, reordered)
 }
 
-func assertReportGolden(t *testing.T, report planner.Report) {
+func assertReportGolden(t *testing.T, stem string, report planner.Report) {
 	t.Helper()
 	//nolint:musttag // the golden intentionally captures every internal report field; CLI JSON has separate types
 	got, err := json.MarshalIndent(report, "", "  ")
@@ -66,7 +81,7 @@ func assertReportGolden(t *testing.T, report planner.Report) {
 		t.Fatal(err)
 	}
 	got = append(got, '\n')
-	path := filepath.Join("testdata", "allocations.report.golden.json")
+	path := filepath.Join("testdata", stem+".report.golden.json")
 	if *updateGolden {
 		if err = os.WriteFile(path, got, 0o600); err != nil {
 			t.Fatal(err)
@@ -100,7 +115,9 @@ func TestComparePoolContainment(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			reg := registry.Allocations{SubnetPools: map[string]registry.Entry{tc.pool: {Site: "site"}}}
+			reg := registry.Allocations{SubnetPools: map[string]registry.PoolEntry{
+				tc.pool: {Entry: registry.Entry{Site: "site"}},
+			}}
 			live := devices.Snapshot{Devices: []devices.Device{{Name: "router", AdvertisedRoutes: []string{tc.route}}}}
 			got, err := planner.Compare(reg, live)
 			if err != nil {
@@ -165,6 +182,97 @@ func TestCompareRejectsMalformedLiveData(t *testing.T) {
 			got, err := planner.Compare(registry.Allocations{}, live)
 			if err == nil || len(got.Entries) != 0 {
 				t.Fatalf("malformed inventory produced report %#v, error %v", got, err)
+			}
+		})
+	}
+}
+
+func TestDriftCountCountsEveryEntryThatIsNotMatchedOrExternal(t *testing.T) {
+	t.Parallel()
+	branch := registry.PoolEntry{Site: "branch"}
+	plant := registry.PoolEntry{Site: "plant", Usage: registry.UsageExternal}
+	cases := []struct {
+		name  string
+		reg   registry.Allocations
+		live  devices.Snapshot
+		drift int
+	}{
+		{
+			name: "matched pool",
+			reg:  registry.Allocations{SubnetPools: map[string]registry.PoolEntry{"10.0.0.0/16": branch}},
+			live: devices.Snapshot{
+				Devices: []devices.Device{{Name: "router", AdvertisedRoutes: []string{"10.0.1.0/24"}}},
+			},
+			drift: 0,
+		},
+		{
+			name:  "external pool no route overlaps",
+			reg:   registry.Allocations{SubnetPools: map[string]registry.PoolEntry{"10.50.0.0/16": plant}},
+			drift: 0,
+		},
+		{
+			name: "conflicting external pool",
+			reg:  registry.Allocations{SubnetPools: map[string]registry.PoolEntry{"10.50.0.0/16": plant}},
+			live: devices.Snapshot{
+				Devices: []devices.Device{{Name: "router", AdvertisedRoutes: []string{"10.50.3.0/24"}}},
+			},
+			drift: 1,
+		},
+		{
+			name: "external-looking pool with unmapped site in a named space",
+			reg: registry.Allocations{
+				Tenants: map[string]registry.TenantEntry{"acme": {Spaces: map[string]registry.SpaceEntry{
+					"corp": {
+						Pools: map[string]registry.PoolEntry{"10.0.0.0/8": {Entry: registry.Entry{Site: "plant"}}},
+					},
+				}}},
+			},
+			drift: 0,
+		},
+		{
+			name: "IPv6 pool of a mapped site in a named space is external",
+			reg: registry.Allocations{
+				Tenants: map[string]registry.TenantEntry{"acme": {Spaces: map[string]registry.SpaceEntry{
+					"corp": {
+						Sites: map[string]string{"6": "Ocean"},
+						Pools: map[string]registry.PoolEntry{"2001:db8:60::/48": {Site: "Ocean"}},
+					},
+				}}},
+			},
+			drift: 0,
+		},
+		{
+			name:  "reserved but unadvertised pool",
+			reg:   registry.Allocations{SubnetPools: map[string]registry.PoolEntry{"10.0.0.0/16": branch}},
+			drift: 1,
+		},
+		{
+			name: "unreserved route",
+			live: devices.Snapshot{
+				Devices: []devices.Device{{Name: "router", AdvertisedRoutes: []string{"198.51.100.0/24"}}},
+			},
+			drift: 1,
+		},
+		{
+			name: "matched and external beside one drifting pool",
+			reg: registry.Allocations{SubnetPools: map[string]registry.PoolEntry{
+				"10.0.0.0/16": branch, "10.50.0.0/16": plant, "192.0.2.0/24": branch,
+			}},
+			live: devices.Snapshot{
+				Devices: []devices.Device{{Name: "router", AdvertisedRoutes: []string{"10.0.1.0/24"}}},
+			},
+			drift: 1,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			got, err := planner.Compare(tc.reg, tc.live)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.DriftCount != tc.drift {
+				t.Fatalf("DriftCount = %d, want %d: %#v", got.DriftCount, tc.drift, got.Entries)
 			}
 		})
 	}

@@ -9,6 +9,7 @@ import (
 
 	"github.com/rshade/tsipam/internal/registry"
 	"github.com/rshade/tsipam/internal/registry/sqlitestore"
+	"github.com/rshade/tsipam/internal/registry/storetest"
 )
 
 type historyDocument struct {
@@ -194,7 +195,14 @@ func TestHistoryIsSanitized(t *testing.T) {
 	if _, _, _, _, err = ledger.ReserveSiteID(ctx, tailnet, "7", "acme-hq", metadata); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, _, err = ledger.ReserveSubnetPool(ctx, tailnet, "10.20.0.0/24", "acme-branch", metadata); err != nil {
+	if _, _, _, _, err = storetest.ReservePool(
+		ctx,
+		ledger,
+		tailnet,
+		"10.20.0.0/24",
+		"acme-branch",
+		metadata,
+	); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, _, _, err = ledger.ReserveServiceAddress(

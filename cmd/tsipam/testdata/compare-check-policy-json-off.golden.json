@@ -1,0 +1,105 @@
+{
+  "schema_version": "2",
+  "tool": "tsipam",
+  "command": "check-policy",
+  "status": "drift",
+  "message": "found 1 policy drift(s)",
+  "tailnet": "compare-alias",
+  "policy_comparison": {
+    "drift_count": 1,
+    "authored": [
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "ipset": "ipset:acme",
+        "cidr": "fd7a:115c:a1e0:b1a:0:2:a00:0/120",
+        "state": "matched",
+        "pools": [
+          "10.0.0.0/16",
+          "10.0.0.0/8"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:Boston:10.0.0.0/24",
+            "site_id": "2",
+            "site": "Boston",
+            "cidr": "10.0.0.0/24",
+            "route": "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+          }
+        ]
+      },
+      {
+        "ipset": "ipset:branch",
+        "cidr": "10.0.0.0/16",
+        "state": "matched",
+        "pools": [
+          "10.0.0.0/16"
+        ]
+      }
+    ],
+    "reserved": [
+      {
+        "cidr": "10.0.0.0/16",
+        "site": "branch-private",
+        "state": "matched",
+        "ipsets": [
+          "ipset:branch"
+        ]
+      },
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "cidr": "10.0.0.0/8",
+        "site": "Boston",
+        "state": "matched",
+        "ipsets": [
+          "ipset:acme"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:Boston:10.0.0.0/24",
+            "site_id": "2",
+            "site": "Boston",
+            "cidr": "10.0.0.0/24",
+            "route": "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+          }
+        ]
+      },
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "cidr": "10.0.0.0/16",
+        "site": "Boston",
+        "state": "matched",
+        "ipsets": [
+          "ipset:acme"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:Boston:10.0.0.0/24",
+            "site_id": "2",
+            "site": "Boston",
+            "cidr": "10.0.0.0/24",
+            "route": "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+          }
+        ]
+      },
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "cidr": "172.16.0.0/16",
+        "site": "Boston",
+        "state": "external",
+        "ipsets": []
+      },
+      {
+        "tenant": "globex",
+        "space": "corp",
+        "cidr": "10.0.0.0/16",
+        "site": "Chicago",
+        "state": "reserved_but_unreferenced",
+        "ipsets": []
+      }
+    ]
+  }
+}

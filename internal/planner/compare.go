@@ -1,10 +1,6 @@
 package planner
 
 import (
-	"net/netip"
-
-	"github.com/rshade/tsacl/pkg/ipcalc"
-
 	"github.com/rshade/tsipam/internal/registry"
 )
 
@@ -28,39 +24,6 @@ func compareSiteIDs(reserved map[string]registry.Entry, live map[string]evidence
 			})
 		}
 	}
-	sortEntries(entries)
-	return entries
-}
-
-func compareSubnetPools(reserved map[string]registry.Entry, live map[netip.Prefix][]string) []Entry {
-	entries := make([]Entry, 0, len(reserved)+len(live))
-	covered := make(map[netip.Prefix]bool)
-	for key, reservation := range reserved {
-		pool := netip.MustParsePrefix(key)
-		if normalized, ok := ipcalc.Unmap4In6(pool); ok {
-			pool = normalized
-		}
-		entry := Entry{Kind: KindSubnetPool, Key: key, State: ReservedOnly, Expected: reservation.Site}
-		for route, owners := range live {
-			if pool.Addr().BitLen() == route.Addr().BitLen() &&
-				pool.Bits() <= route.Bits() && pool.Contains(route.Addr()) {
-				entry.State = Matched
-				entry.Observed = append(entry.Observed, owners...)
-				entry.Routes = append(entry.Routes, route.String())
-				covered[route] = true
-			}
-		}
-		entries = append(entries, entry)
-	}
-	for route, owners := range live {
-		if !covered[route] {
-			entries = append(entries, Entry{
-				Kind: KindSubnetPool, Key: route.String(), State: LiveOnly, Observed: owners,
-				Routes: []string{route.String()},
-			})
-		}
-	}
-	sortEntries(entries)
 	return entries
 }
 
@@ -84,6 +47,5 @@ func compareServiceAddresses(reserved map[string]registry.ServiceEntry, live map
 			entries = append(entries, Entry{Kind: KindServiceAddress, Key: key, State: LiveOnly, Observed: owners})
 		}
 	}
-	sortEntries(entries)
 	return entries
 }

@@ -235,21 +235,21 @@ func releaseSite(id string) mutation {
 
 func reservePool(cidr, site string) mutation {
 	return func(ctx context.Context, led *registry.Ledger) outcome {
-		return outcomeOf(led.ReserveSubnetPool(ctx, contractTailnet, cidr, site, registry.ReservationMetadata{}))
+		return outcomeOf(ReservePool(ctx, led, contractTailnet, cidr, site, registry.ReservationMetadata{}))
 	}
 }
 
 func allocatePool(pool, site, ticket string, live ...string) mutation {
 	return func(ctx context.Context, led *registry.Ledger) outcome {
-		return outcomeOf(led.AllocateSubnetPool(
-			ctx, contractTailnet, pool, rehearsalBlockSize, site, live, registry.ReservationMetadata{Ticket: ticket},
-		))
+		return outcomeOf(AllocatePool(
+			ctx, led,
+			contractTailnet, pool, rehearsalBlockSize, site, live, registry.ReservationMetadata{Ticket: ticket}))
 	}
 }
 
 func releasePool(cidr string) mutation {
 	return func(ctx context.Context, led *registry.Ledger) outcome {
-		released, changed, err := led.ReleaseSubnetPool(ctx, contractTailnet, cidr)
+		released, changed, err := led.ReleaseSubnetPool(ctx, contractTailnet, registry.SpaceRef{}, cidr)
 		return outcomeOf(released, "", registry.ReservationMetadata{}, changed, err)
 	}
 }
@@ -283,8 +283,66 @@ func releasePort(site, port string) mutation {
 	}
 }
 
+func reserveTenant(name string, metadata registry.ReservationMetadata) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		got, stored, changed, err := led.ReserveTenant(ctx, contractTailnet, name, metadata)
+		return outcomeOf(got, "", stored, changed, err)
+	}
+}
+
+func releaseTenant(name string) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		got, changed, err := led.ReleaseTenant(ctx, contractTailnet, name)
+		return outcomeOf(got, "", registry.ReservationMetadata{}, changed, err)
+	}
+}
+
+func reserveSpace(ref registry.SpaceRef, metadata registry.ReservationMetadata) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		stored, changed, err := led.ReserveSpace(ctx, contractTailnet, ref, metadata)
+		return outcomeOf(ref.Tenant, ref.Name, stored, changed, err)
+	}
+}
+
+func releaseSpace(ref registry.SpaceRef) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		changed, err := led.ReleaseSpace(ctx, contractTailnet, ref)
+		return outcomeOf(ref.Tenant, ref.Name, registry.ReservationMetadata{}, changed, err)
+	}
+}
+
+func mapSiteID(ref registry.SpaceRef, id string) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		gotID, gotSite, changed, err := led.MapSite(ctx, contractTailnet, ref, id, "")
+		return outcomeOf(gotID, gotSite, registry.ReservationMetadata{}, changed, err)
+	}
+}
+
+func unmapSiteID(ref registry.SpaceRef, id string) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		gotID, changed, err := led.UnmapSite(ctx, contractTailnet, ref, id)
+		return outcomeOf(gotID, "", registry.ReservationMetadata{}, changed, err)
+	}
+}
+
+func reserveSpacePool(ref registry.SpaceRef, cidr, site string) mutation {
+	return func(ctx context.Context, led *registry.Ledger) outcome {
+		result, err := led.ReserveSubnetPool(ctx, contractTailnet, registry.PoolRequest{
+			Space: ref, CIDR: cidr, Site: site,
+		})
+		return outcomeOf(result.CIDR, result.Site, result.ReservationMetadata, result.Changed, err)
+	}
+}
+
 func seededReservations() []mutation {
 	return []mutation{
+		reserveTenant(acme, registry.ReservationMetadata{}),
+		reserveTenant(globex, registry.ReservationMetadata{}),
+		reserveSpace(acmeCorp, registry.ReservationMetadata{}),
+		reserveSpace(acmeLab, registry.ReservationMetadata{}),
+		reserveSite("3", boston, registry.ReservationMetadata{}),
+		reserveSite("4", chicago, registry.ReservationMetadata{}),
+		mapSiteID(acmeCorp, "3"),
 		reserveSite("1", "hq", registry.ReservationMetadata{}),
 		allocatePool("10.0.0.0/16", "hq", "OPS-1"),
 		reserveAddress("100.100.100.7", "payments"),
@@ -342,6 +400,39 @@ func rehearsalCases() []rehearsalCase {
 		{name: "port collision", run: reservePort("hq", "41642", "fw02"), wantError: "already reserved"},
 		{name: "port release", run: releasePort("hq", "41642"), changed: true},
 		{name: "port release again", run: releasePort("branch", "41642")},
+		{name: "tenant reserve", run: reserveTenant("initech", owned), changed: true},
+		{
+			name: "tenant reserve in an absent registry", absent: true,
+			run: reserveTenant(acme, owned), changed: true,
+		},
+		{name: "tenant reserve again", run: reserveTenant(acme, registry.ReservationMetadata{})},
+		{
+			name: "tenant collision", run: reserveTenant("Acme", registry.ReservationMetadata{}),
+			wantError: "differs only in case",
+		},
+		{name: "tenant release", run: releaseTenant(globex), changed: true},
+		{name: "tenant release again", run: releaseTenant(nobody)},
+		{name: "tenant in use", run: releaseTenant(acme), wantError: "cannot be released"},
+		{name: "space reserve", run: reserveSpace(globexCorp, owned), changed: true},
+		{
+			name: "space reserve in an absent registry", absent: true,
+			run: reserveSpace(defaultCorp, owned), changed: true,
+		},
+		{name: "space reserve again", run: reserveSpace(acmeCorp, registry.ReservationMetadata{})},
+		{
+			name: "space of an unknown tenant", run: reserveSpace(registry.SpaceRef{Tenant: nobody, Name: corp}, owned),
+			wantError: "does not exist",
+		},
+		{name: "space release", run: releaseSpace(acmeLab), changed: true},
+		{name: "space in use", run: releaseSpace(acmeCorp), wantError: "cannot be released"},
+		{name: "space map", run: mapSiteID(acmeCorp, "4"), changed: true},
+		{name: "space map again", run: mapSiteID(acmeCorp, "3")},
+		{name: "space map collision", run: mapSiteID(acmeLab, "3"), wantError: "already mapped"},
+		{name: "space map of an unreserved ID", run: mapSiteID(acmeLab, "9"), wantError: "not reserved"},
+		{name: "space unmap", run: unmapSiteID(acmeCorp, "3"), changed: true},
+		{name: "space unmap again", run: unmapSiteID(acmeCorp, "4")},
+		{name: "mapped site ID release", run: releaseSite("3"), wantError: "cannot be released"},
+		{name: "pool in a space", run: reserveSpacePool(acmeCorp, "10.0.0.0/24", boston), changed: true},
 	}
 }
 

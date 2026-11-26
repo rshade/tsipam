@@ -30,6 +30,7 @@ func newPolicyCheckCommand(state *commandState) *cobra.Command {
 			"Each effective CIDR needs one containing reservation; adjacent pools do not combine.\n" +
 			"A pool is referenced by any overlapping effective CIDR, even in an unused ipset definition.\n" +
 			"ACL/grant reachability and other allocation kinds are outside this check.\n" +
+			"Every tenant and address space is compared. Pools with usage external are not drift.\n" +
 			"Expansion is limited to 128 nesting levels and 65536 prefixes across definitions.\n" +
 			"Exits 0 for consistency, 1 for drift, or 2 for incomplete input or output errors.\n" +
 			"--sanitize identity or strict redacts ipset names, CIDRs, sites, and registry aliases.",

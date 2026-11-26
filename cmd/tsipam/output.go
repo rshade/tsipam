@@ -30,6 +30,16 @@ const (
 	commandServiceList    = commandService + " " + commandList
 	commandServiceReserve = commandService + " reserve"
 	commandServiceRelease = commandService + " release"
+	commandTenant         = "tenant"
+	commandTenantList     = commandTenant + " " + commandList
+	commandTenantReserve  = commandTenant + " reserve"
+	commandTenantRelease  = commandTenant + " release"
+	commandSpace          = "space"
+	commandSpaceList      = commandSpace + " " + commandList
+	commandSpaceReserve   = commandSpace + " reserve"
+	commandSpaceRelease   = commandSpace + " release"
+	commandSpaceMap       = commandSpace + " map"
+	commandSpaceUnmap     = commandSpace + " unmap"
 	commandPort           = "port"
 	commandPortList       = commandPort + " " + commandList
 	commandPortReserve    = commandPort + " reserve"
@@ -59,9 +69,12 @@ type siteIDOutput struct {
 
 type subnetPoolOutput struct {
 	reservationMetadataOutput
+	scopeOutput
 
-	CIDR string `json:"cidr"`
-	Site string `json:"site"`
+	CIDR     string          `json:"cidr"`
+	Site     string          `json:"site"`
+	Usage    string          `json:"usage,omitempty"`
+	Mappings []mappingOutput `json:"mappings,omitempty"`
 }
 
 type serviceAddressOutput struct {
@@ -148,6 +161,7 @@ type deviceRecord struct {
 // (field omitted).
 type outputEnvelope struct {
 	reservationMetadataOutput
+	scopeOutput
 
 	SchemaVersion    string                  `json:"schema_version"`
 	Tool             string                  `json:"tool"`
@@ -164,6 +178,10 @@ type outputEnvelope struct {
 	Service          string                  `json:"service,omitempty"`
 	Port             string                  `json:"port,omitempty"`
 	Device           string                  `json:"device,omitempty"`
+	Usage            string                  `json:"usage,omitempty"`
+	Mappings         []mappingOutput         `json:"mappings,omitempty"`
+	Tenants          *[]tenantOutput         `json:"tenants,omitempty"`
+	Spaces           *[]spaceOutput          `json:"spaces,omitempty"`
 	SiteIDs          *[]siteIDOutput         `json:"site_ids,omitempty"`
 	SubnetPools      *[]subnetPoolOutput     `json:"subnet_pools,omitempty"`
 	ServiceAddresses *[]serviceAddressOutput `json:"service_addresses,omitempty"`
@@ -223,6 +241,12 @@ func renderHuman(writer io.Writer, result *outputEnvelope) error {
 	if result.SubnetPools != nil {
 		return renderSubnetPools(writer, *result.SubnetPools)
 	}
+	if result.Tenants != nil {
+		return renderTenants(writer, *result.Tenants)
+	}
+	if result.Spaces != nil {
+		return renderSpaces(writer, *result.Spaces)
+	}
 	if result.ServiceAddresses != nil {
 		return renderServiceAddresses(writer, *result.ServiceAddresses)
 	}
@@ -259,11 +283,30 @@ func renderSiteIDs(writer io.Writer, entries []siteIDOutput) error {
 
 func renderSubnetPools(writer io.Writer, entries []subnetPoolOutput) error {
 	for _, entry := range entries {
-		if err := renderReservationLine(writer, entry.CIDR, entry.Site, entry.reservationMetadataOutput); err != nil {
+		line := entry.CIDR + "\t" + entry.Site
+		if details := entry.formatDetails(); details != "" {
+			line += "\t" + details
+		}
+		if _, err := fmt.Fprintln(writer, line); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// formatDetails renders what a pool has beyond its CIDR and site, or nothing.
+func (o subnetPoolOutput) formatDetails() string {
+	var parts []string
+	if o.Usage != "" {
+		parts = append(parts, "usage="+o.Usage)
+	}
+	if len(o.Mappings) > 0 {
+		parts = append(parts, formatMappings(o.Mappings))
+	}
+	if o.hasMetadata() {
+		parts = append(parts, o.formatMetadata())
+	}
+	return strings.Join(parts, " ")
 }
 
 func renderServiceAddresses(writer io.Writer, entries []serviceAddressOutput) error {
@@ -395,8 +438,12 @@ func sanitizeOutput(input *outputEnvelope, output *sanitize.Sanitizer) *outputEn
 		Service:                   output.Value(kindService, input.Service),
 		Port:                      input.Port,
 		Device:                    output.Value(kindHostname, input.Device),
+		Usage:                     input.Usage,
+		Mappings:                  sanitizeMappings(input.Mappings, output),
+		scopeOutput:               input.scopeOutput.sanitized(output),
 		reservationMetadataOutput: sanitizeMetadata(input.reservationMetadataOutput, output),
 	}
+	sanitizeScopeLists(input, result, output)
 	if input.SiteIDs != nil {
 		entries := make([]siteIDOutput, len(*input.SiteIDs))
 		for index, entry := range *input.SiteIDs {
@@ -413,6 +460,9 @@ func sanitizeOutput(input *outputEnvelope, output *sanitize.Sanitizer) *outputEn
 			entries[index] = subnetPoolOutput{
 				CIDR:                      output.Value(kindCIDR, entry.CIDR),
 				Site:                      output.Value(kindSite, entry.Site),
+				Usage:                     entry.Usage,
+				Mappings:                  sanitizeMappings(entry.Mappings, output),
+				scopeOutput:               entry.scopeOutput.sanitized(output),
 				reservationMetadataOutput: sanitizeMetadata(entry.reservationMetadataOutput, output),
 			}
 		}
@@ -486,6 +536,7 @@ func registerOutputIdentities(input *outputEnvelope, output *sanitize.Sanitizer)
 	output.Value(kindService, input.Service)
 	output.Value(kindHostname, input.Device)
 	output.Value(kindOwner, input.Owner)
+	registerSpaceIdentities(input, output)
 	if input.SiteIDs != nil {
 		for _, entry := range *input.SiteIDs {
 			output.Value(kindSite, entry.Site)
@@ -497,6 +548,8 @@ func registerOutputIdentities(input *outputEnvelope, output *sanitize.Sanitizer)
 			output.Value(kindCIDR, entry.CIDR)
 			output.Value(kindSite, entry.Site)
 			output.Value(kindOwner, entry.Owner)
+			registerScope(entry.scopeOutput, output)
+			sanitizeMappings(entry.Mappings, output)
 		}
 	}
 	if input.ServiceAddresses != nil {

@@ -40,10 +40,26 @@ such as `production` rather than the live tailnet name.
       "41642": "branch-fw01",
     },
   },
+
+  // Tenants, their address spaces, and the site IDs that reach each site
+  "tenants": {
+    "acme": {
+      "owner": "netops",
+      "addressSpaces": {
+        "corp": {
+          "sites": {"3": "Boston", "4": "Chicago"},
+          "subnetPools": {
+            "10.1.0.0/16": "Boston",
+            "10.2.0.0/16": {"site": "Chicago", "usage": "external"},
+          },
+        },
+      },
+    },
+  },
 }
 ```
 
-All four top-level maps are optional; `{}` is a valid, empty registry. Unknown
+All five top-level maps are optional; `{}` is a valid, empty registry. Unknown
 top-level keys are preserved untouched so the format can grow. A key that is
 a near-miss spelling of a known one (`siteids`) or duplicated is rejected.
 
@@ -56,6 +72,36 @@ subnet pools) or `service` (service addresses) plus any of `owner`,
 unless a metadata flag is given, and the two forms coexist in one map.
 
 UDP-port leaves are always bare device strings.
+
+A subnet pool may also carry `usage`. `external` means that no tailnet route may
+use the pool. A pool without `usage` is routed.
+
+> Upgrade every writer before you use `usage`. A `tsipam` that does not know the
+> field drops it when it rewrites that pool, and the pool becomes drift in `check`.
+> It still blocks overlaps.
+
+## Tenants and address spaces
+
+`subnetPools` at the top level is the address space `tailnet` of the tenant
+`default`. Every other space sits under `tenants`, and those of the default tenant
+under `tenants.default`.
+
+| Level | Members |
+| --- | --- |
+| Tenant | `addressSpaces`, and any of `owner`, `description`, `ticket`, and `reservedAt` |
+| Space | `sites`, `subnetPools`, and the same metadata |
+| `sites` | Site ID to the site its routes serve |
+| `subnetPools` | As at the top level; overlaps count only inside one space |
+
+A name is 1 to 63 ASCII letters, digits, `.`, `_`, or `-`, starting with a letter or
+digit. Two names in one place may not differ only in case. `tailnet` is reserved as
+a space name.
+
+A site ID may be mapped once in the file. Mapping one twice makes every tenant that
+maps it invalid.
+
+A `tsipam` that does not know `tenants` ignores the map and preserves it. Unknown
+members of a tenant or space are preserved too.
 
 `reservedAt` is RFC 3339 in UTC. It is stamped automatically the first time
 `owner`, `description`, or `ticket` is set on an entry that has none, and
@@ -79,7 +125,10 @@ The same port may appear under different sites: uniqueness is scoped to the
 site, which models one firewall boundary.
 
 Validation is scoped per map. A malformed `udpPorts` object blocks port
-commands but not site-ID, subnet, or service commands, and vice versa.
+commands but not site-ID, subnet, or service commands, and vice versa. Inside
+`tenants` it is scoped per tenant: an invalid pool of one tenant does not block
+another. Names that cannot be told apart block every tenant. A release inside a
+named space never repairs a malformed map.
 
 ## Writes
 

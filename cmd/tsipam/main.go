@@ -259,6 +259,14 @@ func registerKnownIdentityInventory(executed *cobra.Command, state *commandState
 // service names, and labels may each be stored in a non-canonical spelling, so
 // the raw and canonical forms share one sweep domain.
 func registerIdentities(sanitizer *sanitize.Sanitizer, identities registry.Identities) {
+	for _, tenant := range identities.Tenants {
+		if tenant != registry.DefaultTenant {
+			registerSweepValue(sanitizer, kindTenant, tenant)
+		}
+	}
+	for _, space := range identities.Spaces {
+		registerSweepValue(sanitizer, kindSpace, space)
+	}
 	for _, site := range identities.Sites {
 		registerSweepValueWithCanonical(sanitizer, kindSite, site, registry.NormalizeSiteName)
 	}
@@ -391,6 +399,8 @@ const (
 	kindIP       = "ip"
 	kindService  = "service"
 	kindTailnet  = "tailnet"
+	kindTenant   = "tenant"
+	kindSpace    = "space"
 	kindPath     = "path"
 	kindOwner    = "owner"
 	kindHostname = "hostname"
@@ -398,6 +408,7 @@ const (
 	kindTag      = "tag"
 	kindPort     = "port"
 	kindAddress  = "address"
+	kindUsage    = "usage"
 
 	svcSelectorToken = "svc:"
 )
@@ -662,6 +673,8 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 
 	root.AddCommand(newDevicesCommand(state, deps.listDevices))
 	root.AddCommand(newSiteIDCommand(state))
+	root.AddCommand(newTenantCommand(state))
+	root.AddCommand(newSpaceCommand(state))
 	root.AddCommand(newSubnetCommand(state, deps.listDevices))
 	root.AddCommand(newServiceCommand(state))
 	root.AddCommand(newUDPPortCommand(state))

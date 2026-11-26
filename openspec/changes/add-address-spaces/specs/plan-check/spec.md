@@ -43,12 +43,13 @@ Each entry SHALL contain `kind`, `state`, `key`, optional `expected`, and
 `observed` and `routes` arrays. Kinds SHALL be `site_id`, `subnet_pool`, and
 `service_address`; `excluded` SHALL contain `udp_port`. `observed` SHALL hold
 device names for route/site entries and service names for address entries.
-Entries SHALL order by kind (site IDs, pools, services), then space (default
-first, then by name), then numeric site ID or network address and prefix
+Entries SHALL order by kind (site IDs, pools, services), then tenant and space
+(default first, then by name), then numeric site ID or network address and prefix
 length; evidence SHALL be sorted and deduplicated.
 Every entry that is neither `matched` nor `external` SHALL contribute one to
-`drift_count`. An entry in a named space SHALL also contain `space`, and one with
-4via6 evidence SHALL contain `mappings`; both fields SHALL be absent otherwise.
+`drift_count`. An entry in a named space SHALL also contain `space`, one in a named
+tenant `tenant`, and one with 4via6 evidence `mappings`; these fields SHALL be absent
+otherwise.
 Empty arrays SHALL be `[]`. Human output SHALL identify every row and conclude with the
 drift count and exclusion. Envelope status SHALL be `ok` or `drift` in both
 commands. A completed `plan` SHALL exit 0. `check` SHALL exit 1 on any drift
@@ -83,37 +84,55 @@ in its `context`.
 
 ### Requirement: Compare mapped spaces through their site ID
 
-`plan` and `check` SHALL also read named spaces from the same registry snapshot.
-For each via route whose site ID maps a space, the embedded IPv4 prefix SHALL be
-compared with that space's IPv4 routed pools by the containment rules of the
-default space. A contained prefix SHALL match its pool, and one that no pool
-contains SHALL be `unreserved_but_live` in that space, keyed by the IPv4 prefix.
+`plan` and `check` SHALL also read the named spaces of every tenant from the same
+registry snapshot. For each via route whose site ID is mapped, the embedded IPv4
+prefix SHALL be compared with the IPv4 routed pools of the bound site in that space,
+by the containment rules of the default space. A contained prefix SHALL match its
+pool, and one that no pool of that site contains SHALL be `unreserved_but_live` in
+that space, keyed by the IPv4 prefix.
 
 #### Scenario: Two sites reuse one range
 
-- **WHEN** site IDs 3 and 4 map `Boston` and `Chicago`, both hold
-  `10.0.0.0/24`, and only the via route for site ID 3 is advertised
-- **THEN** the `Boston` row is `matched` and the `Chicago` row is
+- **WHEN** site IDs 3 and 4 are mapped in spaces `east` and `west`, both hold
+  `10.0.0.0/24` for the bound site, and only the via route for site ID 3 is advertised
+- **THEN** the `east` row is `matched` and the `west` row is
   `reserved_but_unadvertised`
+
+#### Scenario: Two sites in one space
+
+- **WHEN** `corp` binds site ID 3 to `Boston` and 4 to `Chicago`, holds
+  `10.1.0.0/16` for `Boston`, and the via route for site ID 4 and `10.1.0.0/24` is
+  advertised
+- **THEN** one row in `corp` is `unreserved_but_live` with key `10.1.0.0/24`, and the
+  `Boston` pool is `reserved_but_unadvertised`
+
+#### Scenario: Two tenants
+
+- **WHEN** `acme` and `globex` each have a space `corp` that holds `10.1.0.0/16`, with
+  site IDs 3 and 9, and only the via route for site ID 3 and `10.1.0.0/24` is
+  advertised
+- **THEN** the row with `tenant` `acme` is `matched` and the row with `tenant`
+  `globex` is `reserved_but_unadvertised`
 
 #### Scenario: Evidence names the mapping
 
-- **WHEN** the `Boston` pool matches
+- **WHEN** the `10.0.0.0/24` pool of site `Boston` matches a route of site ID 3
 - **THEN** `routes` holds `fd7a:115c:a1e0:b1a:0:3:a00:0/120` and `mappings` holds one
   entry labelled `4via6:3:Boston:10.0.0.0/24`
 
 #### Scenario: A via route outside the plan
 
-- **WHEN** site ID 3 maps `Boston` and a router advertises the via route for site
-  ID 3 and `10.7.0.0/24`, which no `Boston` pool contains
-- **THEN** one row in space `Boston` is `unreserved_but_live` with key
+- **WHEN** site ID 3 is bound to `Boston` in `corp` and a router advertises the via
+  route for site ID 3 and `10.7.0.0/24`, which no pool of `Boston` contains
+- **THEN** one row in space `corp` is `unreserved_but_live` with key
   `10.7.0.0/24`
 
 ### Requirement: Classify pools not expected on the tailnet
 
-A pool with usage `external`, a pool in a space compared with no live state, and an
-IPv6 pool in a space compared only through via routes SHALL be `external`, unless
-the external-pool conflict requirement applies.
+A pool with usage `external`, a pool in a space compared with no live state, an IPv4
+pool whose site no mapped ID reaches, and an IPv6 pool in a space compared only
+through via routes SHALL be `external`, unless the external-pool conflict requirement
+applies.
 
 #### Scenario: An on-prem space
 

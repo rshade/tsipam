@@ -2,12 +2,13 @@
 
 ## Vision
 
-`tsipam` is where Tailscale address space gets planned before it is used:
-site IDs, subnet pools, Service VIPs, and listen ports are reserved in a
-registry, and that intent is checked against what the tailnet advertises.
-[`CONTEXT.md`](./CONTEXT.md) sets the boundaries. The short version: it never
-writes to the tailnet, runs no daemon except the opt-in `tsipam serve`, and
-never lets live state rewrite declared intent on its own.
+`tsipam` is where a network's address space gets planned before it is used,
+Tailscale first: site IDs, subnet pools, Service VIPs, and listen ports are
+reserved in a registry, and that intent is checked against what the tailnet
+advertises. [`CONTEXT.md`](./CONTEXT.md) sets the boundaries. The short
+version: it never writes to a network it plans, runs no daemon except the
+opt-in `tsipam serve`, and never lets live state rewrite declared intent on
+its own.
 
 Planning for this module lived in the `tailscale-utils` monorepo until the
 2026-11-16 extraction. Open work moved here; the history stays there.
@@ -44,6 +45,18 @@ Not filed yet, in order after #22:
 - **`add-server-observability`** `[L]` — scheduled drift, `tsipam drift`,
   `/metrics`, and the read-only web UI, all on the same `svc:tsipam` mux
   and behind the `read` capability. Needs `serve`.
+
+### Beyond the tailnet
+
+Added 2026-11-25. `tsipam` plans the whole network, and reads it only. Each
+step is an OpenSpec change under `openspec/changes/`.
+
+- **`add-address-spaces`** `[L]`, no issue filed: tenants, named address spaces
+  that may reuse CIDRs and span sites, 4via6 mappings, and external pools. Needs
+  rshade/tsacl#87 (`cross-repo`).
+- **`add-live-sources`** `[L]`, no issue filed: compares a space with networks
+  other than the tailnet. Needs `add-address-spaces`. Sources follow in this
+  order: cloud VPCs, DNS and DHCP, routers and firewalls, IPAM systems.
 
 ### Allocation and drift parity
 
@@ -97,11 +110,16 @@ to specify its `--schema` output, and `tsipam` already does.
 Ideas with their promotion conditions. None is filed; file one when its
 condition is met.
 
-- **On-prem CIDR planning** `[L]` — planning address space that has not yet
-  been advertised as a live route. *Promote when:* an operator needs to
-  reserve on-prem ranges alongside Tailscale routes in one registry.
-  A cheap first slice is an `external` or `migration` reservation that marks
-  space no route may advertise, after GCP's internal-range usage types.
+- **Import existing sites** `[M]` — fill site IDs and spaces from a policy or a
+  live tailnet. It must read the whole policy, because many via prefixes appear
+  only in `autoApprovers` or `grants`, which `check-policy` does not read.
+  Copying live state into the registry also needs its own decision. *Promote
+  when:* `add-address-spaces` has shipped and an operator with many existing
+  sites reports hand-typing as the onboarding cost.
+- **Plugins that write** `[L]` — pushing a plan into a network through a plugin
+  boundary. `CONTEXT.md` forbids writes, so it needs a decision issue first.
+  *Promote when:* `add-live-sources` has shipped more than one source and an
+  operator asks for enforcement.
 - **`registry diff`** `[S]`/`[M]` — a structural diff between two registry
   snapshots, mirroring `tailnet-audit`'s diff mode. *Promote when:*
   registries are confirmed to live in git and pull-request review rather than
@@ -150,7 +168,8 @@ condition is met.
 
 From [`CONTEXT.md`](./CONTEXT.md):
 
-- Never writes to the tailnet; only device and Service listings are read.
+- Never writes to a network it plans; on the tailnet, only device and Service
+  listings are read.
   `tsipam serve` joins as a node and advertises a Service the operator
   defined, and edits nothing.
 - No daemon except the opt-in `tsipam serve`; every other command leaves

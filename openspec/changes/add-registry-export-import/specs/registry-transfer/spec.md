@@ -12,8 +12,8 @@ the reserve commands.
 ### Requirement: Export renders a canonical registry document
 
 `tsipam registry export` SHALL render the selected tailnet's reservations as
-one HuJSON document in the registry format: canonical keys, entries sorted as
-the list commands sort them, the bare string form for entries without
+one HuJSON document in the registry format: canonical keys, entries in the
+order the list commands sort them, the bare string form for entries without
 metadata, empty maps omitted, and `{}` for a registry with no reservations.
 Comments and raw key spellings from a file registry SHALL NOT appear.
 
@@ -28,6 +28,20 @@ Comments and raw key spellings from a file registry SHALL NOT appear.
 
 - **WHEN** the selected registry exists and holds no reservations
 - **THEN** export writes the document `{}` followed by a newline
+
+### Requirement: Export places tenants under their own map
+
+Subnet pools of the default space SHALL appear under `subnetPools`. Tenants, their
+spaces, site mappings, and the pools of named spaces SHALL appear under `tenants`,
+and a pool's `usage` SHALL appear when it is `external`.
+
+#### Scenario: Named spaces export under their tenant
+
+- **WHEN** tenant `acme` holds space `corp` with site ID `3` mapped to `Boston`
+  and pool `10.1.0.0/16` for `Boston` with usage `external`, and an operator
+  runs `tsipam registry export`
+- **THEN** the document holds those under `tenants.acme`, the pool carries
+  usage `external`, and the default `subnetPools` map does not hold the pool
 
 ### Requirement: Export is deterministic and round-trips
 
@@ -59,7 +73,8 @@ that file atomically with mode `0600` and print only a summary result.
 - **WHEN** an operator runs `tsipam registry export --format json`
 - **THEN** stdout is one envelope with `command` `"registry export"`,
   `status` `"ok"`, a `document` string, and a `counts` object with
-  `site_ids`, `subnet_pools`, `service_addresses`, and `udp_ports`
+  `site_ids`, `tenants`, `address_spaces`, `site_mappings`, `subnet_pools`,
+  `service_addresses`, and `udp_ports`
 
 #### Scenario: Export to a file
 
@@ -70,8 +85,8 @@ that file atomically with mode `0600` and print only a summary result.
 ### Requirement: Export requires a complete, valid registry
 
 Export SHALL fail with exit 2 and empty stdout when the selected registry is
-missing, unreadable, or when any of its four maps fails validation. It SHALL
-never emit a partial document.
+missing, unreadable, or when any of its maps fails validation, including any
+tenant that is invalid. It SHALL never emit a partial document.
 
 #### Scenario: Malformed map blocks export
 
@@ -79,12 +94,20 @@ never emit a partial document.
   `tsipam registry export`
 - **THEN** the command exits 2, stdout is empty, and stderr names the problem
 
+#### Scenario: One malformed tenant blocks export
+
+- **WHEN** a pool of tenant `acme` is invalid and an operator runs
+  `tsipam registry export`
+- **THEN** the command exits 2 with empty stdout, although `subnet list --tenant
+  globex --space corp` on the same registry still exits 0
+
 ### Requirement: Import validates the whole source document first
 
 `tsipam registry import <file>` SHALL read the source from a file, or from
 stdin when the argument is `-`, and SHALL validate it with every rule the
-registry loader applies, requiring all four maps to validate. A source that
-is not valid UTF-8 or fails validation SHALL exit 2 with nothing written.
+registry loader applies. Every top-level map SHALL be optional, and each map
+that is present SHALL be validated, including each tenant. A source that is not
+valid UTF-8 or fails validation SHALL exit 2 with nothing written.
 
 #### Scenario: Invalid source is rejected before any write
 
@@ -102,9 +125,16 @@ is not valid UTF-8 or fails validation SHALL exit 2 with nothing written.
 ### Requirement: Import requires an empty target unless merging
 
 Without `--merge`, import SHALL refuse with exit 1, writing nothing, when the
-target registry holds any reservation. A missing target registry or one with
+target registry holds any reservation, including a tenant, a space, a site
+mapping, or a pool of a named space. A missing target registry or one with
 no reservations SHALL count as empty, and import SHALL create it when it is
 missing.
+
+#### Scenario: A tenant counts as a reservation
+
+- **WHEN** the target holds only tenant `acme` and an operator runs
+  `tsipam registry import snapshot.hujson` without `--merge`
+- **THEN** the command exits 1, stdout is empty, and the target is unchanged
 
 #### Scenario: Non-empty target is refused
 
@@ -124,8 +154,8 @@ missing.
 With `--merge`, each source entry SHALL be `add` when its key is absent,
 `unchanged` when key, target, and metadata already match, `update` when key
 and target match but metadata differs, and `conflict` when the reserve rules
-would refuse it. Metadata updates SHALL follow the reserve merge rules.
-Import SHALL never remove an existing reservation.
+would refuse it. Metadata updates SHALL follow the reserve merge rules. Import
+SHALL never remove an existing reservation.
 
 #### Scenario: Merge adds a new pool beside existing ones
 
@@ -134,17 +164,64 @@ Import SHALL never remove an existing reservation.
 - **THEN** import with `--merge` reports one `unchanged` and one `add`,
   exits 0, and the target holds both pools
 
+#### Scenario: A pool overlapping another site's pool in its space is a conflict
+
+- **WHEN** a `--merge` source holds pool `10.1.0.0/16` for `Boston` and pool
+  `10.1.2.0/24` for `Chicago`, both in space `corp` of tenant `acme`
+- **THEN** import exits 1 and the report marks one entry `conflict`
+
 #### Scenario: Existing reservations absent from the source survive
 
 - **WHEN** the target holds site ID `9` and the source does not mention it
 - **THEN** after a successful `--merge` import, site ID `9` is still reserved
 
+### Requirement: Import refuses name case variants and mapped site IDs
+
+With `--merge`, a tenant or space name that differs from a held name only in case
+SHALL be a `conflict`, and so SHALL a site ID mapped to another space or site, in
+the target or earlier in the source.
+
+#### Scenario: A case variant of a tenant is a conflict
+
+- **WHEN** the target holds tenant `acme` and a `--merge` source holds tenant
+  `Acme`
+- **THEN** import exits 1 with empty stdout, the report marks the entry
+  `conflict`, and the target is unchanged
+
+#### Scenario: A site ID mapped elsewhere is a conflict
+
+- **WHEN** the target maps site ID `3` in tenant `acme` and a `--merge` source
+  maps site ID `3` in space `corp` of tenant `globex`
+- **THEN** import exits 1, the report marks that entry `conflict`, and the
+  target is unchanged
+
+### Requirement: Import plans containers before their contents
+
+Import SHALL plan a source in this order: site IDs, tenants, address spaces,
+site mappings, subnet pools, service addresses, then UDP ports. A space SHALL
+be planned after its tenant, a site mapping after its site ID and space, and a
+pool after its space, so each entry is checked against the state that exists
+when it is applied.
+
+#### Scenario: A new space and its pool import together
+
+- **WHEN** a `--merge` source holds tenant `acme` with space `corp` and pool
+  `10.1.0.0/16` in that space, and the target holds none of them
+- **THEN** import exits 0, reports one `add` row for each of the three entries,
+  and the target holds the pool in `acme` `corp`
+
+#### Scenario: A mapping to a site ID from the same source
+
+- **WHEN** a `--merge` source holds site ID `3` and maps it in space `corp` of
+  tenant `acme`
+- **THEN** import exits 0 and the target holds the mapping
+
 ### Requirement: Import is atomic
 
 Import SHALL apply every source entry or none. Any `conflict`, including a
-subnet pool overlapping a pool held by a different site, SHALL refuse the
-whole import with exit 1 and leave the target unchanged. Import SHALL be
-serialized with concurrent reserve, release, and allocate commands on the
+subnet pool overlapping a pool held by a different site in its space, SHALL
+refuse the whole import with exit 1 and leave the target unchanged. Import SHALL
+be serialized with concurrent reserve, release, and allocate commands on the
 same registry.
 
 #### Scenario: One conflict refuses every entry
@@ -157,8 +234,9 @@ same registry.
 ### Requirement: Import records audit events
 
 An import into a SQLite registry SHALL record exactly one `import` event per
-added or updated reservation, in the same transaction as the change. A plan, a
-refused import, and an `unchanged` entry SHALL record none.
+added or updated entry of any kind, including tenants, spaces, and site
+mappings, in the same transaction as the change. A plan, a refused import, and
+an `unchanged` entry SHALL record none.
 
 #### Scenario: A merge records only what changed
 
@@ -166,16 +244,31 @@ refused import, and an `unchanged` entry SHALL record none.
   and one `add`
 - **THEN** the history gains one `import` event, for the added reservation
 
+#### Scenario: A new tenant and its space record one event each
+
+- **WHEN** a `--merge` import into a SQLite registry adds tenant `acme` with
+  space `corp` and no pools
+- **THEN** the history gains one `import` event of kind `tenant` and one of kind
+  `address_space`, and the events name `acme` and `corp`
+
 ### Requirement: Import copies metadata verbatim
 
 Import SHALL store each source entry's `owner`, `description`, `ticket`, and
-`reservedAt` as given, after the same validation as the reserve flags. It
-SHALL NOT stamp `reservedAt` on an entry that lacks one.
+`reservedAt` as given, after the same validation as the reserve flags, and
+SHALL store a pool's `usage` as given. It SHALL NOT stamp `reservedAt` on an
+entry that lacks one.
 
 #### Scenario: Missing reservedAt stays missing
 
 - **WHEN** the source holds an entry with `owner` but no `reservedAt`
 - **THEN** the imported entry has the same `owner` and no `reservedAt`
+
+#### Scenario: External usage survives import
+
+- **WHEN** the source holds pool `10.50.0.0/16` in space `plant` with usage
+  `external`
+- **THEN** the imported pool has usage `external`, and `subnet list --space
+  plant` shows it
 
 ### Requirement: Import plan reports without writing
 
@@ -183,6 +276,10 @@ With `--plan`, import SHALL compute the same per-entry actions as a real
 import, print the report, and write nothing. It SHALL exit 0 when the import
 would apply and 1 when it would be refused for a non-empty target, a
 conflict, or unknown top-level keys.
+
+Rows for tenants, spaces, and mappings SHALL carry the same actions as pool
+rows, and each row SHALL name its tenant and space when it is inside a named
+tenant.
 
 #### Scenario: Plan lists every conflict
 
@@ -197,7 +294,8 @@ conflict, or unknown top-level keys.
 Import SHALL report source comments and every non-canonical key spelling with
 its canonical form, then proceed without them. Unknown top-level keys SHALL
 refuse the import with exit 1, naming them, unless `--drop-unknown` is given,
-in which case they SHALL be reported as dropped.
+in which case they SHALL be reported as dropped. The known top-level keys are
+`siteIDs`, `subnetPools`, `tenants`, `serviceAddresses`, and `udpPorts`.
 
 #### Scenario: Raw spelling is reported
 
@@ -209,8 +307,14 @@ in which case they SHALL be reported as dropped.
 
 - **WHEN** the source holds a top-level key `"vlanPools"`
 - **THEN** import without `--drop-unknown` exits 1 naming `vlanPools`, and
-  with `--drop-unknown` it imports the four known maps and lists
+  with `--drop-unknown` it imports the five known maps and lists
   `vlanPools` as dropped
+
+#### Scenario: A tenants map is known
+
+- **WHEN** the source holds a `tenants` map and no `--drop-unknown`
+- **THEN** import does not refuse for unknown keys and reports nothing dropped
+  for `tenants`
 
 ### Requirement: Import result envelope
 
@@ -223,10 +327,11 @@ plan would be refused.
 #### Scenario: Entry rows identify each reservation
 
 - **WHEN** an import result is rendered with `--format json`
-- **THEN** each `entries` row carries `kind` (`site_id`, `subnet_pool`,
-  `service_address`, or `udp_port`), `key`, `target`, and `action`, plus
-  `site` for `udp_port` rows and `existing` for `unchanged`, `update`, and
-  `conflict` rows
+- **THEN** each `entries` row carries `kind` (`site_id`, `tenant`,
+  `address_space`, `site_mapping`, `subnet_pool`, `service_address`, or
+  `udp_port`), `key`, `target`, and `action`, plus `site` for `udp_port` rows,
+  `tenant` and `space` for rows inside a named tenant, and `existing` for
+  `unchanged`, `update`, and `conflict` rows
 
 #### Scenario: Refused plan names its reason
 
@@ -245,5 +350,10 @@ in error messages too, including before validation finishes.
 
 - **WHEN** an operator runs `tsipam registry export --sanitize identity`
 - **THEN** site names, owners, CIDRs, service identities, service addresses,
-  and UDP-port site and device labels in the document are placeholders,
-  and numeric site IDs and port numbers stay visible
+  tenant and space names, and UDP-port site and device labels in the document
+  are placeholders, and numeric site IDs and port numbers stay visible
+
+#### Scenario: Sanitized tenants stay distinct
+
+- **WHEN** tenants `acme` and `globex` are exported under `--sanitize identity`
+- **THEN** their placeholders differ, so the document still holds two tenants

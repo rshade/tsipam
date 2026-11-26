@@ -23,7 +23,7 @@ import (
 //	command (subcommand1|subcommand2|...)
 func UsageCommands() []string {
 	return []string{
-		"ipam (plan|check-policy|list-history|list-site-ids|reserve-site-id|release-site-id|list-subnet-pools|reserve-subnet-pool|allocate-subnet-pool|release-subnet-pool|list-service-addresses|reserve-service-address|release-service-address|list-udp-ports|reserve-udp-port|release-udp-port)",
+		"ipam (plan|check-policy|list-history|list-tenants|reserve-tenant|release-tenant|list-spaces|reserve-space|release-space|map-space|unmap-space|list-site-ids|reserve-site-id|release-site-id|list-subnet-pools|reserve-subnet-pool|allocate-subnet-pool|release-subnet-pool|list-service-addresses|reserve-service-address|release-service-address|list-udp-ports|reserve-udp-port|release-udp-port)",
 	}
 }
 
@@ -79,6 +79,43 @@ func ParseEndpoint(
 		ipamListHistorySinceFlag   = new(cliStringFlag)
 		ipamListHistoryLimitFlag   = ipamListHistoryFlags.String("limit", "100", "")
 
+		ipamListTenantsFlags       = flag.NewFlagSet("list-tenants", flag.ExitOnError)
+		ipamListTenantsTailnetFlag = new(cliStringFlag)
+
+		ipamReserveTenantFlags       = flag.NewFlagSet("reserve-tenant", flag.ExitOnError)
+		ipamReserveTenantBodyFlag    = new(cliStringFlag)
+		ipamReserveTenantTailnetFlag = new(cliStringFlag)
+
+		ipamReleaseTenantFlags       = flag.NewFlagSet("release-tenant", flag.ExitOnError)
+		ipamReleaseTenantTailnetFlag = new(cliStringFlag)
+		ipamReleaseTenantNameFlag    = new(cliStringFlag)
+		ipamReleaseTenantDryRunFlag  = ipamReleaseTenantFlags.String("dry-run", "false", "")
+
+		ipamListSpacesFlags       = flag.NewFlagSet("list-spaces", flag.ExitOnError)
+		ipamListSpacesTailnetFlag = new(cliStringFlag)
+		ipamListSpacesTenantFlag  = new(cliStringFlag)
+
+		ipamReserveSpaceFlags       = flag.NewFlagSet("reserve-space", flag.ExitOnError)
+		ipamReserveSpaceBodyFlag    = new(cliStringFlag)
+		ipamReserveSpaceTailnetFlag = new(cliStringFlag)
+
+		ipamReleaseSpaceFlags       = flag.NewFlagSet("release-space", flag.ExitOnError)
+		ipamReleaseSpaceTailnetFlag = new(cliStringFlag)
+		ipamReleaseSpaceTenantFlag  = new(cliStringFlag)
+		ipamReleaseSpaceSpaceFlag   = new(cliStringFlag)
+		ipamReleaseSpaceDryRunFlag  = ipamReleaseSpaceFlags.String("dry-run", "false", "")
+
+		ipamMapSpaceFlags       = flag.NewFlagSet("map-space", flag.ExitOnError)
+		ipamMapSpaceBodyFlag    = new(cliStringFlag)
+		ipamMapSpaceTailnetFlag = new(cliStringFlag)
+
+		ipamUnmapSpaceFlags       = flag.NewFlagSet("unmap-space", flag.ExitOnError)
+		ipamUnmapSpaceTailnetFlag = new(cliStringFlag)
+		ipamUnmapSpaceTenantFlag  = new(cliStringFlag)
+		ipamUnmapSpaceSpaceFlag   = new(cliStringFlag)
+		ipamUnmapSpaceSiteIDFlag  = new(cliStringFlag)
+		ipamUnmapSpaceDryRunFlag  = ipamUnmapSpaceFlags.String("dry-run", "false", "")
+
 		ipamListSiteIdsFlags       = flag.NewFlagSet("list-site-ids", flag.ExitOnError)
 		ipamListSiteIdsTailnetFlag = new(cliStringFlag)
 
@@ -93,6 +130,8 @@ func ParseEndpoint(
 
 		ipamListSubnetPoolsFlags       = flag.NewFlagSet("list-subnet-pools", flag.ExitOnError)
 		ipamListSubnetPoolsTailnetFlag = new(cliStringFlag)
+		ipamListSubnetPoolsTenantFlag  = new(cliStringFlag)
+		ipamListSubnetPoolsSpaceFlag   = new(cliStringFlag)
 
 		ipamReserveSubnetPoolFlags       = flag.NewFlagSet("reserve-subnet-pool", flag.ExitOnError)
 		ipamReserveSubnetPoolBodyFlag    = new(cliStringFlag)
@@ -105,6 +144,8 @@ func ParseEndpoint(
 		ipamReleaseSubnetPoolFlags       = flag.NewFlagSet("release-subnet-pool", flag.ExitOnError)
 		ipamReleaseSubnetPoolTailnetFlag = new(cliStringFlag)
 		ipamReleaseSubnetPoolCidrFlag    = new(cliStringFlag)
+		ipamReleaseSubnetPoolTenantFlag  = new(cliStringFlag)
+		ipamReleaseSubnetPoolSpaceFlag   = new(cliStringFlag)
 		ipamReleaseSubnetPoolDryRunFlag  = ipamReleaseSubnetPoolFlags.String("dry-run", "false", "")
 
 		ipamListServiceAddressesFlags       = flag.NewFlagSet("list-service-addresses", flag.ExitOnError)
@@ -141,18 +182,40 @@ func ParseEndpoint(
 	ipamListHistoryFlags.Var(ipamListHistoryKindFlag, "kind", "")
 	ipamListHistoryFlags.Var(ipamListHistoryKeyFlag, "key", "")
 	ipamListHistoryFlags.Var(ipamListHistorySinceFlag, "since", "")
+	ipamListTenantsFlags.Var(ipamListTenantsTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamReserveTenantFlags.Var(ipamReserveTenantBodyFlag, "body", "")
+	ipamReserveTenantFlags.Var(ipamReserveTenantTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamReleaseTenantFlags.Var(ipamReleaseTenantTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamReleaseTenantFlags.Var(ipamReleaseTenantNameFlag, "name", "")
+	ipamListSpacesFlags.Var(ipamListSpacesTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamListSpacesFlags.Var(ipamListSpacesTenantFlag, "tenant", "")
+	ipamReserveSpaceFlags.Var(ipamReserveSpaceBodyFlag, "body", "")
+	ipamReserveSpaceFlags.Var(ipamReserveSpaceTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamReleaseSpaceFlags.Var(ipamReleaseSpaceTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamReleaseSpaceFlags.Var(ipamReleaseSpaceTenantFlag, "tenant", "")
+	ipamReleaseSpaceFlags.Var(ipamReleaseSpaceSpaceFlag, "space", "")
+	ipamMapSpaceFlags.Var(ipamMapSpaceBodyFlag, "body", "")
+	ipamMapSpaceFlags.Var(ipamMapSpaceTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamUnmapSpaceFlags.Var(ipamUnmapSpaceTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamUnmapSpaceFlags.Var(ipamUnmapSpaceTenantFlag, "tenant", "")
+	ipamUnmapSpaceFlags.Var(ipamUnmapSpaceSpaceFlag, "space", "")
+	ipamUnmapSpaceFlags.Var(ipamUnmapSpaceSiteIDFlag, "site-id", "")
 	ipamListSiteIdsFlags.Var(ipamListSiteIdsTailnetFlag, "tailnet", "Routing/storage key for the registry. May be a synthetic alias, not necessarily the live Tailscale tailnet name.")
 	ipamReserveSiteIDFlags.Var(ipamReserveSiteIDBodyFlag, "body", "")
 	ipamReserveSiteIDFlags.Var(ipamReserveSiteIDTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamReleaseSiteIDFlags.Var(ipamReleaseSiteIDTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamReleaseSiteIDFlags.Var(ipamReleaseSiteIDIDFlag, "id", "4via6 site ID to release.")
 	ipamListSubnetPoolsFlags.Var(ipamListSubnetPoolsTailnetFlag, "tailnet", "Routing/storage key for the registry. May be a synthetic alias, not necessarily the live Tailscale tailnet name.")
+	ipamListSubnetPoolsFlags.Var(ipamListSubnetPoolsTenantFlag, "tenant", "")
+	ipamListSubnetPoolsFlags.Var(ipamListSubnetPoolsSpaceFlag, "space", "")
 	ipamReserveSubnetPoolFlags.Var(ipamReserveSubnetPoolBodyFlag, "body", "")
 	ipamReserveSubnetPoolFlags.Var(ipamReserveSubnetPoolTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamAllocateSubnetPoolFlags.Var(ipamAllocateSubnetPoolBodyFlag, "body", "")
 	ipamAllocateSubnetPoolFlags.Var(ipamAllocateSubnetPoolTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamReleaseSubnetPoolFlags.Var(ipamReleaseSubnetPoolTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamReleaseSubnetPoolFlags.Var(ipamReleaseSubnetPoolCidrFlag, "cidr", "")
+	ipamReleaseSubnetPoolFlags.Var(ipamReleaseSubnetPoolTenantFlag, "tenant", "")
+	ipamReleaseSubnetPoolFlags.Var(ipamReleaseSubnetPoolSpaceFlag, "space", "")
 	ipamListServiceAddressesFlags.Var(ipamListServiceAddressesTailnetFlag, "tailnet", "Routing/storage key for the registry. May be a synthetic alias, not necessarily the live Tailscale tailnet name.")
 	ipamReserveServiceAddressFlags.Var(ipamReserveServiceAddressBodyFlag, "body", "")
 	ipamReserveServiceAddressFlags.Var(ipamReserveServiceAddressTailnetFlag, "tailnet", "Routing/storage key for the registry.")
@@ -170,6 +233,14 @@ func ParseEndpoint(
 	ipamPlanFlags.Usage = ipamPlanUsage
 	ipamCheckPolicyFlags.Usage = ipamCheckPolicyUsage
 	ipamListHistoryFlags.Usage = ipamListHistoryUsage
+	ipamListTenantsFlags.Usage = ipamListTenantsUsage
+	ipamReserveTenantFlags.Usage = ipamReserveTenantUsage
+	ipamReleaseTenantFlags.Usage = ipamReleaseTenantUsage
+	ipamListSpacesFlags.Usage = ipamListSpacesUsage
+	ipamReserveSpaceFlags.Usage = ipamReserveSpaceUsage
+	ipamReleaseSpaceFlags.Usage = ipamReleaseSpaceUsage
+	ipamMapSpaceFlags.Usage = ipamMapSpaceUsage
+	ipamUnmapSpaceFlags.Usage = ipamUnmapSpaceUsage
 	ipamListSiteIdsFlags.Usage = ipamListSiteIdsUsage
 	ipamReserveSiteIDFlags.Usage = ipamReserveSiteIDUsage
 	ipamReleaseSiteIDFlags.Usage = ipamReleaseSiteIDUsage
@@ -226,6 +297,30 @@ func ParseEndpoint(
 
 			case "list-history":
 				epf = ipamListHistoryFlags
+
+			case "list-tenants":
+				epf = ipamListTenantsFlags
+
+			case "reserve-tenant":
+				epf = ipamReserveTenantFlags
+
+			case "release-tenant":
+				epf = ipamReleaseTenantFlags
+
+			case "list-spaces":
+				epf = ipamListSpacesFlags
+
+			case "reserve-space":
+				epf = ipamReserveSpaceFlags
+
+			case "release-space":
+				epf = ipamReleaseSpaceFlags
+
+			case "map-space":
+				epf = ipamMapSpaceFlags
+
+			case "unmap-space":
+				epf = ipamUnmapSpaceFlags
 
 			case "list-site-ids":
 				epf = ipamListSiteIdsFlags
@@ -300,6 +395,30 @@ func ParseEndpoint(
 			case "list-history":
 				endpoint = c.ListHistory()
 				data, err = ipamc.BuildListHistoryPayload(ipamListHistoryTailnetFlag.value, ipamListHistoryKindFlag.value, ipamListHistoryKeyFlag.value, ipamListHistorySinceFlag.value, *ipamListHistoryLimitFlag)
+			case "list-tenants":
+				endpoint = c.ListTenants()
+				data, err = ipamc.BuildListTenantsPayload(ipamListTenantsTailnetFlag.value)
+			case "reserve-tenant":
+				endpoint = c.ReserveTenant()
+				data, err = ipamc.BuildReserveTenantPayload(ipamReserveTenantBodyFlag.value, ipamReserveTenantTailnetFlag.value)
+			case "release-tenant":
+				endpoint = c.ReleaseTenant()
+				data, err = ipamc.BuildReleaseTenantPayload(ipamReleaseTenantTailnetFlag.value, ipamReleaseTenantNameFlag.value, *ipamReleaseTenantDryRunFlag)
+			case "list-spaces":
+				endpoint = c.ListSpaces()
+				data, err = ipamc.BuildListSpacesPayload(ipamListSpacesTailnetFlag.value, ipamListSpacesTenantFlag.value)
+			case "reserve-space":
+				endpoint = c.ReserveSpace()
+				data, err = ipamc.BuildReserveSpacePayload(ipamReserveSpaceBodyFlag.value, ipamReserveSpaceTailnetFlag.value)
+			case "release-space":
+				endpoint = c.ReleaseSpace()
+				data, err = ipamc.BuildReleaseSpacePayload(ipamReleaseSpaceTailnetFlag.value, ipamReleaseSpaceTenantFlag.value, ipamReleaseSpaceSpaceFlag.value, *ipamReleaseSpaceDryRunFlag)
+			case "map-space":
+				endpoint = c.MapSpace()
+				data, err = ipamc.BuildMapSpacePayload(ipamMapSpaceBodyFlag.value, ipamMapSpaceTailnetFlag.value)
+			case "unmap-space":
+				endpoint = c.UnmapSpace()
+				data, err = ipamc.BuildUnmapSpacePayload(ipamUnmapSpaceTailnetFlag.value, ipamUnmapSpaceTenantFlag.value, ipamUnmapSpaceSpaceFlag.value, ipamUnmapSpaceSiteIDFlag.value, *ipamUnmapSpaceDryRunFlag)
 			case "list-site-ids":
 				endpoint = c.ListSiteIds()
 				data, err = ipamc.BuildListSiteIdsPayload(ipamListSiteIdsTailnetFlag.value)
@@ -311,7 +430,7 @@ func ParseEndpoint(
 				data, err = ipamc.BuildReleaseSiteIDPayload(ipamReleaseSiteIDTailnetFlag.value, ipamReleaseSiteIDIDFlag.value, *ipamReleaseSiteIDDryRunFlag)
 			case "list-subnet-pools":
 				endpoint = c.ListSubnetPools()
-				data, err = ipamc.BuildListSubnetPoolsPayload(ipamListSubnetPoolsTailnetFlag.value)
+				data, err = ipamc.BuildListSubnetPoolsPayload(ipamListSubnetPoolsTailnetFlag.value, ipamListSubnetPoolsTenantFlag.value, ipamListSubnetPoolsSpaceFlag.value)
 			case "reserve-subnet-pool":
 				endpoint = c.ReserveSubnetPool()
 				data, err = ipamc.BuildReserveSubnetPoolPayload(ipamReserveSubnetPoolBodyFlag.value, ipamReserveSubnetPoolTailnetFlag.value)
@@ -320,7 +439,7 @@ func ParseEndpoint(
 				data, err = ipamc.BuildAllocateSubnetPoolPayload(ipamAllocateSubnetPoolBodyFlag.value, ipamAllocateSubnetPoolTailnetFlag.value)
 			case "release-subnet-pool":
 				endpoint = c.ReleaseSubnetPool()
-				data, err = ipamc.BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnetFlag.value, ipamReleaseSubnetPoolCidrFlag.value, *ipamReleaseSubnetPoolDryRunFlag)
+				data, err = ipamc.BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnetFlag.value, ipamReleaseSubnetPoolCidrFlag.value, ipamReleaseSubnetPoolTenantFlag.value, ipamReleaseSubnetPoolSpaceFlag.value, *ipamReleaseSubnetPoolDryRunFlag)
 			case "list-service-addresses":
 				endpoint = c.ListServiceAddresses()
 				data, err = ipamc.BuildListServiceAddressesPayload(ipamListServiceAddressesTailnetFlag.value)
@@ -357,6 +476,14 @@ func ipamUsage() {
 	fmt.Fprintln(os.Stderr, `    plan: Compare declared allocations with live control-plane state without modifying either.`)
 	fmt.Fprintln(os.Stderr, `    check-policy: Compare static ipset definitions with subnet reservations without modifying either.`)
 	fmt.Fprintln(os.Stderr, `    list-history: List the audit events of one tailnet's registry, newest first.`)
+	fmt.Fprintln(os.Stderr, `    list-tenants: List the default tenant, then the others by name.`)
+	fmt.Fprintln(os.Stderr, `    reserve-tenant: ReserveTenant implements reserve_tenant.`)
+	fmt.Fprintln(os.Stderr, `    release-tenant: ReleaseTenant implements release_tenant.`)
+	fmt.Fprintln(os.Stderr, `    list-spaces: List the named address spaces of one tenant by name.`)
+	fmt.Fprintln(os.Stderr, `    reserve-space: ReserveSpace implements reserve_space.`)
+	fmt.Fprintln(os.Stderr, `    release-space: ReleaseSpace implements release_space.`)
+	fmt.Fprintln(os.Stderr, `    map-space: Bind a reserved site ID to one site of a space.`)
+	fmt.Fprintln(os.Stderr, `    unmap-space: Remove a site ID's mapping, keeping its reservation and the space's pools.`)
 	fmt.Fprintln(os.Stderr, `    list-site-ids: ListSiteIds implements list_site_ids.`)
 	fmt.Fprintln(os.Stderr, `    reserve-site-id: ReserveSiteID implements reserve_site_id.`)
 	fmt.Fprintln(os.Stderr, `    release-site-id: ReleaseSiteID implements release_site_id.`)
@@ -437,7 +564,177 @@ func ipamListHistoryUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-history --tailnet \"Repellendus eos ad harum qui occaecati.\" --kind \"site_id\" --key \"Id magni harum porro autem veniam unde.\" --since \"1988-09-08T14:10:44Z\" --limit 8394326019436510354")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-history --tailnet \"Repellendus eos ad harum qui occaecati.\" --kind \"site_mapping\" --key \"Id magni harum porro autem veniam unde.\" --since \"1988-09-08T14:10:44Z\" --limit 8394326019436510354")
+}
+
+func ipamListTenantsUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam list-tenants", os.Args[0])
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `List the default tenant, then the others by name.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-tenants --tailnet \"Natus quisquam.\"")
+}
+
+func ipamReserveTenantUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam reserve-tenant", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `ReserveTenant implements reserve_tenant.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam reserve-tenant --body '{\n      \"description\": \"Recusandae quam ullam sed.\",\n      \"dry_run\": true,\n      \"name\": \"Ad voluptatibus nulla libero hic provident unde.\",\n      \"owner\": \"Nostrum ipsum delectus ducimus.\",\n      \"reserved_at\": \"1986-07-17T06:22:04Z\",\n      \"ticket\": \"Sint nostrum necessitatibus.\"\n   }' --tailnet \"Omnis error et architecto illum vitae et.\"")
+}
+
+func ipamReleaseTenantUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam release-tenant", os.Args[0])
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprint(os.Stderr, " -name STRING")
+	fmt.Fprint(os.Stderr, " -dry-run BOOL")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `ReleaseTenant implements release_tenant.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+	fmt.Fprintln(os.Stderr, `    -name STRING: `)
+	fmt.Fprintln(os.Stderr, `    -dry-run BOOL: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam release-tenant --tailnet \"Enim maiores ut voluptas molestiae ad et.\" --name \"Est a eum consequatur.\" --dry-run true")
+}
+
+func ipamListSpacesUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam list-spaces", os.Args[0])
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprint(os.Stderr, " -tenant STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `List the named address spaces of one tenant by name.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+	fmt.Fprintln(os.Stderr, `    -tenant STRING: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-spaces --tailnet \"Ab non laboriosam dolorem sed.\" --tenant \"Perferendis deserunt.\"")
+}
+
+func ipamReserveSpaceUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam reserve-space", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `ReserveSpace implements reserve_space.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam reserve-space --body '{\n      \"description\": \"Architecto et incidunt exercitationem.\",\n      \"dry_run\": false,\n      \"owner\": \"Accusamus quia ratione et soluta omnis.\",\n      \"reserved_at\": \"2001-10-26T01:14:48Z\",\n      \"space\": \"Consequatur sint eos ut minus.\",\n      \"tenant\": \"Sapiente dicta.\",\n      \"ticket\": \"Praesentium veniam aut quia.\"\n   }' --tailnet \"Expedita optio id.\"")
+}
+
+func ipamReleaseSpaceUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam release-space", os.Args[0])
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprint(os.Stderr, " -tenant STRING")
+	fmt.Fprint(os.Stderr, " -space STRING")
+	fmt.Fprint(os.Stderr, " -dry-run BOOL")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `ReleaseSpace implements release_space.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+	fmt.Fprintln(os.Stderr, `    -tenant STRING: `)
+	fmt.Fprintln(os.Stderr, `    -space STRING: `)
+	fmt.Fprintln(os.Stderr, `    -dry-run BOOL: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam release-space --tailnet \"Quam architecto id totam maxime.\" --tenant \"Dolor ducimus.\" --space \"Ducimus nisi.\" --dry-run true")
+}
+
+func ipamMapSpaceUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam map-space", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Bind a reserved site ID to one site of a space.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam map-space --body '{\n      \"dry_run\": true,\n      \"site\": \"Illo sit sunt incidunt ut velit qui.\",\n      \"site_id\": \"Vel amet ea.\",\n      \"space\": \"Veritatis iure.\",\n      \"tenant\": \"Accusamus et et adipisci.\"\n   }' --tailnet \"Sunt repudiandae vel praesentium labore soluta.\"")
+}
+
+func ipamUnmapSpaceUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam unmap-space", os.Args[0])
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprint(os.Stderr, " -tenant STRING")
+	fmt.Fprint(os.Stderr, " -space STRING")
+	fmt.Fprint(os.Stderr, " -site-id STRING")
+	fmt.Fprint(os.Stderr, " -dry-run BOOL")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Remove a site ID's mapping, keeping its reservation and the space's pools.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+	fmt.Fprintln(os.Stderr, `    -tenant STRING: `)
+	fmt.Fprintln(os.Stderr, `    -space STRING: `)
+	fmt.Fprintln(os.Stderr, `    -site-id STRING: `)
+	fmt.Fprintln(os.Stderr, `    -dry-run BOOL: `)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam unmap-space --tailnet \"Distinctio nisi blanditiis.\" --tenant \"Dicta soluta aut et quia illo.\" --space \"Dolorem dolor laborum dolorem et iste ipsa.\" --site-id \"Possimus molestias est cum itaque sequi.\" --dry-run true")
 }
 
 func ipamListSiteIdsUsage() {
@@ -504,6 +801,8 @@ func ipamListSubnetPoolsUsage() {
 	// Header with flags
 	fmt.Fprintf(os.Stderr, "%s [flags] ipam list-subnet-pools", os.Args[0])
 	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprint(os.Stderr, " -tenant STRING")
+	fmt.Fprint(os.Stderr, " -space STRING")
 	fmt.Fprintln(os.Stderr)
 
 	// Description
@@ -512,10 +811,12 @@ func ipamListSubnetPoolsUsage() {
 
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry. May be a synthetic alias, not necessarily the live Tailscale tailnet name.`)
+	fmt.Fprintln(os.Stderr, `    -tenant STRING: `)
+	fmt.Fprintln(os.Stderr, `    -space STRING: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-subnet-pools --tailnet \"Minima omnis autem.\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-subnet-pools --tailnet \"Minima omnis autem.\" --tenant \"Tempore labore voluptatibus explicabo mollitia maxime ipsa.\" --space \"Laudantium assumenda non et facere rerum deleniti.\"")
 }
 
 func ipamReserveSubnetPoolUsage() {
@@ -535,7 +836,7 @@ func ipamReserveSubnetPoolUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam reserve-subnet-pool --body '{\n      \"cidr\": \"Sint et.\",\n      \"description\": \"Vel quo et aliquam ducimus quia ut.\",\n      \"dry_run\": false,\n      \"owner\": \"Animi nisi totam.\",\n      \"reserved_at\": \"2013-06-13T22:28:00Z\",\n      \"site\": \"Ab aut sequi soluta expedita accusantium.\",\n      \"ticket\": \"Minima accusantium qui ratione quis sunt maiores.\"\n   }' --tailnet \"Est doloremque dignissimos quas ea voluptates corporis.\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam reserve-subnet-pool --body '{\n      \"cidr\": \"Sint et.\",\n      \"description\": \"Vel quo et aliquam ducimus quia ut.\",\n      \"dry_run\": false,\n      \"owner\": \"Animi nisi totam.\",\n      \"reserved_at\": \"2013-06-13T22:28:00Z\",\n      \"site\": \"Ab aut sequi soluta expedita accusantium.\",\n      \"space\": \"A dolor ipsa similique nisi.\",\n      \"tenant\": \"Necessitatibus et harum numquam qui.\",\n      \"ticket\": \"Minima accusantium qui ratione quis sunt maiores.\",\n      \"usage\": \"Velit praesentium rerum dicta minima.\"\n   }' --tailnet \"Est doloremque dignissimos quas ea voluptates corporis.\"")
 }
 
 func ipamAllocateSubnetPoolUsage() {
@@ -555,7 +856,7 @@ func ipamAllocateSubnetPoolUsage() {
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam allocate-subnet-pool --body '{\n      \"description\": \"Consequatur numquam dolores excepturi ratione.\",\n      \"dry_run\": false,\n      \"live_taken\": [\n         \"Et minus excepturi consectetur vel officiis atque.\",\n         \"Molestiae voluptatem quaerat magni alias.\",\n         \"Explicabo natus expedita praesentium enim rerum.\",\n         \"Quibusdam consectetur.\"\n      ],\n      \"owner\": \"Qui totam.\",\n      \"pool\": \"Qui quasi molestiae molestiae.\",\n      \"reserved_at\": \"2001-04-05T06:12:25Z\",\n      \"site\": \"Officia doloribus est eius quas sunt optio.\",\n      \"size\": 3038387140018466755,\n      \"ticket\": \"Sunt cumque.\"\n   }' --tailnet \"Debitis iure.\"")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam allocate-subnet-pool --body '{\n      \"description\": \"Consequatur numquam dolores excepturi ratione.\",\n      \"dry_run\": false,\n      \"live_read\": false,\n      \"live_taken\": [\n         \"Et minus excepturi consectetur vel officiis atque.\",\n         \"Molestiae voluptatem quaerat magni alias.\",\n         \"Explicabo natus expedita praesentium enim rerum.\",\n         \"Quibusdam consectetur.\"\n      ],\n      \"owner\": \"Qui totam.\",\n      \"pool\": \"Qui quasi molestiae molestiae.\",\n      \"reserved_at\": \"2001-04-05T06:12:25Z\",\n      \"site\": \"Officia doloribus est eius quas sunt optio.\",\n      \"size\": 3038387140018466755,\n      \"space\": \"Tempora dolorum qui et vel.\",\n      \"tenant\": \"Ullam aut et in quisquam.\",\n      \"ticket\": \"Sunt cumque.\",\n      \"usage\": \"Iusto sint facilis et adipisci eaque qui.\"\n   }' --tailnet \"Debitis iure.\"")
 }
 
 func ipamReleaseSubnetPoolUsage() {
@@ -563,6 +864,8 @@ func ipamReleaseSubnetPoolUsage() {
 	fmt.Fprintf(os.Stderr, "%s [flags] ipam release-subnet-pool", os.Args[0])
 	fmt.Fprint(os.Stderr, " -tailnet STRING")
 	fmt.Fprint(os.Stderr, " -cidr STRING")
+	fmt.Fprint(os.Stderr, " -tenant STRING")
+	fmt.Fprint(os.Stderr, " -space STRING")
 	fmt.Fprint(os.Stderr, " -dry-run BOOL")
 	fmt.Fprintln(os.Stderr)
 
@@ -573,11 +876,13 @@ func ipamReleaseSubnetPoolUsage() {
 	// Flags list
 	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
 	fmt.Fprintln(os.Stderr, `    -cidr STRING: `)
+	fmt.Fprintln(os.Stderr, `    -tenant STRING: `)
+	fmt.Fprintln(os.Stderr, `    -space STRING: `)
 	fmt.Fprintln(os.Stderr, `    -dry-run BOOL: `)
 
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
-	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam release-subnet-pool --tailnet \"Sint quo.\" --cidr \"Consequuntur est.\" --dry-run false")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam release-subnet-pool --tailnet \"Sint quo.\" --cidr \"Consequuntur est.\" --tenant \"Magni porro et quo.\" --space \"Iusto reprehenderit nostrum quo laboriosam omnis.\" --dry-run false")
 }
 
 func ipamListServiceAddressesUsage() {

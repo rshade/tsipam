@@ -1,0 +1,43 @@
+{
+  "drift_count": 0,
+  "authored": [
+    {
+      "ipset": "ipset:boston",
+      "cidr": "fd7a:115c:a1e0:b1a:0:3:a00:0/120",
+      "state": "matched",
+      "pools": [
+        "10.0.0.0/24"
+      ],
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:3:Boston:10.0.0.0/24",
+          "site_id": "3",
+          "site": "Boston",
+          "cidr": "10.0.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:3:a00:0/120"
+        }
+      ]
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "10.0.0.0/24",
+      "site": "Boston",
+      "state": "matched",
+      "ipsets": [
+        "ipset:boston"
+      ],
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:3:Boston:10.0.0.0/24",
+          "site_id": "3",
+          "site": "Boston",
+          "cidr": "10.0.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:3:a00:0/120"
+        }
+      ]
+    }
+  ]
+}

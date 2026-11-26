@@ -96,8 +96,9 @@ shorter mapped-looking prefixes SHALL remain IPv6.
 
 ### Requirement: Registry aggregation selects a space
 
-`calc aggregate --from-registry` SHALL read the space named by `--space` (default
-`tailnet`). `--space` without `--from-registry` SHALL be a usage error.
+`calc aggregate --from-registry` SHALL read the space selected by `--tenant` (default
+`default`) and `--space` (default `tailnet`). Either flag without `--from-registry`
+SHALL be a usage error.
 
 #### Scenario: One space is aggregated
 
@@ -112,9 +113,9 @@ shorter mapped-looking prefixes SHALL remain IPv6.
 
 ### Requirement: Calc next-free selects a space
 
-`calc next-free` SHALL accept `--space` (default `tailnet`). In a mapped space the
-live prefixes SHALL be those decoded from via routes that carry its site ID. It
-SHALL require a live read for the default
+`calc next-free` SHALL accept `--tenant` and `--space` with the same defaults. In a
+mapped space the live prefixes SHALL be those decoded from via routes that carry any
+site ID it maps. It SHALL require a live read for the default
 space and for a mapped space, and none for a space compared with no live state.
 
 #### Scenario: The same search in two spaces

@@ -94,14 +94,14 @@ func TestDeleteOverlapUsesPartialSubnetView(t *testing.T) {
 	}
 	store := hujsonstore.New(dir, nil)
 	err := store.Update(context.Background(), "example.ts.net", registry.TxOptions{}, func(tx registry.Tx) error {
-		if _, readErr := tx.SubnetPools(); readErr == nil {
+		if _, readErr := tx.SubnetPools(registry.SpaceRef{}); readErr == nil {
 			return errors.New("overlapping pools were readable")
 		}
-		removed, delErr := tx.DeleteSubnetPool("10.1.0.0/16")
+		removed, delErr := tx.DeleteSubnetPool(registry.SpaceRef{}, "10.1.0.0/16")
 		if delErr != nil || !removed {
 			return errors.New("overlap delete failed")
 		}
-		pools, readErr := tx.SubnetPools()
+		pools, readErr := tx.SubnetPools(registry.SpaceRef{})
 		if readErr != nil {
 			return readErr
 		}

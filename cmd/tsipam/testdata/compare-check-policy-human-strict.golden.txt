@@ -1,0 +1,9 @@
+registry="tailnet-72padakxy6dm62vqcuooc2su2i" comparison=authored_ipsets
+authored	matched	"cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"	ipset="ipset-j7s6vpofyznydsgztub2pymame"	pools=["cidr-npfv5m4dverdztkkvs6ujq55hi" "cidr-ht2ias65hkppqfdscwmtehea5a"]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-suwdovyjp7ojgkdzuefjgd3ky4"	mappings=["4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e"]
+authored	matched	"cidr-npfv5m4dverdztkkvs6ujq55hi"	ipset="ipset-fs7trslzzvcmhbbfqgk5mx4ouu"	pools=["cidr-npfv5m4dverdztkkvs6ujq55hi"]
+reserved	matched	"cidr-npfv5m4dverdztkkvs6ujq55hi"	site="site-cay5x3daxd5nghofrnbqxwulna"	ipsets=["ipset-fs7trslzzvcmhbbfqgk5mx4ouu"]
+reserved	matched	"cidr-ht2ias65hkppqfdscwmtehea5a"	site="site-5lnrapfhh2ur23ndk5n2mrum4i"	ipsets=["ipset-j7s6vpofyznydsgztub2pymame"]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-suwdovyjp7ojgkdzuefjgd3ky4"	mappings=["4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e"]
+reserved	matched	"cidr-npfv5m4dverdztkkvs6ujq55hi"	site="site-5lnrapfhh2ur23ndk5n2mrum4i"	ipsets=["ipset-j7s6vpofyznydsgztub2pymame"]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-suwdovyjp7ojgkdzuefjgd3ky4"	mappings=["4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e"]
+reserved	external	"cidr-powss6uygqtsiye6gja5e67aam"	site="site-5lnrapfhh2ur23ndk5n2mrum4i"	ipsets=[]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-suwdovyjp7ojgkdzuefjgd3ky4"
+reserved	reserved_but_unreferenced	"cidr-npfv5m4dverdztkkvs6ujq55hi"	site="site-uvfnqatijcr5xgksuzdqxyi2pe"	ipsets=[]	tenant="tenant-sfv4qewfq6to4gt626gx7f4fxq"	space="space-suwdovyjp7ojgkdzuefjgd3ky4"
+drift_count=1

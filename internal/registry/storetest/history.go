@@ -95,6 +95,14 @@ func runHistory(t *testing.T, newStore NewStore) {
 			t.Parallel()
 			historyFilters(t, newHistoryFixture(t, newStore))
 		})
+		t.Run("spaces record what changed", func(t *testing.T) {
+			t.Parallel()
+			historySpaces(t, newHistoryFixture(t, newStore))
+		})
+		t.Run("spaces record nothing without a change", func(t *testing.T) {
+			t.Parallel()
+			historySpacesUnchanged(t, newHistoryFixture(t, newStore))
+		})
 		t.Run("absent registry is not found", func(t *testing.T) {
 			t.Parallel()
 			fixture := newHistoryFixture(t, newStore)
@@ -112,8 +120,15 @@ func historyPerChange(t *testing.T, f *historyFixture) {
 	t.Helper()
 	ctx := context.Background()
 	f.reserveSiteID(ctx, t, "7", historySite, registry.ReservationMetadata{Ticket: historyTicket})
-	if _, _, _, _, err := f.ledger.AllocateSubnetPool(
-		ctx, contractTailnet, "10.90.0.0/16", historyPoolBits, historySite, nil, registry.ReservationMetadata{},
+	if _, _, _, _, err := AllocatePool(
+		ctx,
+		f.ledger,
+		contractTailnet,
+		"10.90.0.0/16",
+		historyPoolBits,
+		historySite,
+		nil,
+		registry.ReservationMetadata{},
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -196,9 +211,9 @@ func historyAmendment(t *testing.T, f *historyFixture) {
 	t.Helper()
 	ctx := context.Background()
 	for _, ticket := range []string{historyTicket, "AUD-2"} {
-		if _, _, _, _, err := f.ledger.ReserveSubnetPool(
-			ctx, contractTailnet, historyPool, historySite, registry.ReservationMetadata{Ticket: ticket},
-		); err != nil {
+		if _, _, _, _, err := ReservePool(
+			ctx, f.ledger,
+			contractTailnet, historyPool, historySite, registry.ReservationMetadata{Ticket: ticket}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -260,9 +275,9 @@ func historyFilters(t *testing.T, f *historyFixture) {
 	f.now = start.Add(time.Hour)
 	f.reserveSiteID(ctx, t, "2", historySite, registry.ReservationMetadata{})
 	f.now = f.now.Add(time.Hour)
-	if _, _, _, _, err := f.ledger.ReserveSubnetPool(
-		ctx, contractTailnet, historyPool, historySite, registry.ReservationMetadata{},
-	); err != nil {
+	if _, _, _, _, err := ReservePool(
+		ctx, f.ledger,
+		contractTailnet, historyPool, historySite, registry.ReservationMetadata{}); err != nil {
 		t.Fatal(err)
 	}
 

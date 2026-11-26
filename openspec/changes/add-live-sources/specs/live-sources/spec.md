@@ -20,19 +20,28 @@ change, or delete anything in it.
 ### Requirement: A space declares named sources
 
 `source add <space> <name> --type <type> --set key=value` SHALL declare a source
-on an existing named space. Source names SHALL follow the space-name grammar and
-be unique within the space. An exact repeat SHALL succeed with `changed=false`; a
-repeat with another type or other settings SHALL be refused as a collision.
+on an existing named space. `--tenant` SHALL name the tenant of that space, and
+SHALL be omitted for the default tenant. Source names SHALL follow the space-name
+grammar and be unique within the space of its tenant. An exact repeat SHALL succeed
+with `changed=false`; a repeat with another type or other settings SHALL be refused
+as a collision.
 
 #### Scenario: Declaring a source
 
-- **WHEN** `source add prod use1 --type aws-vpc --set region=us-east-1` runs
-- **THEN** it reports `changed=true` and `source list prod` shows it
+- **WHEN** `source add prod use1 --tenant acme --type aws-vpc --set region=us-east-1`
+  runs
+- **THEN** it reports `changed=true` and `source list --tenant acme prod` shows it
 
 #### Scenario: A different region under the same name
 
 - **WHEN** the same command runs with `region=us-west-2`
 - **THEN** it exits 1 as a collision and the registry is unchanged
+
+#### Scenario: Two tenants may name a source alike
+
+- **WHEN** `acme` and `globex` each declare a source `use1` in their space `prod`
+- **THEN** both succeed, and `source list --tenant globex prod` shows only the
+  `globex` declaration
 
 #### Scenario: The default space has no sources
 
@@ -54,14 +63,14 @@ setting SHALL be refused as invalid input.
 
 ### Requirement: Sources are removed explicitly
 
-`source remove <space> <name>` SHALL remove a declaration, require approval, and
-honor `--dry-run`. Removing an absent source SHALL succeed with `changed=false`.
-Pools SHALL be unaffected.
+`source remove <space> <name>` SHALL remove a declaration, take `--tenant` as
+`source add` does, require approval, and honor `--dry-run`. Removing an absent
+source SHALL succeed with `changed=false`. Pools SHALL be unaffected.
 
 #### Scenario: Removing a source
 
-- **WHEN** `source remove prod use1 --yes` runs
-- **THEN** it reports `changed=true` and the pools of `prod` are unchanged
+- **WHEN** `source remove prod use1 --tenant acme --yes` runs
+- **THEN** it reports `changed=true` and the pools of `acme`'s `prod` are unchanged
 
 ### Requirement: A space with sources is in use
 
@@ -69,14 +78,14 @@ Pools SHALL be unaffected.
 
 #### Scenario: A declared source blocks release
 
-- **WHEN** `prod` has no pool, no mapping, and one source, and
-  `space release prod --yes` runs
+- **WHEN** `acme`'s `prod` has no pool, no mapping, and one source, and
+  `space release prod --tenant acme --yes` runs
 - **THEN** it exits 1 and the registry is unchanged
 
 ### Requirement: Sources persist in their space
 
-Declarations SHALL persist under the space's `sources` map with their type and
-settings. Comments and untouched entries SHALL be preserved. A declaration that
+Declarations SHALL persist under the `sources` map of their space, inside its
+tenant, with their type and settings. Comments and untouched entries SHALL be preserved. A declaration that
 `source add` would refuse SHALL make the space map invalid for every command that
 reads it, and the error SHALL NOT contain a setting value.
 
@@ -93,10 +102,11 @@ reads it, and the error SHALL NOT contain a setting value.
 
 ### Requirement: Compare a space with its sources
 
-`plan` and `check` SHALL compare the union of a space's source prefixes with its
-pools of the same family. A routed pool that contains a whole prefix SHALL be
-`matched`, and one that contains none SHALL be `reserved_but_unadvertised`. A
-prefix that no pool contains SHALL be `unreserved_but_live`.
+`plan` and `check` SHALL compare the union of a space's source prefixes with the
+pools of that space in its tenant, of the same family. A routed pool that contains a
+whole prefix SHALL be `matched`, and one that contains none SHALL be
+`reserved_but_unadvertised`. A prefix that no pool contains SHALL be
+`unreserved_but_live`.
 
 #### Scenario: Two regions, one space
 
@@ -114,6 +124,13 @@ prefix that no pool contains SHALL be `unreserved_but_live`.
 - **WHEN** a source reports `172.31.0.0/16` and no pool of `prod` contains it
 - **THEN** one row in `prod` is `unreserved_but_live` and `check` exits 1
 
+#### Scenario: A source of one tenant ignores another's space
+
+- **WHEN** `acme`'s `prod` declares a source that reports `10.60.4.0/24`, and
+  `globex`'s `prod`, which declares no source, holds `10.60.0.0/16`
+- **THEN** `acme`'s `prod` has one `sources` row for `10.60.4.0/24`, which is
+  `unreserved_but_live`, and `globex`'s pool gets no `sources` row
+
 ### Requirement: External pools conflict with source prefixes
 
 A pool with usage `external` that overlaps a source prefix of its space SHALL be
@@ -127,19 +144,25 @@ A pool with usage `external` that overlaps a source prefix of its space SHALL be
 ### Requirement: Source rows name their origin
 
 A row produced from sources SHALL carry `origin` with the value `sources`, its
-`space`, and `observed` values of the form `<source>/<resource>`. Rows produced
-from the tailnet SHALL NOT carry `origin`.
+`space`, its `tenant` when the tenant is named, and `observed` values of the form
+`<source>/<resource>`. Rows produced from the tailnet SHALL NOT carry `origin`.
 
 #### Scenario: Evidence identifies the resource
 
 - **WHEN** source `use1` reports a VPC inside a pool
 - **THEN** `observed` holds `use1/` followed by the VPC ID
 
+#### Scenario: A row names its tenant
+
+- **WHEN** source `use1` of tenant `acme` reports a VPC inside its pool in `prod`
+- **THEN** the row carries `tenant` `acme`, `space` `prod`, and `origin` `sources`
+
 ### Requirement: A mapped space with sources is compared twice
 
-A space that is mapped and declares sources SHALL produce one row per origin for
-each IPv4 pool and one `sources` row for each IPv6 pool. Each row SHALL count toward
-drift on its own.
+A space that maps one or more site IDs and declares sources SHALL produce one row
+per origin for each IPv4 pool and one `sources` row for each IPv6 pool. The tailnet
+origin of such a space SHALL use the decoded via routes of all its mapped site IDs.
+Each row SHALL count toward drift on its own.
 
 #### Scenario: In use but not routed
 
@@ -147,6 +170,12 @@ drift on its own.
   via route for it is advertised
 - **THEN** its `sources` row is `matched` and its tailnet row is
   `reserved_but_unadvertised`
+
+#### Scenario: Two site IDs feed one tailnet row
+
+- **WHEN** a space maps site IDs `3` and `4` and a pool of the space is advertised
+  through a via route of `4` only
+- **THEN** the tailnet row of that pool is `matched`
 
 ### Requirement: Incomplete source data fails the command
 
@@ -168,7 +197,7 @@ source SHALL be valid.
 #### Scenario: Two failures report the same one each time
 
 - **WHEN** two sources fail, in either order
-- **THEN** stderr names the first by space and then source name
+- **THEN** stderr names the first by tenant, then space, then source name
 
 #### Scenario: An empty network
 
@@ -187,21 +216,23 @@ registry SHALL hold no credential, and no output or error SHALL contain one.
 
 ### Requirement: Source identities are sanitized
 
-Identity and strict sanitization SHALL replace source names, setting values, and
-resource identifiers in stdout and stderr. Source types and setting names SHALL
+Identity and strict sanitization SHALL replace tenant names, space names, source
+names, setting values, and resource identifiers in stdout and stderr. Source types and setting names SHALL
 remain visible. Provider response bodies SHALL NOT reach stdout or stderr.
 
 #### Scenario: A sanitized failure
 
 - **WHEN** a source is denied access under `--sanitize identity`
-- **THEN** stderr keeps the source type and reason, and contains no space, source,
-  account, or resource identifier
+- **THEN** stderr keeps the source type and reason, and contains no tenant, space,
+  source, account, or resource identifier
 
 ### Requirement: Source commands are listed deterministically
 
-`source list [space]` SHALL return declarations sorted by space and then name, with
-type and settings, and SHALL read nothing but the registry. JSON output SHALL carry
-a `sources` array that is empty, not absent, when there are none.
+`source list [space]` SHALL return declarations sorted by tenant (default first),
+then space, then name, with type and settings, and SHALL read nothing but the
+registry. `--tenant` SHALL limit the list to one tenant. Each JSON row SHALL carry
+its `tenant` when the tenant is named. JSON output SHALL carry a `sources` array
+that is empty, not absent, when there are none.
 
 #### Scenario: No sources
 

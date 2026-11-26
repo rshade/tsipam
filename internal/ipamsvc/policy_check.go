@@ -12,11 +12,11 @@ func (s *Service) CheckPolicy(ctx context.Context, payload *ipam.CheckPolicyPayl
 	if err := ctx.Err(); err != nil {
 		return nil, ipam.MakePolicyCheckFailed(err)
 	}
-	pools, err := s.Ledger.ListSubnetPools(ctx, payload.Tailnet)
+	allocations, err := s.Ledger.LoadPools(ctx, payload.Tailnet)
 	if err != nil {
 		return nil, ipam.MakePolicyCheckFailed(err)
 	}
-	report, err := policycheck.Compare([]byte(payload.Policy), pools)
+	report, err := policycheck.Compare([]byte(payload.Policy), allocations)
 	if err != nil {
 		return nil, ipam.MakePolicyCheckFailed(err)
 	}
@@ -31,11 +31,13 @@ func (s *Service) CheckPolicy(ctx context.Context, payload *ipam.CheckPolicyPayl
 	for index, entry := range report.Authored {
 		result.Authored[index] = &ipam.PolicyAuthored{
 			IPSet: entry.IPSet, CIDR: entry.CIDR, State: entry.State, Pools: entry.Pools,
+			Tenant: nonEmptyPtr(entry.Tenant), Space: nonEmptyPtr(entry.Space), Mappings: viaMappings(entry.Mappings),
 		}
 	}
 	for index, entry := range report.Reserved {
 		result.Reserved[index] = &ipam.PolicyReserved{
 			CIDR: entry.CIDR, Site: entry.Site, State: entry.State, IPSets: entry.IPSets,
+			Tenant: nonEmptyPtr(entry.Tenant), Space: nonEmptyPtr(entry.Space), Mappings: viaMappings(entry.Mappings),
 		}
 	}
 	return result, nil

@@ -44,10 +44,11 @@ func (c inputCase) byFlag(dash string) []string {
 }
 
 const inputsRegistry = `{
-	"siteIDs": {"1": "hq"},
+	"siteIDs": {"1": "hq", "3": "branch"},
 	"subnetPools": {"10.0.0.0/24": "hq"},
 	"serviceAddresses": {"100.100.100.7": "svc:payments"},
-	"udpPorts": {"hq": {"41642": "fw01"}}
+	"udpPorts": {"hq": {"41642": "fw01"}},
+	"tenants": {"acme": {"addressSpaces": {"corp": {}}}}
 }`
 
 func inputCases() []inputCase {
@@ -82,6 +83,24 @@ func inputCases() []inputCase {
 		{
 			command: []string{commandCalc, "split"}, flags: [][2]string{{"cidr", "10.0.0.0/24"}},
 			extra: []string{"--prefix", "26"},
+		},
+		{command: []string{commandTenant, "reserve"}, flags: [][2]string{{"name", "initech"}}},
+		{command: []string{commandTenant, "release"}, flags: [][2]string{{"name", "globex"}}, extra: []string{"--yes"}},
+		{
+			command: []string{commandSpace, "reserve"}, flags: [][2]string{{"space", "lab"}},
+			extra: []string{"--tenant", "acme"},
+		},
+		{
+			command: []string{commandSpace, "release"}, flags: [][2]string{{"space", "lab"}},
+			extra: []string{"--tenant", "acme", "--yes"},
+		},
+		{
+			command: []string{commandSpace, "map"}, flags: [][2]string{{"space", "corp"}, {"site-id", "3"}},
+			extra: []string{"--tenant", "acme"},
+		},
+		{
+			command: []string{commandSpace, "unmap"}, flags: [][2]string{{"space", "corp"}, {"site-id", "3"}},
+			extra: []string{"--tenant", "acme", "--yes"},
 		},
 		{command: []string{commandCalc, "info"}, flags: [][2]string{{"cidr", "10.0.0.0/24"}}},
 		{

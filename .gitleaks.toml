@@ -12,6 +12,14 @@ description = "placeholder sanitize key in tests and docs"
 regexTarget = "secret"
 regexes = ['''^0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef$''']
 
+# Sanitized goldens replace a value with its kind and a 26-character base32
+# digest, such as "key": "cidr-npfv5m4dverdztkkvs6ujq55hi", which the generic
+# API key rule reads as a credential. Allow only that exact shape.
+[[allowlists]]
+description = "sanitizer placeholders in goldens"
+regexTarget = "secret"
+regexes = ['''^(?:address|cidr|hostname|ip|ipset|owner|port|service|site|site-id|space|tag|tenant|usage)-[a-z2-7]{26}$''']
+
 # Tailscale credentials. The default ruleset has no Tailscale rule. Real keys
 # are tskey-<kind>-<id>-<secret>; placeholders lack the second segment, so they
 # do not match.

@@ -10,8 +10,9 @@ selection SHALL resolve from the flag, then `TAILSCALE_TAILNET`, then `local`.
 The live tailnet SHALL always come from `TAILSCALE_TAILNET`, with
 the same API-key/OAuth authentication as `devices list`; both SHALL be required
 unless `--only` leaves the tailnet out. Both commands SHALL
-read site IDs, subnet pools, and service-address reservations from one
-validated registry snapshot and, unless `--only` leaves the tailnet out, collect
+read site IDs, tenants with their address spaces and site mappings, subnet pools,
+and service-address reservations from one validated registry snapshot and, unless
+`--only` leaves the tailnet out, collect
 all device advertised routes and Services before reporting results. They SHALL NOT modify the registry or
 control plane or any source. UDP-port reservations SHALL be excluded because their live
 listen-port setting is unavailable, and the output SHALL disclose this.
@@ -24,8 +25,8 @@ listen-port setting is unavailable, and the output SHALL disclose this.
 
 #### Scenario: Missing data cannot produce a partial clean report
 
-- **WHEN** the registry is missing, one compared map is invalid, a selected live
-  collection fails, or a live route/address is malformed
+- **WHEN** the registry is missing, one compared map or one tenant is invalid, a
+  selected live collection fails, or a live route/address is malformed
 - **THEN** both commands exit 2 with empty stdout and a visible stderr error
 - **AND** an empty Services list is valid, but a missing list is not
 
@@ -43,13 +44,15 @@ Each entry SHALL contain `kind`, `state`, `key`, optional `expected`, and
 `service_address`; `excluded` SHALL contain `udp_port`. `observed` SHALL hold
 device names for route/site entries and service names for address entries, and
 `<source>/<resource>` for entries whose `origin` is `sources`.
-Entries SHALL order by kind (site IDs, pools, services), then space (default
-first, then by name), then numeric site ID or network address and prefix
-length, then origin (tailnet, then sources); evidence SHALL be sorted and
-deduplicated.
+Entries SHALL order by kind (site IDs, pools, services), then tenant (default
+first, then by name), then space (default first, then by name), then numeric site
+ID or network address and prefix length, then origin (tailnet, then sources);
+evidence SHALL be sorted and deduplicated.
 Every entry that is neither `matched` nor `external` SHALL contribute one to
-`drift_count`. An entry in a named space SHALL also contain `space`, and one with
-4via6 evidence SHALL contain `mappings`; both fields SHALL be absent otherwise.
+`drift_count`. An entry in a named space SHALL also contain `space`, an entry in
+a named tenant SHALL also contain `tenant`, and one with 4via6 evidence SHALL
+contain `mappings`, listing every site ID its space maps; these fields SHALL be
+absent otherwise.
 Empty arrays SHALL be `[]`. Human output SHALL identify every row and conclude with the
 drift count and exclusion. Envelope status SHALL be `ok` or `drift` in both
 commands. A completed `plan` SHALL exit 0. `check` SHALL exit 1 on any drift
@@ -89,23 +92,25 @@ the registry declares before reporting.
 
 #### Scenario: A source is not optional
 
-- **WHEN** `prod` declares a source, no credentials for it exist, and `check` runs
+- **WHEN** `acme`'s `prod` declares a source, no credentials for it exist, and
+  `check` runs
 - **THEN** it exits 2 with empty stdout
 
 ### Requirement: Limit a comparison to chosen origins
 
 `plan` and `check` SHALL accept a repeatable `--only` naming `tailnet` or a space
-that declares sources. Only the named origins SHALL be read and reported.
-`tailnet` SHALL select every row compared with the tailnet, including those of
-mapped spaces. Pools compared with no live state SHALL be reported only without
-`--only`. Any other value SHALL be a usage error.
+that declares sources. A space of the default tenant SHALL be named by its name,
+and a space of a named tenant as `tenant/space`. Only the named origins SHALL be
+read and reported. `tailnet` SHALL select every row compared with the tailnet,
+including those of mapped spaces. Pools compared with no live state SHALL be
+reported only without `--only`. Any other value SHALL be a usage error.
 
 #### Scenario: A space without Tailscale credentials
 
-- **WHEN** `check --only prod` runs with AWS credentials and no
+- **WHEN** `check --only acme/prod` runs with AWS credentials and no
   `TAILSCALE_TAILNET`
-- **THEN** only the `sources` rows of `prod` are reported, `live_tailnet` is empty,
-  and no Tailscale request is made
+- **THEN** only the `sources` rows of `acme`'s `prod` are reported, `live_tailnet`
+  is empty, and no Tailscale request is made
 
 #### Scenario: A space with no source
 
@@ -116,9 +121,11 @@ mapped spaces. Pools compared with no live state SHALL be reported only without
 
 When `--only` leaves out the tailnet or a space's sources, `excluded` SHALL name
 `tailnet` and `sources:<space>` respectively, in both output formats, beside
-`udp_port`. A clean result SHALL NOT be reported without them.
+`udp_port`. A space of a named tenant SHALL be named `sources:<tenant>/<space>`. A
+clean result SHALL NOT be reported without them.
 
 #### Scenario: A partial run says so
 
-- **WHEN** `prod` declares a source and `check --only tailnet` finds no drift
-- **THEN** it exits 0 and `excluded` holds `sources:prod` and `udp_port`
+- **WHEN** `acme`'s `prod` declares a source and `check --only tailnet` finds no
+  drift
+- **THEN** it exits 0 and `excluded` holds `sources:acme/prod` and `udp_port`

@@ -11,19 +11,21 @@ import (
 	"github.com/rshade/tsacl/pkg/ipcalc"
 
 	ipamclient "github.com/rshade/tsipam/gen/http/ipam/client"
+	"github.com/rshade/tsipam/internal/registry"
 )
 
 func newCalcAggregateCommand(state *commandState) *cobra.Command {
 	var fromRegistry bool
 	var tailnetFlag string
 	var cidrFlags []string
+	var scope scopeFlags
 	cmd := &cobra.Command{
 		Use:   "aggregate [cidr...]",
 		Short: "Summarize supplied or reserved CIDRs into their minimal covering set.",
 		Long: "Summarize supplied CIDRs, or use --from-registry to read subnet-pool reservations.\n" +
 			"Supplied CIDRs and --from-registry are mutually exclusive. Give CIDRs by position or\n" +
-			"with a repeated --cidr, not both. Registry selectors --registry, --registry-dir, and\n" +
-			"--tailnet apply only with --from-registry; no live routes are read.",
+			"with a repeated --cidr, not both. Registry selectors --registry, --registry-dir,\n" +
+			"--tailnet, --tenant, and --space apply only with --from-registry; no live routes are read.",
 		Args:          cobra.ArbitraryArgs,
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -41,8 +43,13 @@ func newCalcAggregateCommand(state *commandState) *cobra.Command {
 				return err
 			}
 
+			var space registry.SpaceRef
 			if fromRegistry {
-				cidrs, err = aggregateRegistryCIDRs(cmd, state, tailnet)
+				space, err = scope.resolve(outputSanitizer)
+				if err != nil {
+					return err
+				}
+				cidrs, err = aggregateRegistryCIDRs(cmd, state, tailnet, space)
 				if err != nil {
 					return err
 				}
@@ -52,6 +59,10 @@ func newCalcAggregateCommand(state *commandState) *cobra.Command {
 				return err
 			}
 			output.supernetsFromRegistry = fromRegistry
+			if fromRegistry {
+				output.scopeOutput = scopeOf(space)
+				output.Message += output.phrase()
+			}
 			return emitOutput(cmd, output, outputSanitizer)
 		},
 	}
@@ -60,6 +71,7 @@ func newCalcAggregateCommand(state *commandState) *cobra.Command {
 	cmd.Flags().BoolVar(&fromRegistry, "from-registry", false,
 		"aggregate subnet-pool reservations instead of positional CIDRs")
 	addRegistryFlags(cmd, &tailnetFlag)
+	addScopeFlags(cmd, &scope)
 	return cmd
 }
 
@@ -80,6 +92,9 @@ func aggregateSource(cmd *cobra.Command, args, cidrFlags []string, fromRegistry 
 	if flags.Changed(registryFlag) {
 		return nil, invalidInput(errors.New("--registry requires --from-registry"))
 	}
+	if flags.Changed(tenantFlag) || flags.Changed(spaceFlag) {
+		return nil, invalidInput(errors.New("--tenant and --space require --from-registry"))
+	}
 	if len(args) != 0 {
 		if byFlag {
 			return nil, mixedInputs(flagCIDR)
@@ -93,7 +108,7 @@ func aggregateSource(cmd *cobra.Command, args, cidrFlags []string, fromRegistry 
 }
 
 func aggregateRegistryCIDRs(
-	cmd *cobra.Command, state *commandState, tailnet string,
+	cmd *cobra.Command, state *commandState, tailnet string, space registry.SpaceRef,
 ) ([]string, error) {
 	target, err := state.registryTarget(cmd)
 	if err != nil {
@@ -102,7 +117,7 @@ func aggregateRegistryCIDRs(
 	var cidrs []string
 	err = target.run(cmd.Context(),
 		func(callCtx context.Context, client *ipamclient.Client) error {
-			reservations, listErr := listSubnetPoolReservations(callCtx, client, tailnet)
+			reservations, listErr := listSubnetPoolReservations(callCtx, client, tailnet, space)
 			if listErr != nil {
 				return listErr
 			}

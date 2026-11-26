@@ -11,6 +11,18 @@ import (
 	"github.com/rshade/tsipam/internal/registry"
 )
 
+const (
+	tableSiteIDs          = "site_ids"
+	tableSubnetPools      = "subnet_pools"
+	tableServiceAddresses = "service_addresses"
+	tableUDPPorts         = "udp_ports"
+	tableTenants          = "tenants"
+	tableAddressSpaces    = "address_spaces"
+	tableSpaceSites       = "space_sites"
+	tableSpacePools       = "space_pools"
+	tableEvents           = "events"
+)
+
 // History returns matching audit events newest first. An event another program
 // wrote with an unreadable time or value fails the whole read.
 func (s *Store) History(
@@ -55,7 +67,7 @@ func historyQuery(tailnetID int64, filter registry.HistoryFilter) (string, []any
 		conditions = append(conditions, "coalesce(unixepoch(at) >= ?, 1)")
 		args = append(args, ceilSecond(filter.Since))
 	}
-	query := `SELECT id, at, action, kind, key, site, before_value, after_value, actor
+	query := `SELECT id, at, action, kind, key, site, before_value, after_value, actor, tenant, space
 		FROM events WHERE ` + strings.Join(conditions, " AND ") + ` ORDER BY id DESC LIMIT ?`
 	return query, append(args, filter.Limit)
 }
@@ -75,10 +87,15 @@ func scanEvent(rows *sql.Rows) (registry.Event, error) {
 		event                      registry.Event
 		action, kind               string
 		site, before, after, actor sql.NullString
+		tenant, space              sql.NullString
 	)
-	if err := rows.Scan(&id, &event.At, &action, &kind, &event.Key, &site, &before, &after, &actor); err != nil {
+	if err := rows.Scan(
+		&id, &event.At, &action, &kind, &event.Key, &site, &before, &after, &actor, &tenant, &space,
+	); err != nil {
 		return registry.Event{}, err
 	}
+	event.Tenant = tenant.String
+	event.Space = space.String
 	event.Action = registry.Action(action)
 	event.Site = site.String
 	event.Actor = actor.String
@@ -108,7 +125,7 @@ func fillEvent(event *registry.Event, kind string, before, after sql.NullString)
 // validateEventText keeps a value another program stored from reaching human
 // output with control characters in it.
 func validateEventText(event *registry.Event) error {
-	values := []string{event.Key, event.Site, event.Actor}
+	values := []string{event.Key, event.Site, event.Actor, event.Tenant, event.Space}
 	for _, value := range []*registry.EventValue{event.Before, event.After} {
 		if value == nil {
 			continue
@@ -116,7 +133,7 @@ func validateEventText(event *registry.Event) error {
 		if err := registry.ValidateStoredReservationMetadata(value.ReservationMetadata); err != nil {
 			return err
 		}
-		values = append(values, value.Target)
+		values = append(values, value.Target, value.Usage)
 	}
 	for _, value := range values {
 		if value == "" {
@@ -130,8 +147,8 @@ func validateEventText(event *registry.Event) error {
 }
 
 // IdentityValues returns the raw identity values stored for one tailnet. Each
-// query stands alone, so one unreadable table does not hide the others. A
-// rehearsal reads a private copy, because it touches no file, and so does a
+// query stands alone, so one unreadable table, or one an older database lacks,
+// does not hide the others. A rehearsal reads a private copy, because it touches no file, and so does a
 // database that is refused.
 func (s *Store) IdentityValues(ctx context.Context, tailnet string, rehearsing bool) registry.Identities {
 	if _, err := os.Stat(s.path); err != nil {
@@ -153,13 +170,27 @@ func identityValues(ctx context.Context, db querier, tailnet string) registry.Id
 	column := func(query string) []string {
 		return column(ctx, db, query+" WHERE tailnet_id = (SELECT id FROM tailnets WHERE key = ?)", tailnet)
 	}
-	for _, table := range []string{"site_ids", "subnet_pools", "udp_ports", "events"} {
+	for _, table := range []string{
+		tableSiteIDs, tableSubnetPools, tableUDPPorts, tableEvents, tableSpaceSites, tableSpacePools,
+	} {
 		out.Sites = append(out.Sites, column("SELECT DISTINCT site FROM "+table)...)
 	}
-	for _, table := range []string{"site_ids", "subnet_pools", "service_addresses"} {
+	for _, table := range []string{
+		tableSiteIDs, tableSubnetPools, tableServiceAddresses, tableTenants, tableAddressSpaces, tableSpacePools,
+	} {
 		out.Owners = append(out.Owners, column("SELECT DISTINCT owner FROM "+table)...)
 	}
-	out.CIDRs = column("SELECT cidr FROM subnet_pools")
+	for _, table := range []string{tableSubnetPools, tableSpacePools} {
+		out.CIDRs = append(out.CIDRs, column("SELECT DISTINCT cidr FROM "+table)...)
+	}
+	out.Tenants = column("SELECT name FROM tenants")
+	out.Spaces = column("SELECT DISTINCT name FROM address_spaces")
+	for _, table := range []string{tableAddressSpaces, tableSpaceSites, tableSpacePools, tableEvents} {
+		out.Tenants = append(out.Tenants, column("SELECT DISTINCT tenant FROM "+table)...)
+	}
+	for _, table := range []string{tableSpaceSites, tableSpacePools, tableEvents} {
+		out.Spaces = append(out.Spaces, column("SELECT DISTINCT space FROM "+table)...)
+	}
 	out.Addresses = column("SELECT address FROM service_addresses")
 	out.Services = column("SELECT DISTINCT service FROM service_addresses")
 	out.Devices = column("SELECT DISTINCT device FROM udp_ports")
@@ -231,5 +262,11 @@ func addEventIdentity(out *registry.Identities, kindName, key string, stored sql
 		out.Services = append(out.Services, value.Target)
 	case registry.MapUDPPorts:
 		out.Devices = append(out.Devices, value.Target)
+	case registry.MapTenants:
+		out.Tenants = append(out.Tenants, key)
+	case registry.MapAddressSpaces:
+		out.Spaces = append(out.Spaces, key)
+	case registry.MapSiteMappings:
+		out.Sites = append(out.Sites, value.Target)
 	}
 }

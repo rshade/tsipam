@@ -95,8 +95,18 @@
           "default": "."
         },
         {
+          "name": "space",
+          "usage": "address space (default \"tailnet\"; required with a named tenant)",
+          "default": ""
+        },
+        {
           "name": "tailnet",
           "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
           "default": ""
         }
       ]
@@ -150,8 +160,18 @@
           "required": true
         },
         {
+          "name": "space",
+          "usage": "address space (default \"tailnet\"; required with a named tenant)",
+          "default": ""
+        },
+        {
           "name": "tailnet",
           "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
           "default": ""
         }
       ]
@@ -387,7 +407,7 @@
         },
         {
           "name": "kind",
-          "usage": "keep only one kind: site_id, subnet_pool, service_address, or udp_port",
+          "usage": "keep only one kind: site_id, subnet_pool, service_address, udp_port, tenant, address_space, or site_mapping",
           "default": ""
         },
         {
@@ -630,6 +650,201 @@
       ]
     },
     {
+      "name": "space",
+      "summary": "Manage the address spaces of a tenant.",
+      "usage": "space"
+    },
+    {
+      "name": "space list",
+      "summary": "List the named address spaces of a tenant.",
+      "usage": "space list",
+      "flags": [
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "space map",
+      "summary": "Map a reserved 4via6 site ID to a site of a space.",
+      "usage": "space map \u003cspace\u003e \u003csite-id\u003e",
+      "flags": [
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "site",
+          "usage": "site label to bind the site ID to (default: the site the ID is reserved for)",
+          "default": ""
+        },
+        {
+          "name": "site-id",
+          "usage": "decimal site ID, or a 4via6 prefix that encodes one (instead of \u003csite-id\u003e)",
+          "default": ""
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of \u003cspace\u003e)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "space release",
+      "summary": "Release an empty, unmapped address space.",
+      "usage": "space release \u003cspace\u003e",
+      "flags": [
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of \u003cspace\u003e)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "space reserve",
+      "summary": "Reserve a named address space in a tenant.",
+      "usage": "space reserve \u003cspace\u003e",
+      "flags": [
+        {
+          "name": "description",
+          "usage": "free-text description of why this address space is reserved",
+          "default": ""
+        },
+        {
+          "name": "owner",
+          "usage": "operator or team that owns this reservation",
+          "default": ""
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "reserved-at",
+          "usage": "RFC3339 timestamp this reservation was made (default: auto-stamped when other metadata is set)",
+          "default": ""
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of \u003cspace\u003e)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        },
+        {
+          "name": "ticket",
+          "usage": "tracking ticket or issue reference for this reservation",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "space unmap",
+      "summary": "Remove a site ID's mapping from a space.",
+      "usage": "space unmap \u003cspace\u003e \u003csite-id\u003e",
+      "flags": [
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "site-id",
+          "usage": "decimal site ID, or a 4via6 prefix that encodes one (instead of \u003csite-id\u003e)",
+          "default": ""
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of \u003cspace\u003e)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        }
+      ]
+    },
+    {
       "name": "subnet",
       "summary": "Manage subnet CIDR pool reservations.",
       "usage": "subnet"
@@ -681,13 +896,28 @@
           "required": true
         },
         {
+          "name": "space",
+          "usage": "address space (default \"tailnet\"; required with a named tenant)",
+          "default": ""
+        },
+        {
           "name": "tailnet",
           "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
           "default": ""
         },
         {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        },
+        {
           "name": "ticket",
           "usage": "tracking ticket or issue reference for this reservation",
+          "default": ""
+        },
+        {
+          "name": "usage",
+          "usage": "routed, or external for space no tailnet route may use (omitted keeps the stored usage)",
           "default": ""
         }
       ]
@@ -708,8 +938,18 @@
           "default": "."
         },
         {
+          "name": "space",
+          "usage": "address space (default \"tailnet\"; required with a named tenant)",
+          "default": ""
+        },
+        {
           "name": "tailnet",
           "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
           "default": ""
         }
       ]
@@ -735,8 +975,18 @@
           "default": "."
         },
         {
+          "name": "space",
+          "usage": "address space (default \"tailnet\"; required with a named tenant)",
+          "default": ""
+        },
+        {
           "name": "tailnet",
           "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
           "default": ""
         }
       ]
@@ -779,6 +1029,122 @@
         {
           "name": "site",
           "usage": "site name (instead of \u003csite-name\u003e)",
+          "default": ""
+        },
+        {
+          "name": "space",
+          "usage": "address space (default \"tailnet\"; required with a named tenant)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        },
+        {
+          "name": "ticket",
+          "usage": "tracking ticket or issue reference for this reservation",
+          "default": ""
+        },
+        {
+          "name": "usage",
+          "usage": "routed, or external for space no tailnet route may use (omitted keeps the stored usage)",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "tenant",
+      "summary": "Manage the tenants that own address spaces.",
+      "usage": "tenant"
+    },
+    {
+      "name": "tenant list",
+      "summary": "List the tenants, the default tenant first.",
+      "usage": "tenant list",
+      "flags": [
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "tenant release",
+      "summary": "Release a tenant that has no space.",
+      "usage": "tenant release \u003cname\u003e",
+      "flags": [
+        {
+          "name": "name",
+          "usage": "tenant name (instead of \u003ctenant-name\u003e)",
+          "default": ""
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "tenant reserve",
+      "summary": "Reserve a tenant that owns address spaces.",
+      "usage": "tenant reserve \u003cname\u003e",
+      "flags": [
+        {
+          "name": "description",
+          "usage": "free-text description of why this address space is reserved",
+          "default": ""
+        },
+        {
+          "name": "name",
+          "usage": "tenant name (instead of \u003ctenant-name\u003e)",
+          "default": ""
+        },
+        {
+          "name": "owner",
+          "usage": "operator or team that owns this reservation",
+          "default": ""
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "reserved-at",
+          "usage": "RFC3339 timestamp this reservation was made (default: auto-stamped when other metadata is set)",
           "default": ""
         },
         {

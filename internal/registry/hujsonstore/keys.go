@@ -5,6 +5,13 @@ const (
 	subnetPoolsKey      = "subnetPools"
 	serviceAddressesKey = "serviceAddresses"
 	udpPortsKey         = "udpPorts"
+	tenantsKey          = "tenants"
+	addressSpacesKey    = "addressSpaces"
+	sitesKey            = "sites"
+	ownerKey            = "owner"
+	descriptionKey      = "description"
+	ticketKey           = "ticket"
+	reservedAtKey       = "reservedAt"
 
 	emptyDocument = "{}\n"
 	utf8BOM       = "\xef\xbb\xbf"

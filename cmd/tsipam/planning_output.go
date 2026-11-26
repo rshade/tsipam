@@ -18,12 +18,15 @@ const (
 )
 
 type comparisonEntryOutput struct {
-	Kind     string   `json:"kind"`
-	State    string   `json:"state"`
-	Key      string   `json:"key"`
-	Expected string   `json:"expected,omitempty"`
-	Observed []string `json:"observed"`
-	Routes   []string `json:"routes"`
+	scopeOutput
+
+	Kind     string          `json:"kind"`
+	State    string          `json:"state"`
+	Key      string          `json:"key"`
+	Expected string          `json:"expected,omitempty"`
+	Observed []string        `json:"observed"`
+	Routes   []string        `json:"routes"`
+	Mappings []mappingOutput `json:"mappings,omitempty"`
 }
 
 type comparisonOutput struct {
@@ -45,8 +48,9 @@ func comparisonEnvelope(command, tailnet string, report *ipam.ComparisonReport) 
 	}
 	for index, entry := range report.Entries {
 		comparison.Entries[index] = comparisonEntryOutput{
-			Kind: entry.Kind, State: entry.State, Key: entry.Key,
+			scopeOutput: scopeFrom(entry.Tenant, entry.Space), Kind: entry.Kind, State: entry.State, Key: entry.Key,
 			Observed: append([]string{}, entry.Observed...), Routes: append([]string{}, entry.Routes...),
+			Mappings: mappingsFrom(entry.Mappings),
 		}
 		if entry.Expected != nil {
 			comparison.Entries[index].Expected = *entry.Expected
@@ -61,14 +65,36 @@ func renderComparison(writer io.Writer, tailnet string, report *comparisonOutput
 		return err
 	}
 	for _, entry := range report.Entries {
-		if _, err := fmt.Fprintf(writer, "%s\t%s\t%s\texpected=%+q\tobserved=%+q\troutes=%+q\n",
-			entry.Kind, entry.State, entry.Key, entry.Expected, entry.Observed, entry.Routes); err != nil {
+		if _, err := fmt.Fprintf(writer, "%s\t%s\t%s\texpected=%+q\tobserved=%+q\troutes=%+q%s\n",
+			entry.Kind, entry.State, entry.Key, entry.Expected, entry.Observed, entry.Routes,
+			comparisonColumns(entry.scopeOutput, entry.Mappings)); err != nil {
 			return err
 		}
 	}
 	_, err := fmt.Fprintf(writer, "drift_count=%d excluded=%s (no live counterpart)\n",
 		report.DriftCount, strings.Join(report.Excluded, ","))
 	return err
+}
+
+// comparisonColumns appends a named space's tenant and space, and a row's 4via6
+// labels, as tab-separated columns. A default-space row without mappings gets
+// none, so its line keeps its bytes.
+func comparisonColumns(scope scopeOutput, mappings []mappingOutput) string {
+	var columns strings.Builder
+	if scope.Tenant != "" {
+		fmt.Fprintf(&columns, "\ttenant=%+q", scope.Tenant)
+	}
+	if scope.Space != "" {
+		fmt.Fprintf(&columns, "\tspace=%+q", scope.Space)
+	}
+	if len(mappings) > 0 {
+		labels := make([]string, len(mappings))
+		for index, mapping := range mappings {
+			labels[index] = mapping.Label
+		}
+		fmt.Fprintf(&columns, "\tmappings=%+q", labels)
+	}
+	return columns.String()
 }
 
 func sanitizeComparison(input *comparisonOutput, output *sanitize.Sanitizer) *comparisonOutput {
@@ -90,8 +116,10 @@ func sanitizeComparison(input *comparisonOutput, output *sanitize.Sanitizer) *co
 			observed[ownerIndex] = output.Value(observedKind, owner)
 		}
 		result.Entries[index] = comparisonEntryOutput{
-			Kind: entry.Kind, State: entry.State, Key: key, Expected: output.Value(expectedKind, entry.Expected),
+			scopeOutput: entry.scopeOutput.sanitized(output),
+			Kind:        entry.Kind, State: entry.State, Key: key, Expected: output.Value(expectedKind, entry.Expected),
 			Observed: observed, Routes: sanitizeNetworkValues(entry.Routes, output),
+			Mappings: sanitizeMappings(entry.Mappings, output),
 		}
 	}
 	return result

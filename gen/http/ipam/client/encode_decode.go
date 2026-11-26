@@ -377,6 +377,940 @@ func DecodeListHistoryResponse(decoder func(*http.Response) goahttp.Decoder, res
 	}
 }
 
+// BuildListTenantsRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "list_tenants" endpoint
+func (c *Client) BuildListTenantsRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ListTenantsPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "list_tenants", "*ipam.ListTenantsPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/tenants", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListTenantsIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "list_tenants", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// DecodeListTenantsResponse returns a decoder for responses returned by the
+// ipam list_tenants endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+func DecodeListTenantsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_tenants", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "list_tenants", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body []*TenantRecordResponse
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_tenants", err)
+			}
+			for _, e := range body {
+				if e != nil {
+					if err2 := validateTenantRecordResponse(e, "body[*]"); err2 != nil {
+						err = goa.MergeErrors(err, err2)
+					}
+				}
+			}
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_tenants", err)
+			}
+			res := NewListTenantsTenantRecordOK(body)
+			return res, nil
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_tenants", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "list_tenants", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildReserveTenantRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "reserve_tenant" endpoint
+func (c *Client) BuildReserveTenantRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ReserveTenantPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "reserve_tenant", "*ipam.ReserveTenantPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/tenants", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ReserveTenantIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "reserve_tenant", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeReserveTenantRequest returns an encoder for requests sent to the ipam
+// reserve_tenant server.
+func EncodeReserveTenantRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ReserveTenantPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "reserve_tenant", "*ipam.ReserveTenantPayload", v)
+		}
+		body := NewReserveTenantRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "reserve_tenant", err)
+		}
+		return nil
+	}
+}
+
+// DecodeReserveTenantResponse returns a decoder for responses returned by the
+// ipam reserve_tenant endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeReserveTenantResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - error: internal error
+func DecodeReserveTenantResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_tenant", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "reserve_tenant", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ReserveTenantResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_tenant", err)
+			}
+			err = ValidateReserveTenantResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "reserve_tenant", err)
+			}
+			res := NewReserveTenantResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ReserveTenantInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_tenant", err)
+			}
+			err = ValidateReserveTenantInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "reserve_tenant", err)
+			}
+			return nil, NewReserveTenantInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body ReserveTenantCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_tenant", err)
+			}
+			err = ValidateReserveTenantCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "reserve_tenant", err)
+			}
+			return nil, NewReserveTenantCollision(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_tenant", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "reserve_tenant", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildReleaseTenantRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "release_tenant" endpoint
+func (c *Client) BuildReleaseTenantRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ReleaseTenantPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "release_tenant", "*ipam.ReleaseTenantPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/tenants", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ReleaseTenantIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("DELETE", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "release_tenant", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeReleaseTenantRequest returns an encoder for requests sent to the ipam
+// release_tenant server.
+func EncodeReleaseTenantRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ReleaseTenantPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "release_tenant", "*ipam.ReleaseTenantPayload", v)
+		}
+		values := req.URL.Query()
+		values.Add("name", p.Name)
+		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeReleaseTenantResponse returns a decoder for responses returned by the
+// ipam release_tenant endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeReleaseTenantResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - error: internal error
+func DecodeReleaseTenantResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_tenant", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "release_tenant", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ReleaseTenantResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_tenant", err)
+			}
+			err = ValidateReleaseTenantResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_tenant", err)
+			}
+			res := NewReleaseTenantResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ReleaseTenantInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_tenant", err)
+			}
+			err = ValidateReleaseTenantInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_tenant", err)
+			}
+			return nil, NewReleaseTenantInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body ReleaseTenantCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_tenant", err)
+			}
+			err = ValidateReleaseTenantCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_tenant", err)
+			}
+			return nil, NewReleaseTenantCollision(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_tenant", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "release_tenant", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildListSpacesRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "list_spaces" endpoint
+func (c *Client) BuildListSpacesRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ListSpacesPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "list_spaces", "*ipam.ListSpacesPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListSpacesIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "list_spaces", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeListSpacesRequest returns an encoder for requests sent to the ipam
+// list_spaces server.
+func EncodeListSpacesRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ListSpacesPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "list_spaces", "*ipam.ListSpacesPayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeListSpacesResponse returns a decoder for responses returned by the
+// ipam list_spaces endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeListSpacesResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - error: internal error
+func DecodeListSpacesResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_spaces", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "list_spaces", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body []*SpaceRecordResponse
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_spaces", err)
+			}
+			for _, e := range body {
+				if e != nil {
+					if err2 := validateSpaceRecordResponse(e, "body[*]"); err2 != nil {
+						err = goa.MergeErrors(err, err2)
+					}
+				}
+			}
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_spaces", err)
+			}
+			res := NewListSpacesSpaceRecordOK(body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListSpacesInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_spaces", err)
+			}
+			err = ValidateListSpacesInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_spaces", err)
+			}
+			return nil, NewListSpacesInvalidInput(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_spaces", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "list_spaces", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildReserveSpaceRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "reserve_space" endpoint
+func (c *Client) BuildReserveSpaceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ReserveSpacePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "reserve_space", "*ipam.ReserveSpacePayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ReserveSpaceIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "reserve_space", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeReserveSpaceRequest returns an encoder for requests sent to the ipam
+// reserve_space server.
+func EncodeReserveSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ReserveSpacePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "reserve_space", "*ipam.ReserveSpacePayload", v)
+		}
+		body := NewReserveSpaceRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "reserve_space", err)
+		}
+		return nil
+	}
+}
+
+// DecodeReserveSpaceResponse returns a decoder for responses returned by the
+// ipam reserve_space endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeReserveSpaceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - error: internal error
+func DecodeReserveSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_space", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "reserve_space", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ReserveSpaceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_space", err)
+			}
+			err = ValidateReserveSpaceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "reserve_space", err)
+			}
+			res := NewReserveSpaceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ReserveSpaceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_space", err)
+			}
+			err = ValidateReserveSpaceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "reserve_space", err)
+			}
+			return nil, NewReserveSpaceInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body ReserveSpaceCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_space", err)
+			}
+			err = ValidateReserveSpaceCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "reserve_space", err)
+			}
+			return nil, NewReserveSpaceCollision(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "reserve_space", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "reserve_space", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildReleaseSpaceRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "release_space" endpoint
+func (c *Client) BuildReleaseSpaceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ReleaseSpacePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "release_space", "*ipam.ReleaseSpacePayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ReleaseSpaceIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("DELETE", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "release_space", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeReleaseSpaceRequest returns an encoder for requests sent to the ipam
+// release_space server.
+func EncodeReleaseSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ReleaseSpacePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "release_space", "*ipam.ReleaseSpacePayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		values.Add("space", p.Space)
+		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeReleaseSpaceResponse returns a decoder for responses returned by the
+// ipam release_space endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeReleaseSpaceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - error: internal error
+func DecodeReleaseSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_space", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "release_space", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ReleaseSpaceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_space", err)
+			}
+			err = ValidateReleaseSpaceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_space", err)
+			}
+			res := NewReleaseSpaceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ReleaseSpaceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_space", err)
+			}
+			err = ValidateReleaseSpaceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_space", err)
+			}
+			return nil, NewReleaseSpaceInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body ReleaseSpaceCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_space", err)
+			}
+			err = ValidateReleaseSpaceCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_space", err)
+			}
+			return nil, NewReleaseSpaceCollision(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_space", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "release_space", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildMapSpaceRequest instantiates a HTTP request object with method and path
+// set to call the "ipam" service "map_space" endpoint
+func (c *Client) BuildMapSpaceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.MapSpacePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "map_space", "*ipam.MapSpacePayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces/mappings", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: MapSpaceIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "map_space", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeMapSpaceRequest returns an encoder for requests sent to the ipam
+// map_space server.
+func EncodeMapSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.MapSpacePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "map_space", "*ipam.MapSpacePayload", v)
+		}
+		body := NewMapSpaceRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "map_space", err)
+		}
+		return nil
+	}
+}
+
+// DecodeMapSpaceResponse returns a decoder for responses returned by the ipam
+// map_space endpoint. restoreBody controls whether the response body should be
+// restored after having been read.
+// DecodeMapSpaceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - error: internal error
+func DecodeMapSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "map_space", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "map_space", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body MapSpaceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "map_space", err)
+			}
+			err = ValidateMapSpaceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "map_space", err)
+			}
+			res := NewMapSpaceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body MapSpaceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "map_space", err)
+			}
+			err = ValidateMapSpaceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "map_space", err)
+			}
+			return nil, NewMapSpaceInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body MapSpaceCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "map_space", err)
+			}
+			err = ValidateMapSpaceCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "map_space", err)
+			}
+			return nil, NewMapSpaceCollision(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "map_space", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "map_space", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUnmapSpaceRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "unmap_space" endpoint
+func (c *Client) BuildUnmapSpaceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.UnmapSpacePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "unmap_space", "*ipam.UnmapSpacePayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces/mappings", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UnmapSpaceIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("DELETE", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "unmap_space", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUnmapSpaceRequest returns an encoder for requests sent to the ipam
+// unmap_space server.
+func EncodeUnmapSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UnmapSpacePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "unmap_space", "*ipam.UnmapSpacePayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		values.Add("space", p.Space)
+		values.Add("site_id", p.SiteID)
+		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeUnmapSpaceResponse returns a decoder for responses returned by the
+// ipam unmap_space endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeUnmapSpaceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - error: internal error
+func DecodeUnmapSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "unmap_space", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "unmap_space", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UnmapSpaceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "unmap_space", err)
+			}
+			err = ValidateUnmapSpaceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "unmap_space", err)
+			}
+			res := NewUnmapSpaceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UnmapSpaceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "unmap_space", err)
+			}
+			err = ValidateUnmapSpaceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "unmap_space", err)
+			}
+			return nil, NewUnmapSpaceInvalidInput(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "unmap_space", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "unmap_space", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // BuildListSiteIdsRequest instantiates a HTTP request object with method and
 // path set to call the "ipam" service "list_site_ids" endpoint
 func (c *Client) BuildListSiteIdsRequest(ctx context.Context, v any) (*http.Request, error) {
@@ -632,6 +1566,7 @@ func EncodeReleaseSiteIDRequest(encoder func(*http.Request) goahttp.Encoder) fun
 // body should be restored after having been read.
 // DecodeReleaseSiteIDResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
 //   - error: internal error
 func DecodeReleaseSiteIDResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -683,6 +1618,20 @@ func DecodeReleaseSiteIDResponse(decoder func(*http.Response) goahttp.Decoder, r
 				return nil, goahttp.ErrValidationError("ipam", "release_site_id", err)
 			}
 			return nil, NewReleaseSiteIDInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body ReleaseSiteIDCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_site_id", err)
+			}
+			err = ValidateReleaseSiteIDCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_site_id", err)
+			}
+			return nil, NewReleaseSiteIDCollision(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -720,9 +1669,32 @@ func (c *Client) BuildListSubnetPoolsRequest(ctx context.Context, v any) (*http.
 	return req, nil
 }
 
+// EncodeListSubnetPoolsRequest returns an encoder for requests sent to the
+// ipam list_subnet_pools server.
+func EncodeListSubnetPoolsRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ListSubnetPoolsPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "list_subnet_pools", "*ipam.ListSubnetPoolsPayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		if p.Space != nil {
+			values.Add("space", *p.Space)
+		}
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
 // DecodeListSubnetPoolsResponse returns a decoder for responses returned by
 // the ipam list_subnet_pools endpoint. restoreBody controls whether the
 // response body should be restored after having been read.
+// DecodeListSubnetPoolsResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - error: internal error
 func DecodeListSubnetPoolsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
 		responseBody := resp.Body
@@ -765,6 +1737,20 @@ func DecodeListSubnetPoolsResponse(decoder func(*http.Response) goahttp.Decoder,
 			}
 			res := NewListSubnetPoolsSubnetPoolReservationOK(body)
 			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListSubnetPoolsInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_subnet_pools", err)
+			}
+			err = ValidateListSubnetPoolsInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_subnet_pools", err)
+			}
+			return nil, NewListSubnetPoolsInvalidInput(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -1061,6 +2047,12 @@ func EncodeReleaseSubnetPoolRequest(encoder func(*http.Request) goahttp.Encoder)
 		}
 		values := req.URL.Query()
 		values.Add("cidr", p.CIDR)
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		if p.Space != nil {
+			values.Add("space", *p.Space)
+		}
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
 		req.URL.RawQuery = values.Encode()
 		return nil
@@ -1809,6 +2801,8 @@ func unmarshalComparisonEntryResponseBodyToIpamComparisonEntry(v *ComparisonEntr
 		State:    *v.State,
 		Key:      *v.Key,
 		Expected: v.Expected,
+		Tenant:   v.Tenant,
+		Space:    v.Space,
 	}
 	res.Observed = make([]string, len(v.Observed))
 	for i, val := range v.Observed {
@@ -1818,6 +2812,30 @@ func unmarshalComparisonEntryResponseBodyToIpamComparisonEntry(v *ComparisonEntr
 	for i, val := range v.Routes {
 		res.Routes[i] = val
 	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ipam.ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = unmarshalViaMappingToIpamViaMapping(val)
+		}
+	}
+
+	return res
+}
+
+// unmarshalViaMappingToIpamViaMapping builds a value of type *ipam.ViaMapping
+// from a value of type *ViaMapping.
+func unmarshalViaMappingToIpamViaMapping(v *ViaMapping) *ipam.ViaMapping {
+	res := &ipam.ViaMapping{
+		Label:  *v.Label,
+		SiteID: *v.SiteID,
+		Site:   *v.Site,
+		CIDR:   *v.CIDR,
+		Route:  *v.Route,
+	}
 
 	return res
 }
@@ -1826,13 +2844,25 @@ func unmarshalComparisonEntryResponseBodyToIpamComparisonEntry(v *ComparisonEntr
 // type *ipam.PolicyAuthored from a value of type *PolicyAuthoredResponseBody.
 func unmarshalPolicyAuthoredResponseBodyToIpamPolicyAuthored(v *PolicyAuthoredResponseBody) *ipam.PolicyAuthored {
 	res := &ipam.PolicyAuthored{
-		IPSet: *v.IPSet,
-		CIDR:  *v.CIDR,
-		State: *v.State,
+		IPSet:  *v.IPSet,
+		CIDR:   *v.CIDR,
+		State:  *v.State,
+		Tenant: v.Tenant,
+		Space:  v.Space,
 	}
 	res.Pools = make([]string, len(v.Pools))
 	for i, val := range v.Pools {
 		res.Pools[i] = val
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ipam.ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = unmarshalViaMappingToIpamViaMapping(val)
+		}
 	}
 
 	return res
@@ -1842,13 +2872,25 @@ func unmarshalPolicyAuthoredResponseBodyToIpamPolicyAuthored(v *PolicyAuthoredRe
 // type *ipam.PolicyReserved from a value of type *PolicyReservedResponseBody.
 func unmarshalPolicyReservedResponseBodyToIpamPolicyReserved(v *PolicyReservedResponseBody) *ipam.PolicyReserved {
 	res := &ipam.PolicyReserved{
-		CIDR:  *v.CIDR,
-		Site:  *v.Site,
-		State: *v.State,
+		CIDR:   *v.CIDR,
+		Site:   *v.Site,
+		State:  *v.State,
+		Tenant: v.Tenant,
+		Space:  v.Space,
 	}
 	res.IPSets = make([]string, len(v.IPSets))
 	for i, val := range v.IPSets {
 		res.IPSets[i] = val
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ipam.ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = unmarshalViaMappingToIpamViaMapping(val)
+		}
 	}
 
 	return res
@@ -1863,6 +2905,8 @@ func unmarshalRegistryEventResponseToIpamRegistryEvent(v *RegistryEventResponse)
 		Kind:   *v.Kind,
 		Key:    *v.Key,
 		Site:   v.Site,
+		Tenant: v.Tenant,
+		Space:  v.Space,
 		Actor:  v.Actor,
 	}
 	if v.Before != nil {
@@ -1881,10 +2925,62 @@ func unmarshalRegistryEventResponseToIpamRegistryEvent(v *RegistryEventResponse)
 func unmarshalRegistryEventValueResponseToIpamRegistryEventValue(v *RegistryEventValueResponse) *ipam.RegistryEventValue {
 	res := &ipam.RegistryEventValue{
 		Target:      *v.Target,
+		Usage:       v.Usage,
 		Owner:       v.Owner,
 		Description: v.Description,
 		Ticket:      v.Ticket,
 		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// unmarshalTenantRecordResponseToIpamTenantRecord builds a value of type
+// *ipam.TenantRecord from a value of type *TenantRecordResponse.
+func unmarshalTenantRecordResponseToIpamTenantRecord(v *TenantRecordResponse) *ipam.TenantRecord {
+	res := &ipam.TenantRecord{
+		Name:        *v.Name,
+		SpaceCount:  *v.SpaceCount,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// unmarshalSpaceRecordResponseToIpamSpaceRecord builds a value of type
+// *ipam.SpaceRecord from a value of type *SpaceRecordResponse.
+func unmarshalSpaceRecordResponseToIpamSpaceRecord(v *SpaceRecordResponse) *ipam.SpaceRecord {
+	res := &ipam.SpaceRecord{
+		Tenant:      v.Tenant,
+		Name:        *v.Name,
+		PoolCount:   *v.PoolCount,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+	res.Mappings = make([]*ipam.SpaceMapping, len(v.Mappings))
+	for i, val := range v.Mappings {
+		if val == nil {
+			res.Mappings[i] = nil
+			continue
+		}
+		res.Mappings[i] = unmarshalSpaceMappingResponseToIpamSpaceMapping(val)
+	}
+
+	return res
+}
+
+// unmarshalSpaceMappingResponseToIpamSpaceMapping builds a value of type
+// *ipam.SpaceMapping from a value of type *SpaceMappingResponse.
+func unmarshalSpaceMappingResponseToIpamSpaceMapping(v *SpaceMappingResponse) *ipam.SpaceMapping {
+	res := &ipam.SpaceMapping{
+		SiteID:    *v.SiteID,
+		Site:      *v.Site,
+		PoolCount: *v.PoolCount,
 	}
 
 	return res
@@ -1912,10 +3008,23 @@ func unmarshalSubnetPoolReservationResponseToIpamSubnetPoolReservation(v *Subnet
 	res := &ipam.SubnetPoolReservation{
 		CIDR:        *v.CIDR,
 		Site:        *v.Site,
+		Tenant:      v.Tenant,
+		Space:       v.Space,
+		Usage:       v.Usage,
 		Owner:       v.Owner,
 		Description: v.Description,
 		Ticket:      v.Ticket,
 		ReservedAt:  v.ReservedAt,
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ipam.ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = unmarshalViaMappingToIpamViaMapping(val)
+		}
 	}
 
 	return res

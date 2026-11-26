@@ -1,0 +1,29 @@
+{
+  "drift_count": 0,
+  "authored": [
+    {
+      "ipset": "ipset:office",
+      "cidr": "192.0.2.0/24",
+      "state": "matched",
+      "pools": [
+        "192.0.2.0/24"
+      ]
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "10.50.0.0/16",
+      "site": "lab",
+      "state": "external",
+      "ipsets": []
+    },
+    {
+      "cidr": "192.0.2.0/24",
+      "site": "office",
+      "state": "matched",
+      "ipsets": [
+        "ipset:office"
+      ]
+    }
+  ]
+}

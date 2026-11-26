@@ -1,11 +1,11 @@
 # tsipam
 
-Allocate and plan Tailscale address space: 4via6 site IDs, subnet CIDR pools
-for sites, per-service `/32` reservations for Tailscale Services, and
-per-device UDP listen ports. Starts scoped to
-Tailscale-route/site-ID/service-VIP/listen-port space; on-prem CIDR planning
-(address space that has not yet been advertised as a live route) is an
-explicit future-growth direction, not initial scope.
+Allocate and plan a network's address space, Tailscale first: 4via6 site IDs,
+subnet CIDR pools for sites, per-service `/32` reservations for Tailscale
+Services, and per-device UDP listen ports. Tenants and named address spaces plan
+on-prem and cloud ranges beside them, including ranges that several sites or
+tenants reuse. It is read-only toward every network it plans and writes only
+its own registry.
 
 > **Module** `github.com/rshade/tsipam`. Conforms to the AX
 > conventions in [`docs/reference/ax-conventions.md`](docs/reference/ax-conventions.md):
@@ -36,6 +36,14 @@ space before it is advertised and compares those reservations with live use.
     - [`subnet allocate <pool-cidr> --size <n> <site-name>`](#subnet-allocate-pool-cidr---size-n-site-name)
     - [`subnet release <cidr>`](#subnet-release-cidr)
     - [`subnet list`](#subnet-list)
+    - [`tenant list`](#tenant-list)
+    - [`tenant reserve <tenant-name>`](#tenant-reserve-tenant-name)
+    - [`tenant release <tenant-name>`](#tenant-release-tenant-name)
+    - [`space list`](#space-list)
+    - [`space reserve <space>`](#space-reserve-space)
+    - [`space release <space>`](#space-release-space)
+    - [`space map <space> <site-id>`](#space-map-space-site-id)
+    - [`space unmap <space> <site-id>`](#space-unmap-space-site-id)
     - [`service reserve <address> <service-name>`](#service-reserve-address-service-name)
     - [`service release <address>`](#service-release-address)
     - [`service list`](#service-list)
@@ -169,13 +177,28 @@ advertising the same route are grouped as evidence. Site labels are registry
 annotations, so a matching numeric ID does not prove physical-site ownership.
 
 Each report row has an allocation `kind`, a `key` (ID, CIDR, or address), and
-one of four states:
+one of these states:
 
 - `matched`: the reservation has matching live evidence.
 - `reserved_but_unadvertised`: the reservation has no matching evidence.
 - `unreserved_but_live`: live use has no covering reservation.
 - `conflict`: a reserved service address is assigned to a different service,
-  or to multiple distinct services.
+  or to multiple distinct services. A pool marked `external` that a live route
+  overlaps is also a conflict.
+- `external`: an `external` pool that no live route overlaps. It is planned
+  off the tailnet, so it is not drift.
+
+Named tenants and spaces add rows. A row in a named space carries `space`, and
+a row in a named tenant carries `tenant`. A row whose evidence includes a 4via6
+route carries `mappings`, the labels of the routes behind it. A 4via6 route whose
+site ID a space maps is compared with that space's pools for the bound site.
+Two spaces that reuse one range therefore get one row each, and only the space
+whose site ID is advertised matches. To list only the rows of named spaces:
+
+```bash
+tsipam plan --registry-dir /etc/tsipam --tailnet production --format json \
+  | jq '.data.comparison.entries[] | select(.space) | {tenant, space, key, state}'
+```
 
 `plan` exits **0** after any complete comparison. `check` emits the same report
 and exits **1** when at least one row differs; it exits **0** when all rows match.
@@ -221,10 +244,11 @@ On drift `check` also writes an error object to stderr, with `error_code`
 `drift_detected` and the count in `context.drift_count`.
 
 Entries are ordered by kind (site IDs, subnet pools, service addresses), then
-numeric ID or network address and prefix length. Evidence is sorted and
+tenant and space (the default first, then by name), then numeric ID or network
+address and prefix length. Evidence is sorted and
 deduplicated. Empty results and evidence remain JSON arrays. `expected` is
-omitted for unreserved live entries. `drift_count` counts non-matching rows;
-it is not a count of affected devices.
+omitted for unreserved live entries. `drift_count` counts rows that are neither
+`matched` nor `external`; it is not a count of affected devices.
 
 UDP listen ports are explicitly excluded because the API does not expose live
 listen-port configuration. Service IPv6 addresses are outside the IPv4 service
@@ -260,6 +284,14 @@ reservations do not jointly satisfy an authored `/24`. A reservation counts as
 referenced when it overlaps any effective authored CIDR, including a smaller
 subnet inside the pool. A broad authored CIDR can therefore be unreserved while
 the smaller pools it overlaps are referenced.
+
+Named spaces take part too, and every tenant's spaces are compared. A 4via6
+prefix in a policy is decoded to its site ID. It matches only a pool of the site
+that ID is mapped to, in the space that maps it, so the same prefix can match in
+one space and not in another. Rows in a named space carry `space`, and rows of a
+named tenant carry `tenant`. A pool that no authored prefix can reach, such as an
+IPv4 pool whose site no mapped ID reaches, is `external` and adds nothing to the
+drift count.
 
 The static resolver supports IPv4/IPv6 addresses, CIDRs, address ranges,
 `host:` aliases from the policy's `hosts` object, nested `ipset:` references,
@@ -382,6 +414,24 @@ CIDRs must already be in `net/netip`'s canonical form. For example,
 `10.20.0.1/16` is rejected with a suggestion to use `10.20.0.0/16`, rather
 than silently reserving a different network from the one written.
 
+`subnet reserve` also takes `--tenant`, `--space`, and `--usage`, which select a
+named space (see `tenant list` and `space reserve` below). Collisions and overlaps
+apply only inside one space, so two spaces may hold the same CIDR. `--usage
+external` marks a pool that no tailnet route may use, such as on-prem space. An
+`external` pool still blocks overlaps and allocation, and `plan` and `check`
+report it as `external`, not as drift, unless a live route enters it. The
+usage is `routed` by default. A repeat without `--usage` keeps the stored usage.
+The second example needs the tenant and space first: see
+[`tenant reserve`](#tenant-reserve-tenant-name) and
+[`space reserve`](#space-reserve-space).
+
+```bash
+tsipam subnet reserve 10.50.0.0/16 plant --usage external \
+  --registry-dir /etc/tsipam --tailnet production
+tsipam subnet reserve 10.1.0.0/16 Boston --tenant acme --space corp \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
 #### `subnet allocate <pool-cidr> --size <n> <site-name>`
 
 Reserves the first free `/n` child of `<pool-cidr>` for a site in one
@@ -392,7 +442,7 @@ lock as the write, instead of between two commands. Every subnet-pool
 reservation in the registry, regardless of site, and every route advertised
 by a live device count as taken, exactly as `calc next-free` counts them, so
 the command needs the Tailscale API credentials used by `devices list` and
-has no offline mode.
+has no offline mode in the default space.
 
 ```bash
 tsipam subnet allocate 10.20.0.0/16 --size 24 branch-office \
@@ -407,6 +457,11 @@ naming the reserved CIDR and site (`allocated subnet CIDR 10.20.1.0/24 for
 any metadata in the versioned envelope. `subnet allocate` accepts the same
 `--owner`, `--description`, `--ticket`, and `--reserved-at` flags as `subnet
 reserve`.
+
+`--tenant`, `--space`, and `--usage` work as they do for `subnet reserve`. The
+pick looks only at the chosen space. The default space and a space with a mapped
+site need the Tailscale API read. A space with no mapped site needs no
+credentials, so `--space corp` allocates offline when `corp` is unmapped.
 
 `--ticket` is the idempotency key. When a reservation already exists inside
 the pool for the same site and ticket, the command reports it with
@@ -441,6 +496,140 @@ tab-separated (CIDR, site name), with the same metadata third field as
 ```bash
 tsipam subnet list
 tsipam subnet list --registry-dir /etc/tsipam --tailnet production
+```
+
+`--tenant` and `--space` list one named space. Without them the default space
+(`tailnet`) is listed. In a space that maps site IDs, each pool whose site is
+mapped gets a `4via6:<site-id>:<site>:<cidr>` label and the `via=<route>` that
+encodes it, one per mapped ID. The label is derived from the registry and never
+stored. A pool with usage `external` shows `usage=external`. In human output
+these share one tab-separated column after the site: `usage=external` when set, then each label
+followed by its `via=<route>`, then any metadata, all space-separated. JSON
+carries the labels in `mappings` and the usage in `usage`.
+
+```bash
+tsipam subnet list --tenant acme --space corp \
+  --registry-dir /etc/tsipam --tailnet production --format json
+```
+
+#### `tenant list`
+
+Lists the tenants of the registry. A tenant is a named owner of address spaces,
+so several tenants can share one registry and one tailnet, each with its own
+names and failures. The default tenant, `default`, always exists and holds the
+`tailnet` space, which every command uses when no `--space` is given. A named
+tenant has no `tailnet` space, so its commands need `--space`. Read-only.
+
+```bash
+tsipam tenant list --registry-dir /etc/tsipam --tailnet production
+tsipam tenant list --registry-dir /etc/tsipam --tailnet production --format json
+```
+
+Human output is tab-separated: the name, `spaces=<n>`, then metadata when
+present. The default tenant comes first, and the others follow by name. JSON
+carries a `tenants` array of `name`, `space_count`, and metadata.
+
+#### `tenant reserve <tenant-name>`
+
+Reserves a tenant, and creates the registry when absent. It takes `--owner`,
+`--description`, `--ticket`, and `--reserved-at` with the rules of `site-id
+reserve`. Repeating the same reservation changes nothing. Names follow the
+space-name rules: 1 to 63 ASCII letters, digits, `.`, `_`, or `-`, starting with
+a letter or digit. Case is kept, and two names that differ only in case collide,
+so `Acme` cannot follow `acme`. `default` is implicit and cannot be reserved.
+
+```bash
+tsipam tenant reserve acme --owner netops --ticket NET-512 \
+  --registry-dir /etc/tsipam --tailnet production
+tsipam tenant reserve acme --dry-run --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `tenant release <tenant-name>`
+
+Releases a tenant that holds no space. A tenant with a space is refused with
+exit 1 and the reason on stderr, so release its spaces first. Releasing an absent
+tenant is a no-op. Every release needs [approval](#preview-approve-and-retry).
+
+```bash
+tsipam tenant release acme --yes --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `space list`
+
+Lists the named spaces of one tenant, chosen with `--tenant` (default `default`),
+sorted by name. The `tailnet` space is not in the list. Each space shows its pool
+count, its site mappings in site-ID order with each site's IPv4 pool count, and
+its metadata. JSON carries a `spaces` array, empty when there are none.
+
+```bash
+tsipam space list --tenant acme --registry-dir /etc/tsipam --tailnet production
+```
+
+Human output is tab-separated: the name, `pools=<n>`, then `maps=` with one
+`<id>:<site>(<pools>)` entry per mapping (or `maps=-`), then metadata when
+present.
+
+#### `space reserve <space>`
+
+Reserves a named space in the tenant given by `--tenant` (default `default`). In
+the default tenant it creates the registry when absent. In a named tenant the
+registry must already exist: a missing one fails with `registry_failed` (exit 2),
+and nothing is created. It takes the metadata flags of `tenant reserve` and
+follows the same name rules. `tailnet` is the default tenant's space and is
+never reserved, so `space reserve tailnet` exits 2.
+
+```bash
+tsipam space reserve corp --tenant acme --owner netops \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `space release <space>`
+
+Releases a space in `--tenant` that holds no pool and maps no site ID. A space in
+use is refused with exit 1, and stderr names the reason. Remove its pools and
+unmap its site IDs first. Every release needs [approval](#preview-approve-and-retry).
+
+```bash
+tsipam space release corp --tenant acme --yes \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `space map <space> <site-id>`
+
+Binds a site ID to one site of the space. The site is `--site` when given, and
+otherwise the site the ID is reserved for. The ID must already be reserved, or
+the command exits 2. The registry must already exist too: `space map` never
+creates it, and a missing one fails with `registry_failed` (exit 2). A site ID
+belongs to the registry, not to a tenant, so it maps once across every tenant and
+space: mapping an ID that is already mapped
+elsewhere, or to another site, exits 1. An exact repeat changes nothing.
+
+The ID is decimal, or a 4via6 prefix that encodes one. The policy writes the ID
+in hexadecimal, so `:14:` in a prefix is site 20. The result always reports the
+decimal ID. Once a site is mapped, its pools get the labels that `subnet list`
+shows.
+
+```bash
+tsipam site-id reserve 3 acme-boston --registry-dir /etc/tsipam --tailnet production
+tsipam space map corp 3 --tenant acme --site Boston \
+  --registry-dir /etc/tsipam --tailnet production
+tsipam site-id reserve 20 Chicago --registry-dir /etc/tsipam --tailnet production
+tsipam space map corp fd7a:115c:a1e0:b1a:0:14:a00:0/120 --tenant acme \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `space unmap <space> <site-id>`
+
+Removes one site ID's mapping from a space. The space keeps its pools, its other
+mappings, and the site ID's reservation, so `subnet list` is unchanged apart from
+its labels. It takes the decimal ID or the 4via6 prefix, as `space map` does.
+Unmapping an ID the space does not map is a no-op. Every unmap needs
+[approval](#preview-approve-and-retry). `site-id release` refuses an ID while any
+space maps it, so unmap first.
+
+```bash
+tsipam space unmap corp 3 --tenant acme --yes \
+  --registry-dir /etc/tsipam --tailnet production
 ```
 
 #### `service reserve <address> <service-name>`
@@ -660,14 +849,24 @@ with no result on stdout. Registry JSON includes the selected `tailnet`;
 registry-derived supernets and the tailnet are redacted when sanitization
 is active. Positional aggregation retains its unredacted output.
 
+`--tenant` and `--space` pick the space that `--from-registry` summarizes; the
+defaults are `default` and `tailnet`. Either flag without `--from-registry`
+exits 2 and names the flag it needs.
+
+```bash
+tsipam calc aggregate --from-registry --tenant acme --space corp \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
 #### `calc next-free`
 
 Finds the first available IPv4 or IPv6 child CIDR of a pool after checking both the
 local subnet-pool registry and every route advertised by live tailnet devices.
 Unlike the other `calc` commands, this read-only planning command needs the
-registry and Tailscale API credentials used by `devices list`; it never writes
-to the registry. It searches conflicting CIDR intervals directly, so finding a
-free child does not enumerate every possible child of a large pool.
+registry and, for the default space or a space that maps a site ID, the Tailscale
+API credentials used by `devices list`; it never writes to the registry. It
+searches conflicting CIDR intervals directly, so finding a free child does not
+enumerate every possible child of a large pool.
 
 ```bash
 tsipam calc next-free 10.20.0.0/16 --size 24 \
@@ -704,6 +903,17 @@ so `--size` uses the IPv4 prefix length. Shorter mapped-looking prefixes remain
 native IPv6. A reservation or live route written in IPv4-mapped form excludes the
 same space from an IPv4 pool. Host bits in pool inputs are masked before
 searching.
+
+`--tenant` and `--space` choose the space to search (`default` and `tailnet` by
+default). Only that space's pools exclude candidates. The default space, and a
+space that maps a site ID, read the live routes. A mapped space reads only the
+via routes that carry its mapped IDs. A space with no mapped site reads no live
+state, so it needs no API credentials:
+
+```bash
+tsipam calc next-free 10.0.0.0/16 --size 24 --tenant acme --space corp \
+  --registry-dir /etc/tsipam --tailnet production
+```
 
 #### `calc info`
 
@@ -784,6 +994,16 @@ tsipam registry history --kind subnet_pool --since 2026-01-01T00:00:00Z \
 A file registry keeps no history here, so the command exits 2 on one: its
 history lives in version control.
 
+Tenant, space, and site-mapping changes are events too. `--kind` accepts
+`tenant`, `address_space`, and `site_mapping` beside the subnet, service, port,
+and site-ID kinds. A mapping event has the `map` or `unmap` action, and its key
+is the site ID. An event in a named space or tenant names it, and human output
+adds `tenant=` and `space=` after the eight columns.
+
+```bash
+tsipam registry history --kind site_mapping --registry sqlite://./tsipam.db
+```
+
 ### Inputs by position or by flag
 
 Every required positional argument also has a flag, so a command can be called
@@ -799,6 +1019,9 @@ tsipam subnet reserve --cidr 10.20.0.0/16 --site hq-vpc
 | `site-id reserve`, `site-id release` | `--id`, `--site` (reserve) |
 | `subnet reserve`, `subnet release` | `--cidr`, `--site` (reserve) |
 | `subnet allocate` | `--pool`, `--site` |
+| `tenant reserve`, `tenant release` | `--name` |
+| `space reserve`, `space release` | `--space` |
+| `space map`, `space unmap` | `--space`, `--site-id` |
 | `service reserve`, `service release` | `--address`, `--service` (reserve) |
 | `port reserve`, `port release` | `--port`, `--device` (reserve) |
 | `calc split`, `calc info` | `--cidr` |
@@ -812,7 +1035,7 @@ written.
 
 ### Preview, approve, and retry
 
-`--dry-run` on any `reserve`, `release`, or `subnet allocate` reports what the
+`--dry-run` on any `reserve`, `release`, `map`, `unmap`, or `subnet allocate` reports what the
 command would do and changes nothing. It applies the same validation, collision,
 allocation, and ticket rules as a real run, so a collision still exits 1, and it
 creates no file, not even a missing registry:
@@ -826,8 +1049,9 @@ A rehearsal takes no lock and holds nothing. A later real run decides again from
 the registry it reads, so a rehearsed block may be gone by then. In JSON,
 `meta.dry_run` is `true`.
 
-The four `release` commands remove a reservation, so they need approval. Pass
-`--yes`, or answer the question at a terminal. Without either the command exits
+Every `release` command and `space unmap` removes a reservation or a mapping, so
+they need approval. That covers the site-ID, subnet, service, port, tenant, and
+space releases. Pass `--yes`, or answer the question at a terminal. Without either the command exits
 2 with `error_code` `confirmation_required`, and the registry is unchanged:
 
 ```bash
@@ -923,11 +1147,13 @@ Site IDs are canonicalized as decimal integers from 0 to 65535 (Tailscale's
 deliberate, documented difference from `tailscale debug via`'s hex/octal-aware
 site-ID parsing: a leading-zero key such as `"017"` is always read as decimal
 17 here, never as octal. The registry file is created on first `reserve` if
-absent; `release` and `list` error if the file does not exist.
+absent, except that `space reserve` in a named tenant and `space map` need it to
+exist. `release` and `list` error if the file does not exist.
 
 Subnet-pool keys must be canonical CIDR prefixes. Registry load validates the
 whole `subnetPools` map and refuses malformed or non-canonical keys, duplicate
-members, empty site names, and overlaps owned by different sites. CIDR overlap
+members, empty site names, and overlaps owned by different sites within one
+space. CIDR overlap
 semantics come from the shared
 `github.com/rshade/tsacl/pkg/policycore/addrspace` primitive used by the
 repository's policy and audit tools rather than from a registry-specific
@@ -957,6 +1183,53 @@ A comment attached directly to a released entry (i.e. immediately above it)
 is removed along with that entry — this is standard `hujson` behavior, not a
 tsipam bug. Comments elsewhere in the file, including ones attached to
 other entries, are preserved.
+
+### Tenants and address spaces
+
+`subnetPools` at the top level is the `tailnet` space of the tenant `default`, so
+a registry from before tenants needs no change. Every other space sits under a
+top-level `tenants` map. Each tenant holds its optional metadata and an
+`addressSpaces` map. Each space holds its `sites` (site ID to the site its routes
+serve), its `subnetPools`, and optional metadata. The default tenant's named
+spaces sit under `tenants.default`.
+
+```hujson
+{
+  // Site IDs stay tailnet-wide, so one ID maps once in the file
+  "siteIDs": {
+    "3": "acme-boston",
+    "20": "Chicago",
+  },
+
+  "tenants": {
+    "acme": {
+      "owner": "netops",
+      "addressSpaces": {
+        "corp": {
+          "sites": {"3": "Boston"},
+          "subnetPools": {
+            "10.1.0.0/16": "Boston",
+            "10.2.0.0/16": {"site": "Boston", "usage": "external"},
+          },
+        },
+      },
+    },
+  },
+}
+```
+
+Tenant and space names follow the space-name grammar: 1 to 63 ASCII letters,
+digits, `.`, `_`, or `-`, starting with a letter or digit. Two names in one place
+may not differ only in case. `default` is reserved for the tenant, and `tailnet`
+for the space. The same CIDR may appear in two spaces, but one site ID may be
+mapped only once in the registry. The `sites` map gives the site label that each
+mapped ID reaches, and a pool's site must be one of those labels to be reached.
+
+Validation is per tenant. An invalid entry in one tenant stops the commands that
+use that tenant, and the commands that read every tenant, such as `plan`, `check`,
+and `check-policy`. Other tenants keep working. An older `tsipam` ignores
+`tenants` and keeps it as it is. See [Registry format](docs/reference/registry-format.md)
+before you use `usage` with older writers.
 
 ### Machine-readable and diagnostic output
 
@@ -996,10 +1269,12 @@ fields below are inside `data`.
 `site-id list` carries `site_ids`, `subnet list` carries `subnet_pools`,
 `service list` carries `service_addresses`, `port list` carries `udp_ports`,
 `devices list` carries `devices`, `plan`/`check` carry `comparison`, and
-`check-policy` carries `policy_comparison`.
+`check-policy` carries `policy_comparison`, `tenant list` carries `tenants`, and
+`space list` carries `spaces`.
 Reserve/release results carry the
 applicable `changed`, `id`, `cidr`, `address`, `site`, `service`, `port`, and
-`device` fields, plus `owner`, `description`, `ticket`, and `reserved_at` when
+`device` fields, plus `tenant` and `space` when named, `usage` when `external`,
+`mappings` when present, `owner`, `description`, `ticket`, and `reserved_at` when
 the reservation shape supports and carries that metadata (a reserve echoes
 back what was actually written, including any auto-stamped `reserved_at`).
 Empty list results remain JSON arrays. Treat field names and meanings as a
@@ -1030,7 +1305,9 @@ leaves the machine: `OTEL_EXPORTER_OTLP_ENDPOINT` is ignored.
 routes, tailnet routing keys, site names, service identities, reservation
 owners, reserved subnet CIDRs, reserved service addresses, and UDP-port site
 and device labels after the real operation has completed. UDP port numbers
-remain visible. Collision errors receive the same treatment on stderr,
+remain visible. Tenant and space names are redacted too, except the tenant
+`default`. A 4via6 label keeps its `4via6:<site-id>:` prefix and its site ID, and
+its site, CIDR, and route are replaced. Collision errors receive the same treatment on stderr,
 including identity labels whose quoted representation contains escapes.
 `description`, `ticket`, and `reserved_at` are left unredacted: they are
 free-form operator text and a timestamp, not tailnet-derived identities the
@@ -1053,7 +1330,8 @@ placeholders are artifact-scoped.
 
 The following commands and features are planned future work:
 
-- On-prem CIDR planning (address space not yet advertised as live routes)
+- Comparing on-prem and cloud ranges with their own networks; only the tailnet
+  is read
 
 ## Build
 

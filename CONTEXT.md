@@ -2,12 +2,32 @@
 
 ## Core Architectural Identity
 
-`tsipam` plans Tailscale address space before it is used. It keeps a
-registry of declared intent: 4via6 site IDs, subnet CIDR pools, per-service
-`/32` reservations for Tailscale Services, and per-device UDP listen ports.
-It compares that intent with what the live tailnet advertises. It is the
-planning half of a pair. `tailnet-audit` owns collision detection in what is
-already live, and `tsacl` owns policy authoring. `tsipam` duplicates neither.
+`tsipam` plans a network's address space before it is used, Tailscale first.
+It keeps a registry of declared intent: 4via6 site IDs, subnet CIDR pools,
+per-service `/32` reservations for Tailscale Services, and per-device UDP
+listen ports. One registry plans one tailnet for one or more tenants. A
+tenant's named address spaces hold pools the tailnet does not route directly,
+such as on-prem and cloud ranges, each with one or more sites, so equal CIDRs
+can be planned together. It compares that intent with what the live tailnet
+advertises. It is the planning half of a pair. `tailnet-audit` owns collision
+detection in what is already live, and `tsacl` owns policy authoring.
+`tsipam` duplicates neither.
+
+| Tool | Role |
+| --- | --- |
+| `tsacl` | ACL tool: authors and checks policy |
+| `tsacl/pkg/policycore` | Typed policy library, including the 4via6 encoding |
+| `tsacl/pkg/ipcalc` | Calculator library, no state |
+| `tsipam` | Calculates and stores; the only one that does both |
+
+A policy holds a site ID only as hexadecimal inside an IPv6 string, with no
+site name. The mapping from a site ID to a site's ranges therefore lives in
+the registry.
+
+A tenant separates names, pools, mappings, and errors. It is not access
+control: whoever can open a registry can read every tenant in it. Site IDs,
+Service addresses, UDP ports, and directly routed pools are scarce per
+tailnet, so tenants share them.
 
 It is design-first on `goa`. `design/` is the single source of truth for the
 `ipam` service's types, validation, and `/tailnet/{tailnet}/ipam/...` paths,
@@ -22,11 +42,13 @@ Tailscale Service, and remote mode swaps the Unix socket for an HTTPS client.
 
 Crossing one of these is a bug, not a trade-off.
 
-- **Never writes to the tailnet.** The only Tailscale API calls are device
-  and Service listings. `tsipam` writes nothing but its own registry: the
-  HuJSON file and its lock, or the SQLite database. It only reads the policy
-  file `check-policy` compares. `tsipam serve` joins the tailnet as a tagged
-  node and advertises `svc:tsipam`, but the operator defines that Service,
+- **Never writes to a network it plans.** That covers the tailnet and every
+  on-prem or cloud network with a pool in the registry. The only Tailscale API
+  calls are device and Service listings. `tsipam` writes nothing but its own
+  registry: the HuJSON file and its lock, or the SQLite database. It only reads
+  the policy file `check-policy` compares. Writing to any network waits for a
+  plugin boundary and its own decision. `tsipam serve` joins the tailnet as a
+  tagged node and advertises `svc:tsipam`, but the operator defines that Service,
   its tags, and its grants; `tsipam` never edits policy, Service
   definitions, routes, or devices.
 - **No daemon, except `tsipam serve`.** Every other command leaves nothing
@@ -109,12 +131,13 @@ literal `local`.
 
 Ask these of any proposed feature:
 
-1. Does it write to the tailnet, or keep a process running after the command
-   exits? If so, it violates a hard no, unless it is `tsipam serve` acting
-   within the conditions above.
+1. Does it write to the tailnet or to any other network it plans, or keep a
+   process running after the command exits? If so, it violates a hard no,
+   unless it is `tsipam serve` acting within the conditions above.
 2. Does it detect collisions in what is already live, or author policy? If
    so, it belongs in `tailnet-audit` or `tsacl`.
 3. Does it change a command, flag, exit code, the JSON envelope, or the
    registry format? If so, it needs an OpenSpec change first.
 4. Does it need policy parsing or CIDR arithmetic that `tsacl` lacks? If so,
-   add it to `tsacl` and consume a release.
+   add it to `tsacl` and consume a release. Arithmetic goes to `pkg/ipcalc`,
+   Tailscale encodings to `pkg/policycore`, and state stays here.

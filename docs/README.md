@@ -12,6 +12,7 @@ and flags; `tsipam --help` and `tsipam -schema` are authoritative.
 
 - [Adopt tsipam for an existing tailnet](how-to/adopt-existing-tailnet.md)
 - [Gate address space in CI](how-to/gate-address-space-in-ci.md)
+- [Plan overlapping sites](how-to/plan-overlapping-sites.md)
 - [Redact output for sharing](how-to/redact-output-for-sharing.md)
 - [Use tsipam from an MCP client](how-to/use-from-an-mcp-client.md)
 - [Run a SQLite registry](how-to/run-a-sqlite-registry.md)

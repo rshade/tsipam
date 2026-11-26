@@ -19,6 +19,57 @@ type CheckPolicyRequestBody struct {
 	Policy *string `form:"policy,omitempty" json:"policy,omitempty" xml:"policy,omitempty"`
 }
 
+// ReserveTenantRequestBody is the type of the "ipam" service "reserve_tenant"
+// endpoint HTTP request body.
+type ReserveTenantRequestBody struct {
+	// Tenant to add.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty" xml:"dry_run,omitempty"`
+}
+
+// ReserveSpaceRequestBody is the type of the "ipam" service "reserve_space"
+// endpoint HTTP request body.
+type ReserveSpaceRequestBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Address space to add.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty" xml:"dry_run,omitempty"`
+}
+
+// MapSpaceRequestBody is the type of the "ipam" service "map_space" endpoint
+// HTTP request body.
+type MapSpaceRequestBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Address space to map the site ID in.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Decimal site ID, or a 4via6 prefix that encodes one.
+	SiteID *string `form:"site_id,omitempty" json:"site_id,omitempty" xml:"site_id,omitempty"`
+	// Site to bind; the site the ID is reserved for when absent.
+	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty" xml:"dry_run,omitempty"`
+}
+
 // ReserveSiteIDRequestBody is the type of the "ipam" service "reserve_site_id"
 // endpoint HTTP request body.
 type ReserveSiteIDRequestBody struct {
@@ -45,6 +96,12 @@ type ReserveSubnetPoolRequestBody struct {
 	CIDR *string `form:"cidr,omitempty" json:"cidr,omitempty" xml:"cidr,omitempty"`
 	// Site name to reserve it for.
 	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// routed or external; an absent usage keeps the stored one.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
 	// Operator or team that owns this reservation.
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
 	// Free-text description of why this address space is reserved.
@@ -68,8 +125,18 @@ type AllocateSubnetPoolRequestBody struct {
 	// Site name to reserve the child for.
 	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
 	// CIDR prefixes advertised by live devices, counted as taken alongside
-	// registry reservations.
+	// registry reservations. In a named space only via prefixes of its mapped site
+	// IDs count, as the IPv4 prefix they carry.
 	LiveTaken []string `form:"live_taken,omitempty" json:"live_taken,omitempty" xml:"live_taken,omitempty"`
+	// True when live_taken is a complete live read. A space that maps a site ID
+	// refuses to allocate without one.
+	LiveRead *bool `form:"live_read,omitempty" json:"live_read,omitempty" xml:"live_read,omitempty"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// routed or external; an absent usage keeps the stored one.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
 	// Operator or team that owns this reservation.
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
 	// Free-text description of why this address space is reserved.
@@ -119,7 +186,7 @@ type ReserveUDPPortRequestBody struct {
 type PlanResponseBody struct {
 	// Live control-plane tailnet, independent of the registry alias.
 	LiveTailnet string `form:"live_tailnet" json:"live_tailnet" xml:"live_tailnet"`
-	// Number of non-matched entries.
+	// Number of entries that are neither matched nor external.
 	DriftCount int `form:"drift_count" json:"drift_count" xml:"drift_count"`
 	// Deterministically ordered comparison entries.
 	Entries []*ComparisonEntryResponseBody `form:"entries" json:"entries" xml:"entries"`
@@ -130,17 +197,109 @@ type PlanResponseBody struct {
 // CheckPolicyResponseBody is the type of the "ipam" service "check_policy"
 // endpoint HTTP response body.
 type CheckPolicyResponseBody struct {
-	// Number of unmatched rows in both directions.
+	// Number of rows in both directions that are neither matched nor external.
 	DriftCount int `form:"drift_count" json:"drift_count" xml:"drift_count"`
 	// Rows sorted by ipset name, then CIDR address and length.
 	Authored []*PolicyAuthoredResponseBody `form:"authored" json:"authored" xml:"authored"`
-	// Rows sorted by CIDR address and length.
+	// Rows sorted by tenant and space, then CIDR address and length.
 	Reserved []*PolicyReservedResponseBody `form:"reserved" json:"reserved" xml:"reserved"`
 }
 
 // ListHistoryResponseBody is the type of the "ipam" service "list_history"
 // endpoint HTTP response body.
 type ListHistoryResponseBody []*RegistryEventResponse
+
+// ListTenantsResponseBody is the type of the "ipam" service "list_tenants"
+// endpoint HTTP response body.
+type ListTenantsResponseBody []*TenantRecordResponse
+
+// ReserveTenantResponseBody is the type of the "ipam" service "reserve_tenant"
+// endpoint HTTP response body.
+type ReserveTenantResponseBody struct {
+	// Tenant name.
+	Name string `form:"name" json:"name" xml:"name"`
+	// False when the tenant and its metadata were already present.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// ReleaseTenantResponseBody is the type of the "ipam" service "release_tenant"
+// endpoint HTTP response body.
+type ReleaseTenantResponseBody struct {
+	// Tenant name.
+	Name string `form:"name" json:"name" xml:"name"`
+	// False when the tenant was not present.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+}
+
+// ListSpacesResponseBody is the type of the "ipam" service "list_spaces"
+// endpoint HTTP response body.
+type ListSpacesResponseBody []*SpaceRecordResponse
+
+// ReserveSpaceResponseBody is the type of the "ipam" service "reserve_space"
+// endpoint HTTP response body.
+type ReserveSpaceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space string `form:"space" json:"space" xml:"space"`
+	// False when the space and its metadata were already present.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// ReleaseSpaceResponseBody is the type of the "ipam" service "release_space"
+// endpoint HTTP response body.
+type ReleaseSpaceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space string `form:"space" json:"space" xml:"space"`
+	// False when the space was not present.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+}
+
+// MapSpaceResponseBody is the type of the "ipam" service "map_space" endpoint
+// HTTP response body.
+type MapSpaceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space string `form:"space" json:"space" xml:"space"`
+	// Decimal site ID.
+	SiteID string `form:"site_id" json:"site_id" xml:"site_id"`
+	// Site the ID is bound to.
+	Site string `form:"site" json:"site" xml:"site"`
+	// False when the ID was already bound to the site in the space.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+}
+
+// UnmapSpaceResponseBody is the type of the "ipam" service "unmap_space"
+// endpoint HTTP response body.
+type UnmapSpaceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space string `form:"space" json:"space" xml:"space"`
+	// Decimal site ID.
+	SiteID string `form:"site_id" json:"site_id" xml:"site_id"`
+	// False when the space did not map the site ID.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+}
 
 // ListSiteIdsResponseBody is the type of the "ipam" service "list_site_ids"
 // endpoint HTTP response body.
@@ -185,8 +344,16 @@ type ReserveSubnetPoolResponseBody struct {
 	CIDR string `form:"cidr" json:"cidr" xml:"cidr"`
 	// Canonical site name actually written.
 	Site string `form:"site" json:"site" xml:"site"`
-	// False when the exact CIDR, site, and metadata were already reserved.
+	// False when the exact CIDR, site, usage, and metadata were already reserved.
 	Changed bool `form:"changed" json:"changed" xml:"changed"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Set to external when no tailnet route may use the pool.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
 	// Operator or team that owns this reservation.
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
 	// Free-text description of why this address space is reserved.
@@ -207,6 +374,14 @@ type AllocateSubnetPoolResponseBody struct {
 	// False when ticket named an existing reservation for the site inside the
 	// pool, which was returned unchanged.
 	Changed bool `form:"changed" json:"changed" xml:"changed"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Set to external when no tailnet route may use the pool.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
 	// Operator or team that owns this reservation.
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
 	// Free-text description of why this address space is reserved.
@@ -224,6 +399,10 @@ type ReleaseSubnetPoolResponseBody struct {
 	CIDR string `form:"cidr" json:"cidr" xml:"cidr"`
 	// False when cidr was not reserved.
 	Changed bool `form:"changed" json:"changed" xml:"changed"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
 }
 
 // ListServiceAddressesResponseBody is the type of the "ipam" service
@@ -359,6 +538,222 @@ type ListHistoryUnsupportedResponseBody struct {
 	Fault bool `form:"fault" json:"fault" xml:"fault"`
 }
 
+// ReserveTenantInvalidInputResponseBody is the type of the "ipam" service
+// "reserve_tenant" endpoint HTTP response body for the "invalid_input" error.
+type ReserveTenantInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReserveTenantCollisionResponseBody is the type of the "ipam" service
+// "reserve_tenant" endpoint HTTP response body for the "collision" error.
+type ReserveTenantCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReleaseTenantInvalidInputResponseBody is the type of the "ipam" service
+// "release_tenant" endpoint HTTP response body for the "invalid_input" error.
+type ReleaseTenantInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReleaseTenantCollisionResponseBody is the type of the "ipam" service
+// "release_tenant" endpoint HTTP response body for the "collision" error.
+type ReleaseTenantCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ListSpacesInvalidInputResponseBody is the type of the "ipam" service
+// "list_spaces" endpoint HTTP response body for the "invalid_input" error.
+type ListSpacesInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReserveSpaceInvalidInputResponseBody is the type of the "ipam" service
+// "reserve_space" endpoint HTTP response body for the "invalid_input" error.
+type ReserveSpaceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReserveSpaceCollisionResponseBody is the type of the "ipam" service
+// "reserve_space" endpoint HTTP response body for the "collision" error.
+type ReserveSpaceCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReleaseSpaceInvalidInputResponseBody is the type of the "ipam" service
+// "release_space" endpoint HTTP response body for the "invalid_input" error.
+type ReleaseSpaceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReleaseSpaceCollisionResponseBody is the type of the "ipam" service
+// "release_space" endpoint HTTP response body for the "collision" error.
+type ReleaseSpaceCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// MapSpaceInvalidInputResponseBody is the type of the "ipam" service
+// "map_space" endpoint HTTP response body for the "invalid_input" error.
+type MapSpaceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// MapSpaceCollisionResponseBody is the type of the "ipam" service "map_space"
+// endpoint HTTP response body for the "collision" error.
+type MapSpaceCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// UnmapSpaceInvalidInputResponseBody is the type of the "ipam" service
+// "unmap_space" endpoint HTTP response body for the "invalid_input" error.
+type UnmapSpaceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
 // ReserveSiteIDInvalidInputResponseBody is the type of the "ipam" service
 // "reserve_site_id" endpoint HTTP response body for the "invalid_input" error.
 type ReserveSiteIDInvalidInputResponseBody struct {
@@ -398,6 +793,43 @@ type ReserveSiteIDCollisionResponseBody struct {
 // ReleaseSiteIDInvalidInputResponseBody is the type of the "ipam" service
 // "release_site_id" endpoint HTTP response body for the "invalid_input" error.
 type ReleaseSiteIDInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ReleaseSiteIDCollisionResponseBody is the type of the "ipam" service
+// "release_site_id" endpoint HTTP response body for the "collision" error.
+type ReleaseSiteIDCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ListSubnetPoolsInvalidInputResponseBody is the type of the "ipam" service
+// "list_subnet_pools" endpoint HTTP response body for the "invalid_input"
+// error.
+type ListSubnetPoolsInvalidInputResponseBody struct {
 	// Name is the name of this class of errors.
 	Name string `form:"name" json:"name" xml:"name"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -649,6 +1081,26 @@ type ComparisonEntryResponseBody struct {
 	Observed []string `form:"observed" json:"observed" xml:"observed"`
 	// Sorted unique advertised routes supporting the comparison.
 	Routes []string `form:"routes" json:"routes" xml:"routes"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
+}
+
+// ViaMapping is used to define fields on response body types.
+type ViaMapping struct {
+	// 4via6:<site ID>:<site>:<CIDR>.
+	Label string `form:"label" json:"label" xml:"label"`
+	// Decimal site ID.
+	SiteID string `form:"site_id" json:"site_id" xml:"site_id"`
+	// Site the ID is bound to.
+	Site string `form:"site" json:"site" xml:"site"`
+	// IPv4 prefix.
+	CIDR string `form:"cidr" json:"cidr" xml:"cidr"`
+	// Via prefix that encodes the site ID and CIDR.
+	Route string `form:"route" json:"route" xml:"route"`
 }
 
 // PolicyAuthoredResponseBody is used to define fields on response body types.
@@ -661,6 +1113,12 @@ type PolicyAuthoredResponseBody struct {
 	State string `form:"state" json:"state" xml:"state"`
 	// Sorted containing reservation CIDRs.
 	Pools []string `form:"pools" json:"pools" xml:"pools"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
 }
 
 // PolicyReservedResponseBody is used to define fields on response body types.
@@ -673,6 +1131,12 @@ type PolicyReservedResponseBody struct {
 	State string `form:"state" json:"state" xml:"state"`
 	// Sorted ipsets with overlapping effective address space.
 	IPSets []string `form:"ipsets" json:"ipsets" xml:"ipsets"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
 }
 
 // RegistryEventResponse is used to define fields on response body types.
@@ -687,6 +1151,10 @@ type RegistryEventResponse struct {
 	Key string `form:"key" json:"key" xml:"key"`
 	// Site that scopes a UDP-port key; absent for other kinds.
 	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
 	// Stored value before the change; absent when the key was not reserved.
 	Before *RegistryEventValueResponse `form:"before,omitempty" json:"before,omitempty" xml:"before,omitempty"`
 	// Stored value after the change; absent when the key was released.
@@ -697,9 +1165,11 @@ type RegistryEventResponse struct {
 
 // RegistryEventValueResponse is used to define fields on response body types.
 type RegistryEventValueResponse struct {
-	// Site of a site ID or subnet pool, service of an address, or device of a UDP
-	// port.
+	// Site of a site ID, subnet pool, or site mapping, service of an address, or
+	// device of a UDP port; empty for a tenant or space.
 	Target string `form:"target" json:"target" xml:"target"`
+	// Set to external when no tailnet route may use the pool.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
 	// Operator or team that owns this reservation.
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
 	// Free-text description of why this address space is reserved.
@@ -708,6 +1178,52 @@ type RegistryEventValueResponse struct {
 	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
 	// RFC 3339 timestamp this reservation's metadata was recorded.
 	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// TenantRecordResponse is used to define fields on response body types.
+type TenantRecordResponse struct {
+	// Tenant name.
+	Name string `form:"name" json:"name" xml:"name"`
+	// Number of named address spaces.
+	SpaceCount int `form:"space_count" json:"space_count" xml:"space_count"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// SpaceRecordResponse is used to define fields on response body types.
+type SpaceRecordResponse struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Space name.
+	Name string `form:"name" json:"name" xml:"name"`
+	// Number of subnet pools.
+	PoolCount int `form:"pool_count" json:"pool_count" xml:"pool_count"`
+	// Mapped site IDs in numeric order.
+	Mappings []*SpaceMappingResponse `form:"mappings" json:"mappings" xml:"mappings"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// SpaceMappingResponse is used to define fields on response body types.
+type SpaceMappingResponse struct {
+	// Decimal site ID.
+	SiteID string `form:"site_id" json:"site_id" xml:"site_id"`
+	// Site the ID is bound to.
+	Site string `form:"site" json:"site" xml:"site"`
+	// Number of the site's IPv4 pools in the space.
+	PoolCount int `form:"pool_count" json:"pool_count" xml:"pool_count"`
 }
 
 // SiteIDReservationResponse is used to define fields on response body types.
@@ -733,6 +1249,14 @@ type SubnetPoolReservationResponse struct {
 	CIDR string `form:"cidr" json:"cidr" xml:"cidr"`
 	// Site name reserved for this subnet pool.
 	Site string `form:"site" json:"site" xml:"site"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Set to external when no tailnet route may use the pool.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
 	// Operator or team that owns this reservation.
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
 	// Free-text description of why this address space is reserved.
@@ -847,6 +1371,109 @@ func NewListHistoryResponseBody(res []*ipam.RegistryEvent) []*RegistryEventRespo
 	return body
 }
 
+// NewListTenantsResponseBody builds the HTTP response body from the result of
+// the "list_tenants" endpoint of the "ipam" service.
+func NewListTenantsResponseBody(res []*ipam.TenantRecord) []*TenantRecordResponse {
+	body := make([]*TenantRecordResponse, len(res))
+	for i, val := range res {
+		if val == nil {
+			body[i] = nil
+			continue
+		}
+		body[i] = marshalIpamTenantRecordToTenantRecordResponse(val)
+	}
+	return body
+}
+
+// NewReserveTenantResponseBody builds the HTTP response body from the result
+// of the "reserve_tenant" endpoint of the "ipam" service.
+func NewReserveTenantResponseBody(res *ipam.ReserveTenantResult) *ReserveTenantResponseBody {
+	body := &ReserveTenantResponseBody{
+		Name:        res.Name,
+		Changed:     res.Changed,
+		Owner:       res.Owner,
+		Description: res.Description,
+		Ticket:      res.Ticket,
+		ReservedAt:  res.ReservedAt,
+	}
+	return body
+}
+
+// NewReleaseTenantResponseBody builds the HTTP response body from the result
+// of the "release_tenant" endpoint of the "ipam" service.
+func NewReleaseTenantResponseBody(res *ipam.ReleaseTenantResult) *ReleaseTenantResponseBody {
+	body := &ReleaseTenantResponseBody{
+		Name:    res.Name,
+		Changed: res.Changed,
+	}
+	return body
+}
+
+// NewListSpacesResponseBody builds the HTTP response body from the result of
+// the "list_spaces" endpoint of the "ipam" service.
+func NewListSpacesResponseBody(res []*ipam.SpaceRecord) []*SpaceRecordResponse {
+	body := make([]*SpaceRecordResponse, len(res))
+	for i, val := range res {
+		if val == nil {
+			body[i] = nil
+			continue
+		}
+		body[i] = marshalIpamSpaceRecordToSpaceRecordResponse(val)
+	}
+	return body
+}
+
+// NewReserveSpaceResponseBody builds the HTTP response body from the result of
+// the "reserve_space" endpoint of the "ipam" service.
+func NewReserveSpaceResponseBody(res *ipam.ReserveSpaceResult) *ReserveSpaceResponseBody {
+	body := &ReserveSpaceResponseBody{
+		Tenant:      res.Tenant,
+		Space:       res.Space,
+		Changed:     res.Changed,
+		Owner:       res.Owner,
+		Description: res.Description,
+		Ticket:      res.Ticket,
+		ReservedAt:  res.ReservedAt,
+	}
+	return body
+}
+
+// NewReleaseSpaceResponseBody builds the HTTP response body from the result of
+// the "release_space" endpoint of the "ipam" service.
+func NewReleaseSpaceResponseBody(res *ipam.ReleaseSpaceResult) *ReleaseSpaceResponseBody {
+	body := &ReleaseSpaceResponseBody{
+		Tenant:  res.Tenant,
+		Space:   res.Space,
+		Changed: res.Changed,
+	}
+	return body
+}
+
+// NewMapSpaceResponseBody builds the HTTP response body from the result of the
+// "map_space" endpoint of the "ipam" service.
+func NewMapSpaceResponseBody(res *ipam.MapSpaceResult) *MapSpaceResponseBody {
+	body := &MapSpaceResponseBody{
+		Tenant:  res.Tenant,
+		Space:   res.Space,
+		SiteID:  res.SiteID,
+		Site:    res.Site,
+		Changed: res.Changed,
+	}
+	return body
+}
+
+// NewUnmapSpaceResponseBody builds the HTTP response body from the result of
+// the "unmap_space" endpoint of the "ipam" service.
+func NewUnmapSpaceResponseBody(res *ipam.UnmapSpaceResult) *UnmapSpaceResponseBody {
+	body := &UnmapSpaceResponseBody{
+		Tenant:  res.Tenant,
+		Space:   res.Space,
+		SiteID:  res.SiteID,
+		Changed: res.Changed,
+	}
+	return body
+}
+
 // NewListSiteIdsResponseBody builds the HTTP response body from the result of
 // the "list_site_ids" endpoint of the "ipam" service.
 func NewListSiteIdsResponseBody(res []*ipam.SiteIDReservation) []*SiteIDReservationResponse {
@@ -907,10 +1534,23 @@ func NewReserveSubnetPoolResponseBody(res *ipam.ReserveSubnetPoolResult) *Reserv
 		CIDR:        res.CIDR,
 		Site:        res.Site,
 		Changed:     res.Changed,
+		Tenant:      res.Tenant,
+		Space:       res.Space,
+		Usage:       res.Usage,
 		Owner:       res.Owner,
 		Description: res.Description,
 		Ticket:      res.Ticket,
 		ReservedAt:  res.ReservedAt,
+	}
+	if res.Mappings != nil {
+		body.Mappings = make([]*ViaMapping, len(res.Mappings))
+		for i, val := range res.Mappings {
+			if val == nil {
+				body.Mappings[i] = nil
+				continue
+			}
+			body.Mappings[i] = marshalIpamViaMappingToViaMapping(val)
+		}
 	}
 	return body
 }
@@ -922,10 +1562,23 @@ func NewAllocateSubnetPoolResponseBody(res *ipam.AllocateSubnetPoolResult) *Allo
 		CIDR:        res.CIDR,
 		Site:        res.Site,
 		Changed:     res.Changed,
+		Tenant:      res.Tenant,
+		Space:       res.Space,
+		Usage:       res.Usage,
 		Owner:       res.Owner,
 		Description: res.Description,
 		Ticket:      res.Ticket,
 		ReservedAt:  res.ReservedAt,
+	}
+	if res.Mappings != nil {
+		body.Mappings = make([]*ViaMapping, len(res.Mappings))
+		for i, val := range res.Mappings {
+			if val == nil {
+				body.Mappings[i] = nil
+				continue
+			}
+			body.Mappings[i] = marshalIpamViaMappingToViaMapping(val)
+		}
 	}
 	return body
 }
@@ -936,6 +1589,8 @@ func NewReleaseSubnetPoolResponseBody(res *ipam.ReleaseSubnetPoolResult) *Releas
 	body := &ReleaseSubnetPoolResponseBody{
 		CIDR:    res.CIDR,
 		Changed: res.Changed,
+		Tenant:  res.Tenant,
+		Space:   res.Space,
 	}
 	return body
 }
@@ -1072,6 +1727,174 @@ func NewListHistoryUnsupportedResponseBody(res *goa.ServiceError) *ListHistoryUn
 	return body
 }
 
+// NewReserveTenantInvalidInputResponseBody builds the HTTP response body from
+// the result of the "reserve_tenant" endpoint of the "ipam" service.
+func NewReserveTenantInvalidInputResponseBody(res *goa.ServiceError) *ReserveTenantInvalidInputResponseBody {
+	body := &ReserveTenantInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReserveTenantCollisionResponseBody builds the HTTP response body from the
+// result of the "reserve_tenant" endpoint of the "ipam" service.
+func NewReserveTenantCollisionResponseBody(res *goa.ServiceError) *ReserveTenantCollisionResponseBody {
+	body := &ReserveTenantCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReleaseTenantInvalidInputResponseBody builds the HTTP response body from
+// the result of the "release_tenant" endpoint of the "ipam" service.
+func NewReleaseTenantInvalidInputResponseBody(res *goa.ServiceError) *ReleaseTenantInvalidInputResponseBody {
+	body := &ReleaseTenantInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReleaseTenantCollisionResponseBody builds the HTTP response body from the
+// result of the "release_tenant" endpoint of the "ipam" service.
+func NewReleaseTenantCollisionResponseBody(res *goa.ServiceError) *ReleaseTenantCollisionResponseBody {
+	body := &ReleaseTenantCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewListSpacesInvalidInputResponseBody builds the HTTP response body from the
+// result of the "list_spaces" endpoint of the "ipam" service.
+func NewListSpacesInvalidInputResponseBody(res *goa.ServiceError) *ListSpacesInvalidInputResponseBody {
+	body := &ListSpacesInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReserveSpaceInvalidInputResponseBody builds the HTTP response body from
+// the result of the "reserve_space" endpoint of the "ipam" service.
+func NewReserveSpaceInvalidInputResponseBody(res *goa.ServiceError) *ReserveSpaceInvalidInputResponseBody {
+	body := &ReserveSpaceInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReserveSpaceCollisionResponseBody builds the HTTP response body from the
+// result of the "reserve_space" endpoint of the "ipam" service.
+func NewReserveSpaceCollisionResponseBody(res *goa.ServiceError) *ReserveSpaceCollisionResponseBody {
+	body := &ReserveSpaceCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReleaseSpaceInvalidInputResponseBody builds the HTTP response body from
+// the result of the "release_space" endpoint of the "ipam" service.
+func NewReleaseSpaceInvalidInputResponseBody(res *goa.ServiceError) *ReleaseSpaceInvalidInputResponseBody {
+	body := &ReleaseSpaceInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReleaseSpaceCollisionResponseBody builds the HTTP response body from the
+// result of the "release_space" endpoint of the "ipam" service.
+func NewReleaseSpaceCollisionResponseBody(res *goa.ServiceError) *ReleaseSpaceCollisionResponseBody {
+	body := &ReleaseSpaceCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewMapSpaceInvalidInputResponseBody builds the HTTP response body from the
+// result of the "map_space" endpoint of the "ipam" service.
+func NewMapSpaceInvalidInputResponseBody(res *goa.ServiceError) *MapSpaceInvalidInputResponseBody {
+	body := &MapSpaceInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewMapSpaceCollisionResponseBody builds the HTTP response body from the
+// result of the "map_space" endpoint of the "ipam" service.
+func NewMapSpaceCollisionResponseBody(res *goa.ServiceError) *MapSpaceCollisionResponseBody {
+	body := &MapSpaceCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewUnmapSpaceInvalidInputResponseBody builds the HTTP response body from the
+// result of the "unmap_space" endpoint of the "ipam" service.
+func NewUnmapSpaceInvalidInputResponseBody(res *goa.ServiceError) *UnmapSpaceInvalidInputResponseBody {
+	body := &UnmapSpaceInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
 // NewReserveSiteIDInvalidInputResponseBody builds the HTTP response body from
 // the result of the "reserve_site_id" endpoint of the "ipam" service.
 func NewReserveSiteIDInvalidInputResponseBody(res *goa.ServiceError) *ReserveSiteIDInvalidInputResponseBody {
@@ -1104,6 +1927,34 @@ func NewReserveSiteIDCollisionResponseBody(res *goa.ServiceError) *ReserveSiteID
 // the result of the "release_site_id" endpoint of the "ipam" service.
 func NewReleaseSiteIDInvalidInputResponseBody(res *goa.ServiceError) *ReleaseSiteIDInvalidInputResponseBody {
 	body := &ReleaseSiteIDInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewReleaseSiteIDCollisionResponseBody builds the HTTP response body from the
+// result of the "release_site_id" endpoint of the "ipam" service.
+func NewReleaseSiteIDCollisionResponseBody(res *goa.ServiceError) *ReleaseSiteIDCollisionResponseBody {
+	body := &ReleaseSiteIDCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewListSubnetPoolsInvalidInputResponseBody builds the HTTP response body
+// from the result of the "list_subnet_pools" endpoint of the "ipam" service.
+func NewListSubnetPoolsInvalidInputResponseBody(res *goa.ServiceError) *ListSubnetPoolsInvalidInputResponseBody {
+	body := &ListSubnetPoolsInvalidInputResponseBody{
 		Name:      res.Name,
 		ID:        res.ID,
 		Message:   res.Message,
@@ -1316,6 +2167,118 @@ func NewListHistoryPayload(tailnet string, kind *string, key *string, since *str
 	return v
 }
 
+// NewListTenantsPayload builds a ipam service list_tenants endpoint payload.
+func NewListTenantsPayload(tailnet string) *ipam.ListTenantsPayload {
+	v := &ipam.ListTenantsPayload{}
+	v.Tailnet = tailnet
+
+	return v
+}
+
+// NewReserveTenantPayload builds a ipam service reserve_tenant endpoint
+// payload.
+func NewReserveTenantPayload(body *ReserveTenantRequestBody, tailnet string) *ipam.ReserveTenantPayload {
+	v := &ipam.ReserveTenantPayload{
+		Name:        *body.Name,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+	if body.DryRun != nil {
+		v.DryRun = *body.DryRun
+	}
+	if body.DryRun == nil {
+		v.DryRun = false
+	}
+	v.Tailnet = tailnet
+
+	return v
+}
+
+// NewReleaseTenantPayload builds a ipam service release_tenant endpoint
+// payload.
+func NewReleaseTenantPayload(tailnet string, name string, dryRun bool) *ipam.ReleaseTenantPayload {
+	v := &ipam.ReleaseTenantPayload{}
+	v.Tailnet = tailnet
+	v.Name = name
+	v.DryRun = dryRun
+
+	return v
+}
+
+// NewListSpacesPayload builds a ipam service list_spaces endpoint payload.
+func NewListSpacesPayload(tailnet string, tenant *string) *ipam.ListSpacesPayload {
+	v := &ipam.ListSpacesPayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+
+	return v
+}
+
+// NewReserveSpacePayload builds a ipam service reserve_space endpoint payload.
+func NewReserveSpacePayload(body *ReserveSpaceRequestBody, tailnet string) *ipam.ReserveSpacePayload {
+	v := &ipam.ReserveSpacePayload{
+		Tenant:      body.Tenant,
+		Space:       *body.Space,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+	if body.DryRun != nil {
+		v.DryRun = *body.DryRun
+	}
+	if body.DryRun == nil {
+		v.DryRun = false
+	}
+	v.Tailnet = tailnet
+
+	return v
+}
+
+// NewReleaseSpacePayload builds a ipam service release_space endpoint payload.
+func NewReleaseSpacePayload(tailnet string, tenant *string, space string, dryRun bool) *ipam.ReleaseSpacePayload {
+	v := &ipam.ReleaseSpacePayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
+	v.DryRun = dryRun
+
+	return v
+}
+
+// NewMapSpacePayload builds a ipam service map_space endpoint payload.
+func NewMapSpacePayload(body *MapSpaceRequestBody, tailnet string) *ipam.MapSpacePayload {
+	v := &ipam.MapSpacePayload{
+		Tenant: body.Tenant,
+		Space:  *body.Space,
+		SiteID: *body.SiteID,
+		Site:   body.Site,
+	}
+	if body.DryRun != nil {
+		v.DryRun = *body.DryRun
+	}
+	if body.DryRun == nil {
+		v.DryRun = false
+	}
+	v.Tailnet = tailnet
+
+	return v
+}
+
+// NewUnmapSpacePayload builds a ipam service unmap_space endpoint payload.
+func NewUnmapSpacePayload(tailnet string, tenant *string, space string, siteID string, dryRun bool) *ipam.UnmapSpacePayload {
+	v := &ipam.UnmapSpacePayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
+	v.SiteID = siteID
+	v.DryRun = dryRun
+
+	return v
+}
+
 // NewListSiteIdsPayload builds a ipam service list_site_ids endpoint payload.
 func NewListSiteIdsPayload(tailnet string) *ipam.ListSiteIdsPayload {
 	v := &ipam.ListSiteIdsPayload{}
@@ -1359,9 +2322,11 @@ func NewReleaseSiteIDPayload(tailnet string, id string, dryRun bool) *ipam.Relea
 
 // NewListSubnetPoolsPayload builds a ipam service list_subnet_pools endpoint
 // payload.
-func NewListSubnetPoolsPayload(tailnet string) *ipam.ListSubnetPoolsPayload {
+func NewListSubnetPoolsPayload(tailnet string, tenant *string, space *string) *ipam.ListSubnetPoolsPayload {
 	v := &ipam.ListSubnetPoolsPayload{}
 	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
 
 	return v
 }
@@ -1372,6 +2337,9 @@ func NewReserveSubnetPoolPayload(body *ReserveSubnetPoolRequestBody, tailnet str
 	v := &ipam.ReserveSubnetPoolPayload{
 		CIDR:        *body.CIDR,
 		Site:        *body.Site,
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Usage:       body.Usage,
 		Owner:       body.Owner,
 		Description: body.Description,
 		Ticket:      body.Ticket,
@@ -1395,10 +2363,16 @@ func NewAllocateSubnetPoolPayload(body *AllocateSubnetPoolRequestBody, tailnet s
 		Pool:        *body.Pool,
 		Size:        *body.Size,
 		Site:        *body.Site,
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Usage:       body.Usage,
 		Owner:       body.Owner,
 		Description: body.Description,
 		Ticket:      body.Ticket,
 		ReservedAt:  body.ReservedAt,
+	}
+	if body.LiveRead != nil {
+		v.LiveRead = *body.LiveRead
 	}
 	if body.DryRun != nil {
 		v.DryRun = *body.DryRun
@@ -1408,6 +2382,9 @@ func NewAllocateSubnetPoolPayload(body *AllocateSubnetPoolRequestBody, tailnet s
 		for i, val := range body.LiveTaken {
 			v.LiveTaken[i] = val
 		}
+	}
+	if body.LiveRead == nil {
+		v.LiveRead = false
 	}
 	if body.DryRun == nil {
 		v.DryRun = false
@@ -1419,10 +2396,12 @@ func NewAllocateSubnetPoolPayload(body *AllocateSubnetPoolRequestBody, tailnet s
 
 // NewReleaseSubnetPoolPayload builds a ipam service release_subnet_pool
 // endpoint payload.
-func NewReleaseSubnetPoolPayload(tailnet string, cidr string, dryRun bool) *ipam.ReleaseSubnetPoolPayload {
+func NewReleaseSubnetPoolPayload(tailnet string, cidr string, tenant *string, space *string, dryRun bool) *ipam.ReleaseSubnetPoolPayload {
 	v := &ipam.ReleaseSubnetPoolPayload{}
 	v.Tailnet = tailnet
 	v.CIDR = cidr
+	v.Tenant = tenant
+	v.Space = space
 	v.DryRun = dryRun
 
 	return v
@@ -1515,6 +2494,42 @@ func NewReleaseUDPPortPayload(tailnet string, site string, port string, dryRun b
 func ValidateCheckPolicyRequestBody(body *CheckPolicyRequestBody) (err error) {
 	if body.Policy == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("policy", "body"))
+	}
+	return
+}
+
+// ValidateReserveTenantRequestBody runs the validations defined on
+// ReserveTenantRequestBody
+func ValidateReserveTenantRequestBody(body *ReserveTenantRequestBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateReserveSpaceRequestBody runs the validations defined on
+// ReserveSpaceRequestBody
+func ValidateReserveSpaceRequestBody(body *ReserveSpaceRequestBody) (err error) {
+	if body.Space == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("space", "body"))
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateMapSpaceRequestBody runs the validations defined on
+// MapSpaceRequestBody
+func ValidateMapSpaceRequestBody(body *MapSpaceRequestBody) (err error) {
+	if body.Space == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("space", "body"))
+	}
+	if body.SiteID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("site_id", "body"))
 	}
 	return
 }

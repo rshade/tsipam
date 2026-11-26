@@ -89,7 +89,8 @@ SHALL NOT produce a partial one.
 A read-only API method SHALL return the latest report for a requested
 registry alias in the existing comparison envelope plus a `run` object
 carrying the run status. It SHALL require the caller to hold the `read`
-capability. `tsipam drift` SHALL call it and SHALL require `--server`.
+capability for that alias and the `tenants` scope of every tenant in it, as a
+whole-registry read does. `tsipam drift` SHALL call it and SHALL require `--server`.
 
 #### Scenario: An authorized reader fetches the report
 
@@ -107,6 +108,12 @@ capability. `tsipam drift` SHALL call it and SHALL require `--server`.
 #### Scenario: A caller without the read capability is refused
 
 - **WHEN** a tailnet peer without the `read` capability calls the method
+- **THEN** the request is refused and no report data is returned
+
+#### Scenario: A caller scoped to one tenant is refused
+
+- **WHEN** a caller whose `read` grant covers only tenant `acme` calls the method
+  for a registry that also holds `globex`
 - **THEN** the request is refused and no report data is returned
 
 ### Requirement: Drift command exit codes

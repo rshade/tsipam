@@ -26,7 +26,7 @@ tailnet that knows who is calling.
 - Authorize every request from a grant app capability, by default
   `github.com/rshade/tsipam/cap/ipam` and configurable with `--capability`:
   actions `read`, `reserve`, `release`, `allocate`, and `admin`, optionally
-  scoped by registry alias, site, and service globs. With no matching
+  scoped by registry alias, tenant, site, and service globs. With no matching
   grant, the request is denied.
 - Add `tsipam whoami`, which shows a caller the identity and grants the
   server resolved for them.

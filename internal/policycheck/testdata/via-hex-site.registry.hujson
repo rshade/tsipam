@@ -1,0 +1,4 @@
+{"tenants": {"acme": {"addressSpaces": {
+  "east": {"sites": {"20": "Boston"}, "subnetPools": {"10.0.0.0/24": {"site": "Boston"}}},
+  "west": {"sites": {"14": "Chicago"}, "subnetPools": {"10.0.0.0/24": {"site": "Chicago"}}}
+}}}}

@@ -12,11 +12,12 @@ the whole network needs the same drift gate for a VPC that the tailnet has today
   one kind of network and returns the prefixes in use there. Sources are
   read-only, compiled in, and hold no credentials.
 - **`tsipam source add|remove|list`** manages the declarations, which are stored
-  in the space.
+  in the space of its tenant. Commands take `--tenant` for a named tenant.
 - **`plan` and `check`** read every declared source and compare its prefixes with
-  the space's pools, using the existing states. `--only` limits a run to the
+  the pools of the space, using the existing states. `--only` limits a run to the
   tailnet or to named spaces and discloses what it left out, so a space can be
-  checked without Tailscale credentials.
+  checked without Tailscale credentials. A mapped space may have several site IDs,
+  and its tailnet origin uses all of them.
 - **`subnet allocate` and `calc next-free`** count a source's prefixes as taken.
 - **First source: `aws-vpc`.** It reads VPC or subnet CIDRs from one region with
   the standard AWS credential chain and two read permissions.

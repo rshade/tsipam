@@ -1,0 +1,11 @@
+registry="compare-alias" live_tailnet="plan-drift.example.com"
+site_id	matched	2	expected="branch-private"	observed=["router-private"]	routes=["fd7a:115c:a1e0:b1a:0:2:a00:0/120"]
+site_id	reserved_but_unadvertised	3	expected="chicago-private"	observed=[]	routes=[]
+subnet_pool	matched	10.0.0.0/16	expected="branch-private"	observed=["router-private"]	routes=["10.0.1.0/24"]
+subnet_pool	unreserved_but_live	2001:db8::/32	expected=""	observed=["router-private"]	routes=["2001:db8::/32"]
+subnet_pool	conflict	10.0.0.0/8	expected="Boston"	observed=["router-private"]	routes=["fd7a:115c:a1e0:b1a:0:2:a00:0/120"]	tenant="acme"	space="corp"	mappings=["4via6:2:Boston:10.0.0.0/24"]
+subnet_pool	matched	10.0.0.0/16	expected="Boston"	observed=["router-private"]	routes=["fd7a:115c:a1e0:b1a:0:2:a00:0/120"]	tenant="acme"	space="corp"	mappings=["4via6:2:Boston:10.0.0.0/24"]
+subnet_pool	external	172.16.0.0/16	expected="Boston"	observed=[]	routes=[]	tenant="acme"	space="corp"
+subnet_pool	reserved_but_unadvertised	10.0.0.0/16	expected="Chicago"	observed=[]	routes=[]	tenant="globex"	space="corp"
+service_address	unreserved_but_live	100.100.100.1	expected=""	observed=["svc:observed-private"]	routes=[]
+drift_count=5 excluded=udp_port (no live counterpart)

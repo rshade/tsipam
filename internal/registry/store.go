@@ -12,12 +12,20 @@ type MapKind int
 const (
 	// MapSiteIDs is the 4via6 site-ID map.
 	MapSiteIDs MapKind = iota + 1
-	// MapSubnetPools is the subnet-CIDR pool map.
+	// MapSubnetPools is the subnet-CIDR pool map of the default space.
 	MapSubnetPools
 	// MapServiceAddresses is the per-service IPv4 address map.
 	MapServiceAddresses
 	// MapUDPPorts is the per-site UDP listen-port map.
 	MapUDPPorts
+	// MapTenants is every tenant, with its spaces, mappings, and pools.
+	MapTenants
+	// MapAddressSpaces is the event kind of an address space. It validates as
+	// part of MapTenants.
+	MapAddressSpaces
+	// MapSiteMappings is the event kind of a space's site mapping. It validates
+	// as part of MapTenants.
+	MapSiteMappings
 )
 
 // TxOptions controls one View or Update.
@@ -53,8 +61,9 @@ type Counts struct {
 // It carries no file bookkeeping.
 type Allocations struct {
 	SiteIDs          map[string]Entry
-	SubnetPools      map[string]Entry
+	SubnetPools      map[string]PoolEntry
 	ServiceAddresses map[string]ServiceEntry
+	Tenants          map[string]TenantEntry
 }
 
 // Store is the backend-agnostic registry storage seam.
@@ -87,6 +96,14 @@ type Allocations struct {
 //     does, then discards every mutation. It persists nothing, creates
 //     nothing (CreateIfMissing supplies an empty in-memory registry), does
 //     not run the WithAfterSuccess hook, and need not serialize.
+//  10. Tenant isolation. An invalid tenant fails Tenant and SubnetPools for
+//     that tenant only, and a Require of MapTenants. Tenants fails only when
+//     the tenants cannot be told apart. A site ID mapped twice makes every
+//     tenant that maps it invalid.
+//  11. Containment. A put inside an absent tenant or space is an error, except
+//     that PutAddressSpace adds DefaultTenant when it is absent. Deleting a
+//     tenant that has spaces, or a space that has pools or mappings, is an
+//     error. PutSiteMapping is an error when another space maps the ID.
 //
 // A backend that also implements HistoryReader records one event per Put or
 // effective Delete, in the same transaction as the mutation. Callers therefore
@@ -104,9 +121,14 @@ type Store interface {
 // Snapshot is a read-only view of one tailnet registry.
 type Snapshot interface {
 	SiteIDs() (map[string]Entry, error)
-	SubnetPools() (map[string]Entry, error)
+	// SubnetPools returns the pools of a space, none when it is absent.
+	SubnetPools(space SpaceRef) (map[string]PoolEntry, error)
 	ServiceAddresses() (map[string]ServiceEntry, error)
 	UDPPorts() (map[string]map[string]string, error)
+	// Tenants returns the stored tenant names in order.
+	Tenants() ([]string, error)
+	// Tenant returns a stored tenant, and whether it is present.
+	Tenant(name string) (TenantEntry, bool, error)
 	Counts() Counts
 }
 
@@ -115,12 +137,18 @@ type Tx interface {
 	Snapshot
 	PutSiteID(id string, entry Entry) error
 	DeleteSiteID(id string) (bool, error)
-	PutSubnetPool(cidr string, entry Entry) error
-	DeleteSubnetPool(cidr string) (bool, error)
+	PutSubnetPool(space SpaceRef, cidr string, entry PoolEntry) error
+	DeleteSubnetPool(space SpaceRef, cidr string) (bool, error)
 	PutServiceAddress(address string, entry ServiceEntry) error
 	DeleteServiceAddress(address string) (bool, error)
 	PutUDPPort(site, port, device string) error
 	DeleteUDPPort(site, port string) (bool, error)
+	PutTenant(name string, metadata ReservationMetadata) error
+	DeleteTenant(name string) (bool, error)
+	PutAddressSpace(space SpaceRef, metadata ReservationMetadata) error
+	DeleteAddressSpace(space SpaceRef) (bool, error)
+	PutSiteMapping(space SpaceRef, id, site string) error
+	DeleteSiteMapping(space SpaceRef, id string) (bool, error)
 }
 
 type afterSuccessKey struct{}

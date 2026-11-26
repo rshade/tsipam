@@ -6,13 +6,14 @@
 
 In a space that declares sources, `subnet allocate` SHALL read all of them and
 count their same-family prefixes as taken, in addition to the space's pools and,
-when it is mapped, its decoded via routes. It SHALL refuse to allocate when any
-source cannot be read. The registry lock SHALL NOT be held during the reads.
+when it maps site IDs, the decoded via routes of all of them. It SHALL refuse to
+allocate when any source cannot be read. The registry lock SHALL NOT be held during
+the reads.
 
 #### Scenario: A live VPC is skipped
 
-- **WHEN** a source of `prod` reports `10.0.0.0/16` and
-  `subnet allocate 10.0.0.0/8 --size 16 prod --space prod` runs
+- **WHEN** a source of `acme`'s `prod` reports `10.0.0.0/16` and
+  `subnet allocate 10.0.0.0/8 --size 16 --tenant acme --space prod` runs
 - **THEN** it reserves `10.1.0.0/16`
 
 #### Scenario: A failed source writes nothing

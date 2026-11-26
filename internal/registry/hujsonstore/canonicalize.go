@@ -39,12 +39,14 @@ func canonicalizeSiteIDs(raw map[string]registry.Entry) (map[string]registry.Ent
 	return siteIDs, rawKeys, nil
 }
 
-func canonicalizeSubnetPools(raw map[string]registry.Entry) (map[string]registry.Entry, map[string]string, error) {
+func canonicalizeSubnetPools(
+	raw map[string]registry.PoolEntry,
+) (map[string]registry.PoolEntry, map[string]string, error) {
 	if len(raw) == 0 {
 		return nil, nil, nil
 	}
 	rawCIDRs := sortedKeys(raw)
-	pools := make(map[string]registry.Entry, len(raw))
+	pools := make(map[string]registry.PoolEntry, len(raw))
 	rawKeys := make(map[string]string, len(raw))
 	canonicalCIDRs := make([]string, 0, len(raw))
 	for _, rawCIDR := range rawCIDRs {
@@ -60,13 +62,8 @@ func canonicalizeSubnetPools(raw map[string]registry.Entry) (map[string]registry
 		if entry.Site == "" {
 			return nil, nil, fmt.Errorf("subnet CIDR %s (key %q) has an empty or null site name", cidr, rawCIDR)
 		}
-		if metaErr := registry.ValidateStoredReservationMetadata(entry.ReservationMetadata); metaErr != nil {
-			return nil, nil, fmt.Errorf(
-				"subnet CIDR %s (key %q): %w",
-				cidr,
-				rawCIDR,
-				registry.StoredStateError(metaErr),
-			)
+		if poolErr := registry.ValidateStoredPool(entry); poolErr != nil {
+			return nil, nil, fmt.Errorf("subnet CIDR %s (key %q): %w", cidr, rawCIDR, poolErr)
 		}
 		pools[cidr] = entry
 		rawKeys[cidr] = rawCIDR
@@ -75,7 +72,7 @@ func canonicalizeSubnetPools(raw map[string]registry.Entry) (map[string]registry
 	return pools, rawKeys, subnetPoolOverlapError(pools, canonicalCIDRs)
 }
 
-func subnetPoolOverlapError(pools map[string]registry.Entry, canonicalCIDRs []string) error {
+func subnetPoolOverlapError(pools map[string]registry.PoolEntry, canonicalCIDRs []string) error {
 	pairs, parseErrors := addrspace.OverlappingPairs(canonicalCIDRs)
 	for index := range canonicalCIDRs {
 		parseErr, ok := parseErrors[index]
@@ -140,7 +137,7 @@ func canonicalizeServiceAddresses(
 	return addresses, rawKeys, nil
 }
 
-func sortedKeys(raw map[string]registry.Entry) []string {
+func sortedKeys[V any](raw map[string]V) []string {
 	keys := make([]string, 0, len(raw))
 	for key := range raw {
 		keys = append(keys, key)

@@ -1,0 +1,19 @@
+{
+  "drift_count": 2,
+  "authored": [
+    {
+      "ipset": "ipset:branch",
+      "cidr": "198.51.100.0/24",
+      "state": "authored_but_unreserved",
+      "pools": []
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "192.0.2.0/24",
+      "site": "office",
+      "state": "reserved_but_unreferenced",
+      "ipsets": []
+    }
+  ]
+}

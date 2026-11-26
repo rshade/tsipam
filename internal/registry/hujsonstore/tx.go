@@ -19,7 +19,10 @@ func (s snapshot) SiteIDs() (map[string]registry.Entry, error) {
 	return s.doc.siteIDs, nil
 }
 
-func (s snapshot) SubnetPools() (map[string]registry.Entry, error) {
+func (s snapshot) SubnetPools(ref registry.SpaceRef) (map[string]registry.PoolEntry, error) {
+	if !ref.IsDefault() {
+		return s.spacePools(ref)
+	}
 	if s.doc.subnetPoolsErr != nil {
 		return nil, s.doc.subnetPoolsErr
 	}
@@ -57,8 +60,8 @@ func (t *bufferTx) SiteIDs() (map[string]registry.Entry, error) {
 	return (snapshot{doc: t.doc}).SiteIDs()
 }
 
-func (t *bufferTx) SubnetPools() (map[string]registry.Entry, error) {
-	return (snapshot{doc: t.doc}).SubnetPools()
+func (t *bufferTx) SubnetPools(ref registry.SpaceRef) (map[string]registry.PoolEntry, error) {
+	return (snapshot{doc: t.doc}).SubnetPools(ref)
 }
 
 func (t *bufferTx) ServiceAddresses() (map[string]registry.ServiceEntry, error) {
@@ -80,7 +83,10 @@ func (t *bufferTx) PutSiteID(id string, entry registry.Entry) error {
 	return t.putFlat(siteIDsKey, id, entry)
 }
 
-func (t *bufferTx) PutSubnetPool(cidr string, entry registry.Entry) error {
+func (t *bufferTx) PutSubnetPool(ref registry.SpaceRef, cidr string, entry registry.PoolEntry) error {
+	if !ref.IsDefault() {
+		return t.putSpacePool(ref, cidr, entry)
+	}
 	return t.putFlat(subnetPoolsKey, cidr, entry)
 }
 
@@ -99,7 +105,10 @@ func (t *bufferTx) DeleteSiteID(id string) (bool, error) {
 	return t.deleteFlat(siteIDsKey, id, "site ID")
 }
 
-func (t *bufferTx) DeleteSubnetPool(cidr string) (bool, error) {
+func (t *bufferTx) DeleteSubnetPool(ref registry.SpaceRef, cidr string) (bool, error) {
+	if !ref.IsDefault() {
+		return t.deleteSpacePool(ref, cidr)
+	}
 	return t.deleteFlat(subnetPoolsKey, cidr, "subnet CIDR")
 }
 
@@ -176,8 +185,8 @@ func (t *bufferTx) removeUDP(site, port string) (bool, error) {
 	return true, nil
 }
 
-func (t *bufferTx) apply(op hujsonedit.PatchOperation) error {
-	patched, err := hujsonedit.PatchBytes(t.pending, nil, op)
+func (t *bufferTx) apply(ops ...hujsonedit.PatchOperation) error {
+	patched, err := hujsonedit.PatchBytes(t.pending, nil, ops...)
 	if err != nil {
 		return fmt.Errorf("%s: %w", t.path, err)
 	}

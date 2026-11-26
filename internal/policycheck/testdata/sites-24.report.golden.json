@@ -1,0 +1,919 @@
+{
+  "drift_count": 0,
+  "authored": [
+    {
+      "ipset": "ipset:acme-corp",
+      "cidr": "fd7a:115c:a1e0:b1a:0:10:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "acme",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:16:site-16:10.1.0.0/24",
+          "site_id": "16",
+          "site": "site-16",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:10:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-corp",
+      "cidr": "fd7a:115c:a1e0:b1a:0:11:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "acme",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:17:site-17:10.1.1.0/24",
+          "site_id": "17",
+          "site": "site-17",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:11:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-corp",
+      "cidr": "fd7a:115c:a1e0:b1a:0:12:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "acme",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:18:site-18:10.1.2.0/24",
+          "site_id": "18",
+          "site": "site-18",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:12:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-east",
+      "cidr": "fd7a:115c:a1e0:b1a:0:13:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:19:site-19:10.1.0.0/24",
+          "site_id": "19",
+          "site": "site-19",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:13:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-east",
+      "cidr": "fd7a:115c:a1e0:b1a:0:14:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:20:site-20:10.1.1.0/24",
+          "site_id": "20",
+          "site": "site-20",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:14:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-east",
+      "cidr": "fd7a:115c:a1e0:b1a:0:15:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:21:site-21:10.1.2.0/24",
+          "site_id": "21",
+          "site": "site-21",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:15:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-lab",
+      "cidr": "fd7a:115c:a1e0:b1a:0:19:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "acme",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:25:site-25:10.1.0.0/24",
+          "site_id": "25",
+          "site": "site-25",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:19:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-lab",
+      "cidr": "fd7a:115c:a1e0:b1a:0:1a:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "acme",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:26:site-26:10.1.1.0/24",
+          "site_id": "26",
+          "site": "site-26",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1a:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-lab",
+      "cidr": "fd7a:115c:a1e0:b1a:0:1b:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "acme",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:27:site-27:10.1.2.0/24",
+          "site_id": "27",
+          "site": "site-27",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1b:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-west",
+      "cidr": "fd7a:115c:a1e0:b1a:0:16:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "acme",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:22:site-22:10.1.0.0/24",
+          "site_id": "22",
+          "site": "site-22",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:16:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-west",
+      "cidr": "fd7a:115c:a1e0:b1a:0:17:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "acme",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:23:site-23:10.1.1.0/24",
+          "site_id": "23",
+          "site": "site-23",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:17:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:acme-west",
+      "cidr": "fd7a:115c:a1e0:b1a:0:18:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "acme",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:24:site-24:10.1.2.0/24",
+          "site_id": "24",
+          "site": "site-24",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:18:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-corp",
+      "cidr": "fd7a:115c:a1e0:b1a:0:1c:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "globex",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:28:site-28:10.1.0.0/24",
+          "site_id": "28",
+          "site": "site-28",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1c:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-corp",
+      "cidr": "fd7a:115c:a1e0:b1a:0:1d:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "globex",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:29:site-29:10.1.1.0/24",
+          "site_id": "29",
+          "site": "site-29",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1d:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-corp",
+      "cidr": "fd7a:115c:a1e0:b1a:0:1e:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "globex",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:30:site-30:10.1.2.0/24",
+          "site_id": "30",
+          "site": "site-30",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1e:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-east",
+      "cidr": "fd7a:115c:a1e0:b1a:0:1f:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "globex",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:31:site-31:10.1.0.0/24",
+          "site_id": "31",
+          "site": "site-31",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1f:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-east",
+      "cidr": "fd7a:115c:a1e0:b1a:0:20:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "globex",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:32:site-32:10.1.1.0/24",
+          "site_id": "32",
+          "site": "site-32",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:20:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-east",
+      "cidr": "fd7a:115c:a1e0:b1a:0:21:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "globex",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:33:site-33:10.1.2.0/24",
+          "site_id": "33",
+          "site": "site-33",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:21:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-lab",
+      "cidr": "fd7a:115c:a1e0:b1a:0:25:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "globex",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:37:site-37:10.1.0.0/24",
+          "site_id": "37",
+          "site": "site-37",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:25:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-lab",
+      "cidr": "fd7a:115c:a1e0:b1a:0:26:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "globex",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:38:site-38:10.1.1.0/24",
+          "site_id": "38",
+          "site": "site-38",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:26:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-lab",
+      "cidr": "fd7a:115c:a1e0:b1a:0:27:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "globex",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:39:site-39:10.1.2.0/24",
+          "site_id": "39",
+          "site": "site-39",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:27:a01:200/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-west",
+      "cidr": "fd7a:115c:a1e0:b1a:0:22:a01:0/120",
+      "state": "matched",
+      "pools": [
+        "10.1.0.0/24"
+      ],
+      "tenant": "globex",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:34:site-34:10.1.0.0/24",
+          "site_id": "34",
+          "site": "site-34",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:22:a01:0/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-west",
+      "cidr": "fd7a:115c:a1e0:b1a:0:23:a01:100/120",
+      "state": "matched",
+      "pools": [
+        "10.1.1.0/24"
+      ],
+      "tenant": "globex",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:35:site-35:10.1.1.0/24",
+          "site_id": "35",
+          "site": "site-35",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:23:a01:100/120"
+        }
+      ]
+    },
+    {
+      "ipset": "ipset:globex-west",
+      "cidr": "fd7a:115c:a1e0:b1a:0:24:a01:200/120",
+      "state": "matched",
+      "pools": [
+        "10.1.2.0/24"
+      ],
+      "tenant": "globex",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:36:site-36:10.1.2.0/24",
+          "site_id": "36",
+          "site": "site-36",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:24:a01:200/120"
+        }
+      ]
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-16",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-corp"
+      ],
+      "tenant": "acme",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:16:site-16:10.1.0.0/24",
+          "site_id": "16",
+          "site": "site-16",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:10:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-17",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-corp"
+      ],
+      "tenant": "acme",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:17:site-17:10.1.1.0/24",
+          "site_id": "17",
+          "site": "site-17",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:11:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-18",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-corp"
+      ],
+      "tenant": "acme",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:18:site-18:10.1.2.0/24",
+          "site_id": "18",
+          "site": "site-18",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:12:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-19",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-east"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:19:site-19:10.1.0.0/24",
+          "site_id": "19",
+          "site": "site-19",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:13:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-20",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-east"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:20:site-20:10.1.1.0/24",
+          "site_id": "20",
+          "site": "site-20",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:14:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-21",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-east"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:21:site-21:10.1.2.0/24",
+          "site_id": "21",
+          "site": "site-21",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:15:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-25",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-lab"
+      ],
+      "tenant": "acme",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:25:site-25:10.1.0.0/24",
+          "site_id": "25",
+          "site": "site-25",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:19:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-26",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-lab"
+      ],
+      "tenant": "acme",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:26:site-26:10.1.1.0/24",
+          "site_id": "26",
+          "site": "site-26",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1a:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-27",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-lab"
+      ],
+      "tenant": "acme",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:27:site-27:10.1.2.0/24",
+          "site_id": "27",
+          "site": "site-27",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1b:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-22",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-west"
+      ],
+      "tenant": "acme",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:22:site-22:10.1.0.0/24",
+          "site_id": "22",
+          "site": "site-22",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:16:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-23",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-west"
+      ],
+      "tenant": "acme",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:23:site-23:10.1.1.0/24",
+          "site_id": "23",
+          "site": "site-23",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:17:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-24",
+      "state": "matched",
+      "ipsets": [
+        "ipset:acme-west"
+      ],
+      "tenant": "acme",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:24:site-24:10.1.2.0/24",
+          "site_id": "24",
+          "site": "site-24",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:18:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-28",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-corp"
+      ],
+      "tenant": "globex",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:28:site-28:10.1.0.0/24",
+          "site_id": "28",
+          "site": "site-28",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1c:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-29",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-corp"
+      ],
+      "tenant": "globex",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:29:site-29:10.1.1.0/24",
+          "site_id": "29",
+          "site": "site-29",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1d:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-30",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-corp"
+      ],
+      "tenant": "globex",
+      "space": "corp",
+      "mappings": [
+        {
+          "label": "4via6:30:site-30:10.1.2.0/24",
+          "site_id": "30",
+          "site": "site-30",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1e:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-31",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-east"
+      ],
+      "tenant": "globex",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:31:site-31:10.1.0.0/24",
+          "site_id": "31",
+          "site": "site-31",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:1f:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-32",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-east"
+      ],
+      "tenant": "globex",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:32:site-32:10.1.1.0/24",
+          "site_id": "32",
+          "site": "site-32",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:20:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-33",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-east"
+      ],
+      "tenant": "globex",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:33:site-33:10.1.2.0/24",
+          "site_id": "33",
+          "site": "site-33",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:21:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-37",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-lab"
+      ],
+      "tenant": "globex",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:37:site-37:10.1.0.0/24",
+          "site_id": "37",
+          "site": "site-37",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:25:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-38",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-lab"
+      ],
+      "tenant": "globex",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:38:site-38:10.1.1.0/24",
+          "site_id": "38",
+          "site": "site-38",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:26:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-39",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-lab"
+      ],
+      "tenant": "globex",
+      "space": "lab",
+      "mappings": [
+        {
+          "label": "4via6:39:site-39:10.1.2.0/24",
+          "site_id": "39",
+          "site": "site-39",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:27:a01:200/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "site-34",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-west"
+      ],
+      "tenant": "globex",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:34:site-34:10.1.0.0/24",
+          "site_id": "34",
+          "site": "site-34",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:22:a01:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.1.0/24",
+      "site": "site-35",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-west"
+      ],
+      "tenant": "globex",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:35:site-35:10.1.1.0/24",
+          "site_id": "35",
+          "site": "site-35",
+          "cidr": "10.1.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:23:a01:100/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.1.2.0/24",
+      "site": "site-36",
+      "state": "matched",
+      "ipsets": [
+        "ipset:globex-west"
+      ],
+      "tenant": "globex",
+      "space": "west",
+      "mappings": [
+        {
+          "label": "4via6:36:site-36:10.1.2.0/24",
+          "site_id": "36",
+          "site": "site-36",
+          "cidr": "10.1.2.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:24:a01:200/120"
+        }
+      ]
+    }
+  ]
+}

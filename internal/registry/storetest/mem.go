@@ -42,9 +42,10 @@ var (
 
 type memRegistry struct {
 	siteIDs          map[string]registry.Entry
-	subnetPools      map[string]registry.Entry
+	subnetPools      map[string]registry.PoolEntry
 	serviceAddresses map[string]registry.ServiceEntry
 	udpPorts         map[string]map[string]string
+	tenants          map[string]registry.TenantEntry
 	// events is oldest first.
 	events []registry.Event
 }
@@ -52,9 +53,10 @@ type memRegistry struct {
 func (r *memRegistry) clone() *memRegistry {
 	out := &memRegistry{
 		siteIDs:          cloneEntries(r.siteIDs),
-		subnetPools:      cloneEntries(r.subnetPools),
+		subnetPools:      clonePools(r.subnetPools),
 		serviceAddresses: cloneServices(r.serviceAddresses),
 		udpPorts:         map[string]map[string]string{},
+		tenants:          cloneTenants(r.tenants),
 		events:           slices.Clone(r.events),
 	}
 	for site, ports := range r.udpPorts {
@@ -128,8 +130,9 @@ func (t *memTx) SiteIDs() (map[string]registry.Entry, error) {
 	return t.reg.siteIDs, nil
 }
 
-func (t *memTx) SubnetPools() (map[string]registry.Entry, error) {
-	return t.reg.subnetPools, nil
+func (t *memTx) SubnetPools(ref registry.SpaceRef) (map[string]registry.PoolEntry, error) {
+	pools, _ := t.pools(ref)
+	return pools, nil
 }
 
 func (t *memTx) ServiceAddresses() (map[string]registry.ServiceEntry, error) {
@@ -175,24 +178,30 @@ func (t *memTx) DeleteSiteID(id string) (bool, error) {
 	return true, nil
 }
 
-func (t *memTx) PutSubnetPool(cidr string, entry registry.Entry) error {
-	prior, exists := t.reg.subnetPools[cidr]
-	t.reg.subnetPools[cidr] = entry
+func (t *memTx) PutSubnetPool(ref registry.SpaceRef, cidr string, entry registry.PoolEntry) error {
+	pools, ok := t.pools(ref)
+	if !ok {
+		return errAbsentSpace
+	}
+	prior, exists := pools[cidr]
+	pools[cidr] = entry
 	t.record(registry.Event{
-		Kind: registry.MapSubnetPools, Key: cidr,
-		Before: entryValue(prior, exists), After: entryValue(entry, true),
+		Kind: registry.MapSubnetPools, Key: cidr, Tenant: ref.EventTenant(), Space: ref.Name,
+		Before: poolValue(prior, exists), After: poolValue(entry, true),
 	}, registry.ActionReserve)
 	return nil
 }
 
-func (t *memTx) DeleteSubnetPool(cidr string) (bool, error) {
-	prior, exists := t.reg.subnetPools[cidr]
+func (t *memTx) DeleteSubnetPool(ref registry.SpaceRef, cidr string) (bool, error) {
+	pools, _ := t.pools(ref)
+	prior, exists := pools[cidr]
 	if !exists {
 		return false, nil
 	}
-	delete(t.reg.subnetPools, cidr)
+	delete(pools, cidr)
 	t.record(registry.Event{
-		Kind: registry.MapSubnetPools, Key: cidr, Before: entryValue(prior, true),
+		Kind: registry.MapSubnetPools, Key: cidr, Tenant: ref.EventTenant(), Space: ref.Name,
+		Before: poolValue(prior, true),
 	}, registry.ActionRelease)
 	return true, nil
 }
@@ -282,9 +291,10 @@ func (s *MemStore) Update(
 		}
 		reg = &memRegistry{
 			siteIDs:          map[string]registry.Entry{},
-			subnetPools:      map[string]registry.Entry{},
+			subnetPools:      map[string]registry.PoolEntry{},
 			serviceAddresses: map[string]registry.ServiceEntry{},
 			udpPorts:         map[string]map[string]string{},
+			tenants:          map[string]registry.TenantEntry{},
 		}
 		if !opts.DryRun {
 			s.regs[tailnet] = reg
@@ -363,11 +373,8 @@ func (s *MemStore) IdentityValues(_ context.Context, tailnet string, _ bool) reg
 		out.Sites = append(out.Sites, entry.Site)
 		out.Owners = append(out.Owners, entry.Owner)
 	}
-	for cidr, entry := range reg.subnetPools {
-		out.CIDRs = append(out.CIDRs, cidr)
-		out.Sites = append(out.Sites, entry.Site)
-		out.Owners = append(out.Owners, entry.Owner)
-	}
+	addPoolIdentities(reg.subnetPools, &out)
+	addTenantIdentities(reg.tenants, &out)
 	for address, entry := range reg.serviceAddresses {
 		out.Addresses = append(out.Addresses, address)
 		out.Services = append(out.Services, entry.Service)
@@ -388,7 +395,8 @@ func (s *MemStore) IdentityValues(_ context.Context, tailnet string, _ bool) reg
 func requireMem(kinds []registry.MapKind) error {
 	for _, kind := range kinds {
 		switch kind {
-		case registry.MapSiteIDs, registry.MapSubnetPools, registry.MapServiceAddresses, registry.MapUDPPorts:
+		case registry.MapSiteIDs, registry.MapSubnetPools, registry.MapServiceAddresses, registry.MapUDPPorts,
+			registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings:
 		default:
 			return errors.New("unknown registry map")
 		}

@@ -1,0 +1,8 @@
+{"subnetPools": {"192.0.2.0/24": {"site": "office"}}, "tenants": {
+  "globex": {"addressSpaces": {"corp": {"sites": {"9": "Boston"}, "subnetPools": {"10.1.0.0/16": {"site": "Boston"}}}}},
+  "acme": {"addressSpaces": {
+    "east": {"sites": {"4": "Chicago"}, "subnetPools": {"10.2.0.0/24": {"site": "Chicago"}, "10.1.0.0/24": {"site": "Chicago"}}},
+    "corp": {"sites": {"3": "Boston"}, "subnetPools": {"10.0.0.0/24": {"site": "Boston"}}}
+  }},
+  "default": {"addressSpaces": {"lab": {"subnetPools": {"10.9.0.0/24": {"site": "Lab"}}}}}
+}}

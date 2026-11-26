@@ -7,7 +7,9 @@ import (
 //nolint:gochecknoglobals // goa's DSL requires a package-level var per declared type/service/API; this is design source, not application state.
 var RegistryEventValue = Type("RegistryEventValue", func() {
 	Description("A reservation's stored value before or after a change.")
-	Attribute("target", String, "Site of a site ID or subnet pool, service of an address, or device of a UDP port.")
+	Attribute("target", String, "Site of a site ID, subnet pool, or site mapping, service of an address, or device "+
+		"of a UDP port; empty for a tenant or space.")
+	usageAttribute()
 	reservationMetadataAttributes()
 	Required("target")
 })
@@ -19,11 +21,12 @@ var RegistryEvent = Type("RegistryEvent", func() {
 		Format(FormatDateTime)
 	})
 	Attribute("action", String, "Operation that made the change.", func() {
-		Enum("reserve", "allocate", "release", "import")
+		Enum("reserve", "allocate", "release", "import", "map", "unmap")
 	})
 	Attribute("kind", String, "Registry map that changed.", reservationKinds)
 	Attribute("key", String, "Canonical key of the reservation.")
 	Attribute("site", String, "Site that scopes a UDP-port key; absent for other kinds.")
+	spaceAttributes()
 	Attribute("before", RegistryEventValue, "Stored value before the change; absent when the key was not reserved.")
 	Attribute("after", RegistryEventValue, "Stored value after the change; absent when the key was released.")
 	Attribute("actor", String, "Authenticated caller that made the change; absent for a local command.")
@@ -31,7 +34,7 @@ var RegistryEvent = Type("RegistryEvent", func() {
 })
 
 func reservationKinds() {
-	Enum("site_id", "subnet_pool", "service_address", "udp_port")
+	Enum("site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping")
 }
 
 func historyMethod() {

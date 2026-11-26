@@ -28,6 +28,10 @@ const (
 	ActionRelease Action = "release"
 	// ActionImport is a bulk import's mutation.
 	ActionImport Action = "import"
+	// ActionMap is a space map command's mutation.
+	ActionMap Action = "map"
+	// ActionUnmap is a space unmap command's mutation.
+	ActionUnmap Action = "unmap"
 )
 
 // String returns the audit name of the map.
@@ -41,6 +45,12 @@ func (k MapKind) String() string {
 		return "service_address"
 	case MapUDPPorts:
 		return "udp_port"
+	case MapTenants:
+		return "tenant"
+	case MapAddressSpaces:
+		return "address_space"
+	case MapSiteMappings:
+		return "site_mapping"
 	default:
 		return "unknown"
 	}
@@ -49,23 +59,26 @@ func (k MapKind) String() string {
 // ParseMapKind is the inverse of [MapKind.String]. An unknown name is invalid
 // input.
 func ParseMapKind(name string) (MapKind, error) {
-	for _, kind := range []MapKind{MapSiteIDs, MapSubnetPools, MapServiceAddresses, MapUDPPorts} {
+	for kind := MapSiteIDs; kind <= MapSiteMappings; kind++ {
 		if kind.String() == name {
 			return kind, nil
 		}
 	}
 	return 0, invalidInput(fmt.Errorf(
-		"reservation kind %q must be site_id, subnet_pool, service_address, or udp_port", name,
+		"reservation kind %q must be site_id, subnet_pool, service_address, udp_port, "+
+			"tenant, address_space, or site_mapping", name,
 	))
 }
 
 // EventValue is one reservation's stored value at a point in time. Target is
-// the site of a site ID or subnet pool, the service of a service address, or
-// the device of a UDP port.
+// the site of a site ID, subnet pool, or site mapping, the service of a service
+// address, or the device of a UDP port. A tenant or space has none.
 type EventValue struct {
 	ReservationMetadata
 
 	Target string
+	// Usage is set for an external subnet pool only.
+	Usage string
 }
 
 // Event is one append-only audit record of a registry mutation.
@@ -78,6 +91,10 @@ type Event struct {
 	Key string
 	// Site is set for UDP ports only, whose keys are scoped to a site.
 	Site string
+	// Tenant is set when the key is inside a tenant other than the default.
+	Tenant string
+	// Space is set when the key is inside a named space.
+	Space string
 	// Before is nil when the key was not reserved.
 	Before *EventValue
 	// After is nil when the key was released.
@@ -107,6 +124,8 @@ type HistoryReader interface {
 // Identities are the identity values a registry stores, as stored and
 // unvalidated. A sanitizer registers them before any error text is rendered.
 type Identities struct {
+	Tenants   []string
+	Spaces    []string
 	Sites     []string
 	CIDRs     []string
 	Addresses []string

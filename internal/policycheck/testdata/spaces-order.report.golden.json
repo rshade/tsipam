@@ -1,0 +1,68 @@
+{
+  "drift_count": 5,
+  "authored": [
+    {
+      "ipset": "ipset:labs",
+      "cidr": "10.1.0.0/24",
+      "state": "authored_but_unreserved",
+      "pools": []
+    },
+    {
+      "ipset": "ipset:office",
+      "cidr": "192.0.2.0/24",
+      "state": "matched",
+      "pools": [
+        "192.0.2.0/24"
+      ]
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "192.0.2.0/24",
+      "site": "office",
+      "state": "matched",
+      "ipsets": [
+        "ipset:office"
+      ]
+    },
+    {
+      "cidr": "10.9.0.0/24",
+      "site": "Lab",
+      "state": "external",
+      "ipsets": [],
+      "space": "lab"
+    },
+    {
+      "cidr": "10.0.0.0/24",
+      "site": "Boston",
+      "state": "reserved_but_unreferenced",
+      "ipsets": [],
+      "tenant": "acme",
+      "space": "corp"
+    },
+    {
+      "cidr": "10.1.0.0/24",
+      "site": "Chicago",
+      "state": "reserved_but_unreferenced",
+      "ipsets": [],
+      "tenant": "acme",
+      "space": "east"
+    },
+    {
+      "cidr": "10.2.0.0/24",
+      "site": "Chicago",
+      "state": "reserved_but_unreferenced",
+      "ipsets": [],
+      "tenant": "acme",
+      "space": "east"
+    },
+    {
+      "cidr": "10.1.0.0/16",
+      "site": "Boston",
+      "state": "reserved_but_unreferenced",
+      "ipsets": [],
+      "tenant": "globex",
+      "space": "corp"
+    }
+  ]
+}

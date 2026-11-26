@@ -1,0 +1,30 @@
+{
+  "siteIDs": {
+    "6": "Ocean",
+    "8": "Shop"
+  },
+  "subnetPools": {
+    "fd7a:115c:a1e0:b1a:0:6::/96": "branch"
+  },
+  "tenants": {
+    "acme": {
+      "addressSpaces": {
+        "corp": {
+          "sites": {"6": "Ocean"},
+          "subnetPools": {
+            "10.2.0.0/16": "Ocean",
+            "2001:db8:50::/48": {"site": "Ocean", "usage": "external"}
+          }
+        }
+      }
+    },
+    "default": {
+      "addressSpaces": {
+        "shop": {
+          "sites": {"8": "Shop"},
+          "subnetPools": {"10.8.0.0/16": "Shop"}
+        }
+      }
+    }
+  }
+}

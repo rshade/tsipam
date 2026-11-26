@@ -1,0 +1,1 @@
+{"subnetPools": {"192.0.2.0/24": {"site": "office"}, "10.50.0.0/16": {"site": "lab", "usage": "external"}}}

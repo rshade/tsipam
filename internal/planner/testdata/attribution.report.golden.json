@@ -1,0 +1,132 @@
+{
+  "Entries": [
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "6",
+      "Expected": "Ocean",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:6:a02:0/120"
+      ]
+    },
+    {
+      "Kind": "site_id",
+      "State": "unreserved_but_live",
+      "Key": "7",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:7:a07:0/120"
+      ]
+    },
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "8",
+      "Expected": "Shop",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:8:a08:0/120"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "fd7a:115c:a1e0:b1a:0:6::/96",
+      "Expected": "branch",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:6:a02:0/120"
+      ],
+      "Mappings": [
+        {
+          "label": "4via6:6:Ocean:10.2.0.0/24",
+          "site_id": "6",
+          "site": "Ocean",
+          "cidr": "10.2.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:6:a02:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "fd7a:115c:a1e0:b1a:0:7:a07:0/120",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:7:a07:0/120"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.8.0.0/16",
+      "Expected": "Shop",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:8:a08:0/120"
+      ],
+      "Space": "shop",
+      "Mappings": [
+        {
+          "label": "4via6:8:Shop:10.8.0.0/24",
+          "site_id": "8",
+          "site": "Shop",
+          "cidr": "10.8.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:8:a08:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.2.0.0/16",
+      "Expected": "Ocean",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:6:a02:0/120"
+      ],
+      "Tenant": "acme",
+      "Space": "corp",
+      "Mappings": [
+        {
+          "label": "4via6:6:Ocean:10.2.0.0/24",
+          "site_id": "6",
+          "site": "Ocean",
+          "cidr": "10.2.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:6:a02:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "2001:db8:50::/48",
+      "Expected": "Ocean",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "corp"
+    }
+  ],
+  "DriftCount": 2,
+  "Excluded": [
+    "udp_port"
+  ]
+}

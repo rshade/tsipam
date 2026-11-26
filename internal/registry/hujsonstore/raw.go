@@ -48,6 +48,9 @@ func (s *Store) IdentityValues(_ context.Context, tailnet string, _ bool) regist
 		out.Sites = append(out.Sites, entry.Site)
 		out.Devices = append(out.Devices, entry.Device)
 	}
+	if object, ok := rawObject(path); ok {
+		addRawTenants(object, &out)
+	}
 	return out
 }
 

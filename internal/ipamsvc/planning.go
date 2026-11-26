@@ -37,6 +37,7 @@ func (s *Service) Plan(ctx context.Context, payload *ipam.PlanPayload) (*ipam.Co
 		result.Entries[index] = &ipam.ComparisonEntry{
 			Kind: entry.Kind, State: entry.State, Key: entry.Key, Expected: nonEmptyPtr(entry.Expected),
 			Observed: entry.Observed, Routes: entry.Routes,
+			Tenant: nonEmptyPtr(entry.Tenant), Space: nonEmptyPtr(entry.Space), Mappings: viaMappings(entry.Mappings),
 		}
 	}
 	return result, nil

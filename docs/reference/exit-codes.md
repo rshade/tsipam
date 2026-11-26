@@ -53,7 +53,7 @@ These four are verdicts: the question was answered, and the answer is no.
 
 | `error_code` | When |
 | --- | --- |
-| `registry_collision` | A reserve names a key another target holds: another site for a site ID or subnet pool, another service for an address, another device for a port within the same site. Overlap counts for subnet pools. |
+| `registry_collision` | A reserve names a key another target holds: another site for a site ID or subnet pool, another service for an address, another device for a port within the same site. Overlap counts for subnet pools inside one space. Also a tenant or space name that differs from an existing one only in case, a site ID that is already mapped in another space or to another site, and a release that the registry refuses because the thing is in use: a tenant that holds a space, a space that holds a pool or a mapping, or a site ID that a space maps. |
 | `split_too_large` | `calc split` would produce more than 65,536 children. |
 | `drift_detected` | `check` finished and at least one row is not `matched`. `context.drift_count` holds the count. |
 | `policy_drift_detected` | `check-policy` finished and an authored CIDR has no containing pool, or nobody references a pool. `context.drift_count` holds the count. |
@@ -67,14 +67,14 @@ unknown.
 
 | `error_code` | When |
 | --- | --- |
-| `validation_error` | An unknown flag or command, a wrong argument count, a missing required flag, an invalid `--format` or `--sanitize` value, an invalid registry URL, `--registry` together with `--registry-dir`, an invalid `registry history` filter, `registry history` on a file registry, or malformed input: a CIDR with host bits set, a site ID outside `0`–`65535`, a service address that is not a bare IPv4 host or `/32`, a UDP port outside `1024`–`65535`, a control character in a label. |
-| `confirmation_required` | A `release` ran without `--yes` and nobody approved it. |
+| `validation_error` | An unknown flag or command, a wrong argument count, a missing required flag, an invalid `--format` or `--sanitize` value, an invalid registry URL, `--registry` together with `--registry-dir`, an invalid `registry history` filter, `registry history` on a file registry, or malformed input: a CIDR with host bits set, a site ID outside `0`–`65535`, a service address that is not a bare IPv4 host or `/32`, a UDP port outside `1024`–`65535`, a control character in a label. Also an unknown tenant or space, a name or `--usage` value the grammar refuses (such as `tailnet` as a space name, or `default` as a tenant), a `space map` for a site ID that is not reserved, and a named tenant given no `--space`, or `--space tailnet`. |
+| `confirmation_required` | A `release` or `space unmap` ran without `--yes` and nobody approved it. |
 | `pool_exhausted` | `calc next-free` or `subnet allocate` found no free block of the requested size. Nothing is written. |
-| `registry_failed` | The registry is missing, unreadable, or fails validation for the map the command touches. Reserve and allocate create a missing file; list, release, aggregate, and next-free do not. Also a SQLite database that is missing, holds no registry for the routing key, was written by a newer `tsipam`, or was created by another program, and a write that waits more than 5 seconds for another command's lock. |
+| `registry_failed` | The registry is missing, unreadable, or fails validation for the map the command touches. Reserve and allocate create a missing file, with two exceptions: `space reserve` in a named tenant and `space map` need the registry to exist, and fail with `registry_failed` without creating it. `tenant reserve` and `space reserve` in the default tenant create it. List, release, unmap, aggregate, and next-free do not create it either. Also a SQLite database that is missing, holds no registry for the routing key, was written by a newer `tsipam`, or was created by another program, and a write that waits more than 5 seconds for another command's lock. |
 | `credentials_missing` | A live command ran without `TAILSCALE_TAILNET` or credentials. |
 | `collection_failed` | `devices list`, `calc next-free`, or `subnet allocate` could not read the Tailscale API. |
-| `comparison_failed` | `plan` or `check` could not compare everything: an unreadable registry, a failed API read, or a live value it cannot parse. |
-| `policy_check_failed` | `check-policy` could not compare everything: a missing or malformed policy, an unreadable registry, an ipset reference cycle, a `host:` alias that is not a literal address, `autogroup:internet` or another dynamic selector, or expansion beyond 128 levels or 65,536 prefixes. |
+| `comparison_failed` | `plan` or `check` could not compare everything: an unreadable registry, a malformed tenant, a space that maps a site ID with no reservation, a failed API read, or a live value it cannot parse. Both exit 2 with empty stdout. |
+| `policy_check_failed` | `check-policy` could not compare everything: a missing or malformed policy, an unreadable registry, a malformed tenant, an ipset reference cycle, a `host:` alias that is not a literal address, `autogroup:internet` or another dynamic selector, or expansion beyond 128 levels or 65,536 prefixes. |
 | `output_failed` | The result could not be written to stdout, even after a comparison found drift. |
 | `canceled` | The run was interrupted. |
 | `command_failed` | Anything else. |

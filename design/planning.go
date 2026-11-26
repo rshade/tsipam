@@ -11,12 +11,14 @@ var ComparisonEntry = Type("ComparisonEntry", func() {
 		Enum("site_id", "subnet_pool", "service_address")
 	})
 	Attribute("state", String, "Comparison classification.", func() {
-		Enum("matched", "reserved_but_unadvertised", "unreserved_but_live", "conflict")
+		Enum("matched", "reserved_but_unadvertised", "unreserved_but_live", "conflict", "external")
 	})
 	Attribute("key", String, "Numeric site ID, subnet CIDR, or service IPv4 address.")
 	Attribute("expected", String, "Registry site label or service name, when reserved.")
 	Attribute("observed", ArrayOf(String), "Sorted unique live device or service names.")
 	Attribute("routes", ArrayOf(String), "Sorted unique advertised routes supporting the comparison.")
+	spaceAttributes()
+	mappingsAttribute()
 	Required("kind", "state", "key", "observed", "routes")
 })
 
@@ -24,7 +26,7 @@ var ComparisonEntry = Type("ComparisonEntry", func() {
 var ComparisonReport = Type("ComparisonReport", func() {
 	Description("A complete comparison of one registry snapshot and live allocation inventory.")
 	Attribute("live_tailnet", String, "Live control-plane tailnet, independent of the registry alias.")
-	Attribute("drift_count", Int, "Number of non-matched entries.", func() { Minimum(0) })
+	Attribute("drift_count", Int, "Number of entries that are neither matched nor external.", func() { Minimum(0) })
 	Attribute("entries", ArrayOf(ComparisonEntry), "Deterministically ordered comparison entries.")
 	Attribute("excluded", ArrayOf(String), "Allocation kinds with no live counterpart: udp_port.")
 	Required("live_tailnet", "drift_count", "entries", "excluded")

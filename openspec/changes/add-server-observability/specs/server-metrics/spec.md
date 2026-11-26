@@ -12,9 +12,9 @@ drift or pool exhaustion.
 
 `tsipam serve` SHALL serve Prometheus text exposition at `/metrics` on the
 same tailnet listener as the API. A request SHALL succeed only when the
-caller holds the `read` action for every registry alias; a caller with no
-grant or only a scoped one SHALL get 403 with no metric data. The endpoint
-SHALL accept only `GET` and `HEAD`.
+caller holds the `read` action for every registry alias and every tenant; a
+caller with no grant or only a scoped one SHALL get 403 with no metric data. The
+endpoint SHALL accept only `GET` and `HEAD`.
 
 #### Scenario: A granted scraper reads metrics
 
@@ -33,10 +33,17 @@ SHALL accept only `GET` and `HEAD`.
   `/metrics`
 - **THEN** the response is 403, because one scrape covers every alias
 
+#### Scenario: A tenant-scoped reader cannot scrape
+
+- **WHEN** a caller whose `read` grant covers only tenant `acme` requests
+  `/metrics`
+- **THEN** the response is 403, because one scrape covers every tenant
+
 ### Requirement: Report drift health per target
 
-For each drift target, the server SHALL export: drift rows by `kind` and
-`state` from the latest complete report, the report's drift count, the
+For each drift target, the server SHALL export: drift rows by `tenant`, `space`,
+`kind`, and `state` from the latest complete report, with `tenant` and `space`
+empty on rows that are tailnet-wide, the report's drift count, the
 completion time of the last run and of the last successful run, whether the
 last run succeeded, and the last run's duration. Before the first run
 completes, it SHALL export the run-health series but no drift-row series.
@@ -44,8 +51,10 @@ completes, it SHALL export the run-health series but no drift-row series.
 #### Scenario: Drift rows follow the latest report
 
 - **WHEN** the latest report has two `reserved_but_unadvertised` subnet pools
-- **THEN** `tsipam_drift_rows{kind="subnet_pool",state="reserved_but_unadvertised"}`
-  is 2 for that target
+  in the default space and one in space `corp` of tenant `acme`
+- **THEN** `tsipam_drift_rows{tenant="default",space="tailnet",kind="subnet_pool",state="reserved_but_unadvertised"}`
+  is 2, and `tsipam_drift_rows{tenant="acme",space="corp",kind="subnet_pool",state="reserved_but_unadvertised"}`
+  is 1, for that target
 
 #### Scenario: A failed run is visible without hiding the last report
 
@@ -57,23 +66,32 @@ completes, it SHALL export the run-health series but no drift-row series.
 ### Requirement: Report reservation counts and free site IDs
 
 The server SHALL export, per registry tailnet, the reservation count for
-each of `site_id`, `subnet_pool`, `service_address`, and `udp_port`, and the
-number of unreserved 4via6 site IDs in 0–65535. These values SHALL reflect
+each kind, with `tenant` set to the tenant of the entry for `subnet_pool`,
+`tenant`, `address_space`, and `site_mapping`, and empty for `site_id`,
+`service_address`, and `udp_port`, which are tailnet-wide. It SHALL also export
+the number of unreserved 4via6 site IDs in 0–65535. These values SHALL reflect
 the registry at scrape time.
 
 #### Scenario: Counts follow a new reservation without a restart
 
 - **WHEN** a site ID is reserved and `/metrics` is scraped afterwards
-- **THEN** `tsipam_reservations{kind="site_id"}` has increased by one and
-  `tsipam_site_ids_free` has decreased by one
+- **THEN** `tsipam_reservations{tenant="",kind="site_id"}` has increased by one
+  and `tsipam_site_ids_free` has decreased by one
+
+#### Scenario: A tenant's pools count under the tenant
+
+- **WHEN** tenant `acme` reserves one pool in space `corp`
+- **THEN** `tsipam_reservations{tenant="acme",kind="subnet_pool"}` has increased
+  by one and no other tenant's count changes
 
 ### Requirement: Report root-pool utilization and free blocks
 
 For every root pool (a reserved subnet pool not contained in another
-reservation), the server SHALL export the fraction of its addresses covered
-by contained reservations. For aliases with a completed drift run, it SHALL
-also export free aligned blocks per configured block size, counting
-reservations and that run's live routes as taken, as `subnet allocate` does.
+reservation of its space), the server SHALL export the fraction of its addresses
+covered by contained reservations of that space, labelled with its `tenant` and
+`space`. For aliases with a completed drift run, it SHALL also export free
+aligned blocks per configured block size, counting that space's reservations and
+that run's live routes as taken, as `subnet allocate` does in that space.
 
 #### Scenario: Nested reservations raise utilization
 
@@ -86,6 +104,12 @@ reservations and that run's live routes as taken, as `subnet allocate` does.
 - **WHEN** block size `/24` is configured and `subnet allocate` would find
   exactly three free `/24` blocks in a pool
 - **THEN** `tsipam_pool_free_blocks{size="24"}` for that pool is 3
+
+#### Scenario: The same CIDR in two spaces is two series
+
+- **WHEN** `10.1.0.0/16` is a root pool in `corp` of `acme` and in `corp` of
+  `globex`
+- **THEN** each pool exports its own utilization under its own `tenant` label
 
 #### Scenario: Without live data there is no free-block series
 
@@ -100,8 +124,8 @@ reservations and that run's live routes as taken, as `subnet allocate` does.
 
 ### Requirement: Identity labels follow server sanitization
 
-Metric labels that carry identities (tailnet alias, pool CIDR, site name)
-SHALL hold real values when server sanitization is off. When it is
+Metric labels that carry identities (tailnet alias, tenant name, space name, pool
+CIDR, site name) SHALL hold real values when server sanitization is off. When it is
 `identity` or `strict`, those labels SHALL hold keyed placeholders. If
 sanitization is on but no sanitize key is set, per-pool series SHALL be
 omitted and the server SHALL log a warning once at startup.

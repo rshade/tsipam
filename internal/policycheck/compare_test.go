@@ -23,7 +23,14 @@ var updateGolden = flag.Bool("update", false, "update policy comparison goldens"
 
 func TestCompareFixtures(t *testing.T) {
 	t.Parallel()
-	for _, name := range []string{"matched", "authored-unreserved", "reserved-unreferenced", "operations"} {
+	for _, name := range []string{
+		"matched", "authored-unreserved", "reserved-unreferenced", "operations",
+		"contained-subnet", "broader-authored", "drift-both-ways",
+		"via-broader", "via-default-tenant",
+		"external-default", "via-contained", "via-hex-site", "via-wrong-site", "via-default-ipv4",
+		"plain-ipv4-named", "on-prem-space", "external-named-pool", "external-named-matched",
+		"external-named-other-site", "named-ipv6-external", "spaces-order", "sites-24", "sites-24-misdecoded",
+	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			checkCompareFixture(t, name)
@@ -31,7 +38,7 @@ func TestCompareFixtures(t *testing.T) {
 	}
 }
 
-func checkCompareFixture(t *testing.T, name string) {
+func checkCompareFixture(t *testing.T, name string) policycheck.Report {
 	t.Helper()
 	policy := readFixture(t, name+".policy.hujson")
 	raw := readFixture(t, name+".registry.hujson")
@@ -39,18 +46,16 @@ func checkCompareFixture(t *testing.T, name string) {
 	if err := os.WriteFile(hujsonstore.Path(dir, "example.ts.net"), raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	pools, err := registry.NewLedger(hujsonstore.New(dir, nil), nil).ListSubnetPools(
-		context.Background(), "example.ts.net",
-	)
+	allocations, err := registry.NewLedger(hujsonstore.New(dir, nil), nil).LoadPools(
+		context.Background(), "example.ts.net")
 	if err != nil {
 		t.Fatal(err)
 	}
-	report, err := policycheck.Compare(policy, pools)
+	report, err := policycheck.Compare(policy, allocations)
 	if err != nil {
 		t.Fatal(err)
 	}
-	slices.Reverse(pools)
-	reordered, err := policycheck.Compare(policy, pools)
+	reordered, err := policycheck.Compare(policy, allocations)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,7 +68,7 @@ func checkCompareFixture(t *testing.T, name string) {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, again) {
-		t.Fatal("pool order changed report")
+		t.Fatal("repeated comparison changed report")
 	}
 	got = append(got, '\n')
 	golden := name + ".report.golden.json"
@@ -74,6 +79,26 @@ func checkCompareFixture(t *testing.T, name string) {
 	}
 	if want := readFixture(t, golden); !bytes.Equal(got, want) {
 		t.Fatalf("report differs:\ngot: %s\nwant: %s", got, want)
+	}
+	return report
+}
+
+func TestTwentyFourSitesDrift(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name  string
+		drift int
+	}{
+		{"sites-24", 0},
+		{"sites-24-misdecoded", 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if report := checkCompareFixture(t, tc.name); report.DriftCount != tc.drift {
+				t.Fatalf("drift = %d, want %d", report.DriftCount, tc.drift)
+			}
+		})
 	}
 }
 
@@ -110,11 +135,11 @@ func TestSinglePoolContainment(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			policy := fmt.Appendf(nil, "{\"ipsets\":{\"ipset:test\":[%q]}}", tc.member)
-			pools := make([]registry.SubnetPoolEntry, len(tc.pools))
-			for i, pool := range tc.pools {
-				pools[i] = registry.SubnetPoolEntry{CIDR: pool, Site: "site"}
+			pools := make(map[string]registry.PoolEntry, len(tc.pools))
+			for _, pool := range tc.pools {
+				pools[pool] = registry.PoolEntry{Site: "site"}
 			}
-			report, err := policycheck.Compare(policy, pools)
+			report, err := policycheck.Compare(policy, registry.Allocations{SubnetPools: pools})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -153,7 +178,7 @@ func TestResolveEffectiveMembers(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			report, err := policycheck.Compare([]byte(tc.policy), nil)
+			report, err := policycheck.Compare([]byte(tc.policy), registry.Allocations{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -197,7 +222,7 @@ func TestRejectIncompletePolicy(t *testing.T) {
 	for index, policy := range cases {
 		t.Run(strconv.Itoa(index), func(t *testing.T) {
 			t.Parallel()
-			report, err := policycheck.Compare([]byte(policy), nil)
+			report, err := policycheck.Compare([]byte(policy), registry.Allocations{})
 			if err == nil {
 				t.Fatalf("accepted incomplete policy: %s", policy)
 			}
@@ -222,7 +247,11 @@ func TestRejectExpansionDepth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = policycheck.Compare(policy, nil); err == nil || !strings.Contains(err.Error(), "nesting") {
+	if _, err = policycheck.Compare(
+		policy,
+		registry.Allocations{},
+	); err == nil ||
+		!strings.Contains(err.Error(), "nesting") {
 		t.Fatalf("depth result = %v", err)
 	}
 	// Resolve leaves first so parent expansions reuse cached results.
@@ -242,7 +271,7 @@ func TestRejectExpansionDepth(t *testing.T) {
 	reversed.WriteString("}}")
 	if _, err = policycheck.Compare(
 		[]byte(reversed.String()),
-		nil,
+		registry.Allocations{},
 	); err == nil ||
 		!strings.Contains(err.Error(), "nesting") {
 		t.Fatalf("cached depth result = %v", err)
@@ -259,7 +288,49 @@ func TestRejectExpansionCount(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = policycheck.Compare(policy, nil); err == nil || !strings.Contains(err.Error(), "65536") {
+	if _, err = policycheck.Compare(
+		policy,
+		registry.Allocations{},
+	); err == nil ||
+		!strings.Contains(err.Error(), "65536") {
 		t.Fatalf("prefix limit result = %v", err)
 	}
+}
+
+func TestCompareOrdersEqualPoolsDeterministically(t *testing.T) {
+	t.Parallel()
+	allocations := registry.Allocations{Tenants: map[string]registry.TenantEntry{
+		"acme": {Spaces: map[string]registry.SpaceEntry{
+			"corp": {
+				Sites: map[string]string{"3": "Boston"},
+				Pools: map[string]registry.PoolEntry{
+					"10.0.0.0/24":         {Site: "Boston"},
+					"::ffff:10.0.0.0/120": {Site: "Boston"},
+				},
+			},
+		}},
+	}}
+	policy := []byte(`{"ipsets": {"ipset:boston": ["fd7a:115c:a1e0:b1a:0:3:a00:0/120"]}}`)
+	first, err := json.Marshal(mustCompare(t, policy, allocations))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 200 {
+		again, marshalErr := json.Marshal(mustCompare(t, policy, allocations))
+		if marshalErr != nil {
+			t.Fatal(marshalErr)
+		}
+		if !bytes.Equal(first, again) {
+			t.Fatalf("report changed between identical comparisons:\n%s\n%s", first, again)
+		}
+	}
+}
+
+func mustCompare(t *testing.T, policy []byte, allocations registry.Allocations) policycheck.Report {
+	t.Helper()
+	report, err := policycheck.Compare(policy, allocations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return report
 }

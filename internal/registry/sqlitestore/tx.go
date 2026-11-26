@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/rshade/tsipam/internal/registry"
 )
@@ -35,35 +36,6 @@ func (t *writeTx) PutSiteID(id string, entry registry.Entry) error {
 	}
 	return t.record(registry.Event{
 		Kind: registry.MapSiteIDs, Key: id,
-		Before: entryValue(prior, exists), After: entryValue(entry, true),
-	}, registry.ActionReserve)
-}
-
-func (t *writeTx) PutSubnetPool(cidr string, entry registry.Entry) error {
-	entries, err := t.SubnetPools()
-	if err != nil {
-		return err
-	}
-	prior, exists := entries[cidr]
-	args := append([]any{entry.Site}, metadataArgs(entry.ReservationMetadata)...)
-	args = append(args, t.tailnetID, cidr)
-	query := `UPDATE subnet_pools SET site = ?, owner = ?, description = ?, ticket = ?, reserved_at = ?
-		WHERE tailnet_id = ? AND cidr = ?`
-	if !exists {
-		pool, rangeErr := rangeOf(cidr)
-		if rangeErr != nil {
-			return rangeErr
-		}
-		query = `INSERT INTO subnet_pools
-			(site, owner, description, ticket, reserved_at, tailnet_id, cidr, family, range_start, range_end)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-		args = append(args, pool.family, pool.start, pool.end)
-	}
-	if err = t.exec(query, args...); err != nil {
-		return err
-	}
-	return t.record(registry.Event{
-		Kind: registry.MapSubnetPools, Key: cidr,
 		Before: entryValue(prior, exists), After: entryValue(entry, true),
 	}, registry.ActionReserve)
 }
@@ -123,23 +95,6 @@ func (t *writeTx) DeleteSiteID(id string) (bool, error) {
 	}
 	return t.recordRelease(registry.Event{
 		Kind: registry.MapSiteIDs, Key: id, Before: entryValue(prior, true),
-	})
-}
-
-func (t *writeTx) DeleteSubnetPool(cidr string) (bool, error) {
-	entries, err := t.SubnetPools()
-	if err != nil {
-		return false, undetermined("subnet CIDR "+cidr, err)
-	}
-	prior, exists := entries[cidr]
-	if !exists {
-		return false, nil
-	}
-	if err = t.exec(`DELETE FROM subnet_pools WHERE tailnet_id = ? AND cidr = ?`, t.tailnetID, cidr); err != nil {
-		return false, err
-	}
-	return t.recordRelease(registry.Event{
-		Kind: registry.MapSubnetPools, Key: cidr, Before: entryValue(prior, true),
 	})
 }
 
@@ -209,10 +164,10 @@ func (t *writeTx) record(event registry.Event, fallback registry.Action) error {
 		return err
 	}
 	return t.exec(`INSERT INTO events
-		(tailnet_id, at, action, kind, key, site, before_value, after_value, actor)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		(tailnet_id, at, action, kind, key, site, before_value, after_value, actor, tenant, space)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		t.tailnetID, t.opts.EventTime(), string(t.opts.EventAction(fallback)), event.Kind.String(), event.Key,
-		nullable(event.Site), before, after, nullable(t.actor),
+		nullable(event.Site), before, after, nullable(t.actor), nullable(event.Tenant), nullable(event.Space),
 	)
 }
 
@@ -240,6 +195,7 @@ func deviceValue(device string, exists bool) *registry.EventValue {
 // storedValue is the JSON form of an event's before and after values.
 type storedValue struct {
 	Target      string `json:"target"`
+	Usage       string `json:"usage,omitempty"`
 	Owner       string `json:"owner,omitempty"`
 	Description string `json:"description,omitempty"`
 	Ticket      string `json:"ticket,omitempty"`
@@ -251,7 +207,7 @@ func encodeValue(value *registry.EventValue) (sql.NullString, error) {
 		return sql.NullString{}, nil
 	}
 	encoded, err := json.Marshal(storedValue{
-		Target: value.Target, Owner: value.Owner, Description: value.Description,
+		Target: value.Target, Usage: value.Usage, Owner: value.Owner, Description: value.Description,
 		Ticket: value.Ticket, ReservedAt: value.ReservedAt,
 	})
 	if err != nil {
@@ -269,8 +225,8 @@ func decodeValue(stored sql.NullString) (*registry.EventValue, error) {
 		return nil, err
 	}
 	return &registry.EventValue{
-		Target: value.Target,
-		Owner:  value.Owner, Description: value.Description, Ticket: value.Ticket, ReservedAt: value.ReservedAt,
+		Target: value.Target, Usage: value.Usage,
+		Owner: value.Owner, Description: value.Description, Ticket: value.Ticket, ReservedAt: value.ReservedAt,
 	}, nil
 }
 
@@ -283,4 +239,9 @@ func metadataArgs(metadata registry.ReservationMetadata) []any {
 
 func nullable(value string) sql.NullString {
 	return sql.NullString{String: value, Valid: value != ""}
+}
+
+// placeholders returns count parameters, separated by commas.
+func placeholders(count int) string {
+	return strings.TrimSuffix(strings.Repeat("?, ", count), ", ")
 }

@@ -397,7 +397,7 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		"SchemaVersion", "Tool", "Sanitization", "Command", "Status", "Message", "Tailnet",
 		"Changed", "ID", "CIDR", "Address", "Site", "Service", "SiteIDs", "SubnetPools",
 		"ServiceAddresses", "Port", "Device", "UDPPorts", "Devices", "Subnets", "Supernets", "FreeBlocks", "BlockInfo",
-		"Comparison", "PolicyComparison", "Events",
+		"Comparison", "PolicyComparison", "Events", "Usage", "Mappings", "Tenants", "Spaces",
 	); len(missing) != 0 {
 		t.Errorf("outputEnvelope fields without an explicit sanitization decision: %v", missing)
 	}
@@ -405,11 +405,11 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		t.Errorf("siteIDOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[eventOutput](
-		"At", "Action", "Kind", "Key", "Site", "Before", "After", "Actor",
+		"At", "Action", "Kind", "Key", "Site", "Before", "After", "Actor", "Tenant", "Space",
 	); len(missing) != 0 {
 		t.Errorf("eventOutput fields without an explicit sanitization decision: %v", missing)
 	}
-	if missing := sanitize.UnhandledFields[eventValueOutput]("Target"); len(missing) != 0 {
+	if missing := sanitize.UnhandledFields[eventValueOutput]("Target", "Usage"); len(missing) != 0 {
 		t.Errorf("eventValueOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[comparisonOutput](
@@ -418,11 +418,11 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		t.Errorf("comparisonOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[comparisonEntryOutput](
-		"Kind", "State", "Key", "Expected", "Observed", "Routes",
+		"Kind", "State", "Key", "Expected", "Observed", "Routes", "Mappings",
 	); len(missing) != 0 {
 		t.Errorf("comparisonEntryOutput fields without an explicit sanitization decision: %v", missing)
 	}
-	if missing := sanitize.UnhandledFields[subnetPoolOutput]("CIDR", "Site"); len(missing) != 0 {
+	if missing := sanitize.UnhandledFields[subnetPoolOutput]("CIDR", "Site", "Usage", "Mappings"); len(missing) != 0 {
 		t.Errorf("subnetPoolOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[serviceAddressOutput]("Address", "Service"); len(missing) != 0 {
@@ -446,6 +446,23 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		"Owner", "Description", "Ticket", "ReservedAt",
 	); len(missing) != 0 {
 		t.Errorf("reservationMetadataOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[scopeOutput]("Tenant", "Space"); len(missing) != 0 {
+		t.Errorf("scopeOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[mappingOutput](
+		"Label", "SiteID", "Site", "CIDR", "Route",
+	); len(missing) != 0 {
+		t.Errorf("mappingOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[tenantOutput]("Name", "SpaceCount"); len(missing) != 0 {
+		t.Errorf("tenantOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[spaceOutput]("Tenant", "Name", "PoolCount", "Mappings"); len(missing) != 0 {
+		t.Errorf("spaceOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[spaceMappingOutput]("SiteID", "Site", "PoolCount"); len(missing) != 0 {
+		t.Errorf("spaceMappingOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[deviceRecord](
 		"Name", "Addresses", "AdvertisedRoutes", "EnabledRoutes", "Tags",
