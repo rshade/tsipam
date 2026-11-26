@@ -28,6 +28,9 @@ tailnet that knows who is calling.
   actions `read`, `reserve`, `release`, `allocate`, and `admin`, optionally
   scoped by registry alias, tenant, site, and service globs. With no matching
   grant, the request is denied.
+- Refuse writes that a browser marks as coming from another origin. Tailnet
+  identity is ambient, so without this any page a member opens could write as
+  them.
 - Add `tsipam whoami`, which shows a caller the identity and grants the
   server resolved for them.
 - Record the caller as the actor of every audited change. A new reservation
@@ -58,8 +61,8 @@ tailnet that knows who is calling.
   with local storage, transport and TLS failures, and how sanitization works
   against a server.
 - `authorization`: caller identity, the capability format, how actions and
-  scopes are evaluated, denial behavior, recording the actor, and
-  `whoami`.
+  scopes are evaluated, denial behavior, refusing other web origins, recording
+  the actor, and `whoami`.
 
 ### Modified Capabilities
 

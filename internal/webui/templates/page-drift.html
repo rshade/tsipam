@@ -1,0 +1,52 @@
+{{define "content"}}
+{{if not .Configured}}
+<p class="lede">This registry is not a drift target. Start the server with --drift-tailnet to compare it with the live tailnet on a schedule.</p>
+{{else}}
+{{if .Stale}}
+<p class="notice"><span class="state warn">Stale</span> The run at {{.RunAt}} failed{{with .RunErr}}: {{.}}{{end}}.{{if .Complete}} This is the report of the last run that completed, at {{.LastSuccess}}.{{end}}</p>
+{{end}}
+{{if not .Complete}}
+<p class="lede">No comparison has completed yet.</p>
+{{else}}
+<p class="lede">{{if eq .Count 0}}<span class="state ok">Matches</span> The registry matches the live tailnet {{.LiveTailnet}}{{else}}<span class="state bad">Drift</span> {{.Count}} {{if eq .Count 1}}row differs{{else}}rows differ{{end}} from the live tailnet {{.LiveTailnet}}{{end}} as of {{.LastSuccess}}. Run tsipam check to gate on it.</p>
+{{if .Rows}}
+<section>
+<h2>Differences</h2>
+{{template "drift-table" (rows .Rows .Named)}}
+</section>
+{{end}}
+{{if .External}}
+<section>
+<h2>External pools</h2>
+<p class="quiet">Reserved for networks outside the tailnet, so no route is expected.</p>
+{{template "drift-table" (rows .External .Named)}}
+</section>
+{{end}}
+{{if .Matched}}
+<details>
+<summary>{{len .Matched}} matched {{if eq (len .Matched) 1}}row{{else}}rows{{end}}</summary>
+{{template "drift-table" (rows .Matched .Named)}}
+</details>
+{{end}}
+{{end}}
+{{end}}
+{{end}}
+{{define "drift-table"}}
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">State</th><th scope="col">Kind</th>{{if .Named}}<th scope="col">Tenant</th><th scope="col">Space</th>{{end}}<th scope="col">Key</th><th scope="col">Registry</th><th scope="col">Live</th><th scope="col">Routes</th></tr></thead>
+<tbody>
+{{range .Rows}}
+<tr>
+<td>{{.State}}</td><td>{{.Kind}}</td>
+{{if $.Named}}<td>{{.Tenant}}</td><td>{{.Space}}</td>{{end}}
+<td>{{template "cidr" .Key}}{{template "mappings" .Mappings}}</td>
+<td>{{.Expected}}</td>
+<td>{{range $i, $o := .Observed}}{{if $i}}, {{end}}{{$o}}{{end}}</td>
+<td>{{range .Routes}}<div>{{template "cidr" .}}</div>{{end}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+{{end}}

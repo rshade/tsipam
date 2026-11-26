@@ -1,0 +1,33 @@
+{{define "content"}}
+{{if .Unlisted}}<p class="notice"><strong>Tenants could not be listed.</strong> Only the default tenant's pools are shown.</p>{{end}}
+{{range .UnlistedTenants}}<p class="notice"><span class="state bad">Unreadable</span> The named address spaces of {{.}} could not be listed, so their pools are not shown.</p>{{end}}
+<p class="lede">A root pool is a reservation that no other reservation in its space contains. Usage is the share of its addresses that the reservations inside it hold.</p>
+{{if not .Spaces}}<p>No pool matches.</p>{{end}}
+{{range .Spaces}}
+<section class="space">
+{{if $.Named}}<h2>{{.Tenant}}<span class="sep"> / </span>{{.Name}}</h2>{{end}}
+{{if .Unreadable}}<p class="notice"><span class="state bad">Unreadable</span> The pools of this space could not be read.</p>
+{{else if not .Roots}}<p class="quiet">No pools.</p>{{end}}
+{{range .Roots}}
+<article class="root">
+<h3>{{template "cidr" .CIDR}}</h3>
+<p class="site">{{.Site}}{{if .External}} <span class="state ext">external</span>{{end}}</p>
+<div class="usage">
+<meter min="0" max="1" value="{{.Ratio}}">{{.Percent}}</meter>
+<p class="figure">{{.Percent}} reserved</p>
+</div>
+<p class="free">
+{{- if .Unknown}}Free blocks unknown: {{.Unknown}}.
+{{- else if .Free}}{{range $i, $f := .Free}}{{if $i}}, {{end}}{{$f.Count}} free /{{$f.Size}} {{if eq $f.Count "1"}}block{{else}}blocks{{end}}{{end}}
+{{- else}}No configured block size fits this pool.{{end}}</p>
+{{if .Nested}}
+<ul class="nested">
+{{range .Nested}}<li>{{template "cidr" .CIDR}} <span class="quiet">{{.Site}}{{with .Owner}}, {{.}}{{end}}</span></li>
+{{end}}
+</ul>
+{{end}}
+</article>
+{{end}}
+</section>
+{{end}}
+{{end}}

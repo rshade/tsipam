@@ -24,9 +24,10 @@ fails.
   reservation counts, free site IDs, and per-root-pool utilization and free
   blocks.
 - **Read-only web UI.** Pages under `/`, rendered on the server: an
-  overview, reservation search across all four kinds, pool usage bars,
-  the latest drift report, and reservation history. It is behind the `read`
-  capability, uses no JavaScript, and accepts only `GET` and `HEAD`.
+  overview, tenants with their spaces and sites, reservation search across all
+  four kinds and every space, pool usage bars, the latest drift report, and
+  reservation history. It is behind the `read` capability and shows a caller
+  what the API would. It uses no JavaScript and accepts only `GET` and `HEAD`.
 - **Server-side sanitization.** The server's sanitize level and key apply to
   the outputs it renders itself: UI pages and metric labels. The drift
   endpoint returns real values, like every other API method, and
@@ -52,9 +53,10 @@ fails.
 ## Impact
 
 - **Depends on:** `refactor-registry-store`, `add-sqlite-store` (the events
-  table backing the history page), and `add-serve-tsnet` (`serve`,
-  `--server`, WhoIs identity, the `read` capability, and the server-held
-  Tailscale API credentials).
+  table backing the history page), `add-address-spaces` (tenants, spaces, site
+  mappings, and pool usage), and `add-serve-tsnet` (`serve`, `--server`, WhoIs
+  identity, the `read` capability with its tenant scope, the refusal of
+  cross-origin writes, and the server-held Tailscale API credentials).
 - **Code:** new `internal/usage` (pure pool-utilization arithmetic), new
   `internal/drift` (scheduler and latest-report holder), new
   `internal/metrics`, new `internal/webui` (templates and embedded CSS);

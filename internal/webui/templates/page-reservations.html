@@ -1,0 +1,99 @@
+{{define "content"}}
+<form class="filters" method="get" action="{{.Base}}/reservations">
+<label>Kind
+<select name="kind">
+<option value="">All kinds</option>
+<option value="site_id"{{if eq .Filter.Kind "site_id"}} selected{{end}}>Site IDs</option>
+<option value="subnet_pool"{{if eq .Filter.Kind "subnet_pool"}} selected{{end}}>Subnet pools</option>
+<option value="service_address"{{if eq .Filter.Kind "service_address"}} selected{{end}}>Service addresses</option>
+<option value="udp_port"{{if eq .Filter.Kind "udp_port"}} selected{{end}}>UDP ports</option>
+</select>
+</label>
+{{if .Named}}
+<label>Tenant <input name="tenant" value="{{.Filter.Tenant}}" autocomplete="off"></label>
+<label>Space <input name="space" value="{{.Filter.Space}}" autocomplete="off"></label>
+{{end}}
+<label>Site <input name="site" value="{{.Filter.Site}}" autocomplete="off"></label>
+<label>Service <input name="service" value="{{.Filter.Service}}" autocomplete="off"></label>
+<label>Owner <input name="owner" value="{{.Filter.Owner}}" autocomplete="off"></label>
+<label>Ticket <input name="ticket" value="{{.Filter.Ticket}}" autocomplete="off"></label>
+<label class="wide">Search <input type="search" name="q" value="{{.Filter.Q}}" placeholder="Address, CIDR, or name" autocomplete="off"></label>
+<button type="submit">Filter</button>
+{{if .Filter.Any}}<a class="clear" href="{{.Base}}/reservations">Clear filters</a>{{end}}
+</form>
+
+{{if .Unlisted}}<p class="notice"><strong>Tenants could not be listed.</strong> Only the default tenant's pools are shown.</p>{{end}}
+{{range .UnlistedTenants}}<p class="notice"><span class="state bad">Unreadable</span> The named address spaces of {{.}} could not be listed, so their pools are not shown.</p>{{end}}
+{{range .Partial}}<p class="notice"><span class="state bad">Unreadable</span> The pools of {{.}} could not be read and are not shown.</p>{{end}}
+<p class="result">{{.Count}} {{if eq .Count 1}}reservation{{else}}reservations{{end}}{{if .Filter.Any}} {{if eq .Count 1}}matches{{else}}match{{end}}{{end}}.{{if .Incomplete}} <span class="state bad">Incomplete</span> Some reservations could not be read.{{end}}</p>
+
+{{if .Pools}}
+<section>
+<h2>Subnet pools</h2>
+<div class="scroll">
+<table>
+<thead><tr>{{if .Named}}<th scope="col">Tenant</th><th scope="col">Space</th>{{end}}<th scope="col">CIDR</th><th scope="col">Site</th><th scope="col">Use</th><th scope="col">Owner</th><th scope="col">Ticket</th><th scope="col">Description</th></tr></thead>
+<tbody>
+{{range .Pools}}
+<tr>
+{{if $.Named}}<td>{{.Tenant}}</td><td>{{.Space}}</td>{{end}}
+<td>{{template "cidr" .CIDR}}</td>
+<td>{{.Site}}</td>
+<td>{{if .External}}<span class="state ext">external</span>{{end}}{{template "mappings" .Mappings}}</td>
+{{template "meta" .Meta}}
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</section>
+{{end}}
+
+{{if .SiteIDs.Unreadable}}<p class="notice"><span class="state bad">Unreadable</span> Site IDs could not be listed.</p>{{end}}
+{{if .SiteIDs.Rows}}
+<section>
+<h2>Site IDs</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col" class="num">ID</th><th scope="col">Site</th><th scope="col">Owner</th><th scope="col">Ticket</th><th scope="col">Description</th></tr></thead>
+<tbody>
+{{range .SiteIDs.Rows}}<tr><td class="num">{{.ID}}</td><td>{{.Site}}</td>{{template "meta" .Meta}}</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</section>
+{{end}}
+
+{{if .Services.Unreadable}}<p class="notice"><span class="state bad">Unreadable</span> Service addresses could not be listed.</p>{{end}}
+{{if .Services.Rows}}
+<section>
+<h2>Service addresses</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Address</th><th scope="col">Service</th><th scope="col">Owner</th><th scope="col">Ticket</th><th scope="col">Description</th></tr></thead>
+<tbody>
+{{range .Services.Rows}}<tr><td>{{template "cidr" .Address}}</td><td>{{.Name}}</td>{{template "meta" .Meta}}</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</section>
+{{end}}
+
+{{if .Ports.Unreadable}}<p class="notice"><span class="state bad">Unreadable</span> UDP ports could not be listed.</p>{{end}}
+{{if .Ports.Rows}}
+<section>
+<h2>UDP ports</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Site</th><th scope="col" class="num">Port</th><th scope="col">Device</th></tr></thead>
+<tbody>
+{{range .Ports.Rows}}<tr><td>{{.Site}}</td><td class="num">{{.Port}}</td><td>{{.Device}}</td></tr>
+{{end}}
+</tbody>
+</table>
+</div>
+</section>
+{{end}}
+{{end}}

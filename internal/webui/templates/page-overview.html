@@ -1,0 +1,33 @@
+{{define "content"}}
+{{if not .Registries}}
+<p class="lede">Your grants cover no registry on this server. Run tsipam whoami to see the grants the server found for you.</p>
+{{end}}
+{{range .Registries}}
+<section class="registry-summary">
+<h2><a href="{{.Base}}/spaces">{{.Name}}</a></h2>
+<p class="links"><a href="{{.Base}}/reservations">Reservations</a> <a href="{{.Base}}/pools">Pool usage</a>{{if .Whole}} <a href="{{.Base}}/drift">Drift</a> <a href="{{.Base}}/history">History</a>{{end}}</p>
+{{if .View.Unlisted}}<p class="notice"><strong>Tenants could not be listed.</strong> Only the default tenant is counted.</p>{{end}}
+<dl class="counts">
+<div><dt>Subnet pools</dt><dd>{{if not .PoolsIncomplete}}{{.Pools}}{{else if .Pools}}{{.Pools}} <span class="state bad">incomplete</span>{{else}}unreadable{{end}}</dd></div>
+{{if not .View.SiteIDs.Hidden}}<div><dt>Site IDs</dt><dd>{{if .View.SiteIDs.Unreadable}}unreadable{{else}}{{len .View.SiteIDs.Rows}}{{end}}</dd></div>{{end}}
+{{if not .View.Services.Hidden}}<div><dt>Service addresses</dt><dd>{{if .View.Services.Unreadable}}unreadable{{else}}{{len .View.Services.Rows}}{{end}}</dd></div>{{end}}
+{{if not .View.Ports.Hidden}}<div><dt>UDP ports</dt><dd>{{if .View.Ports.Unreadable}}unreadable{{else}}{{len .View.Ports.Rows}}{{end}}</dd></div>{{end}}
+</dl>
+{{if .View.Named}}
+<ul class="tenants">
+{{range .View.Tenants}}<li><span class="name">{{.Name}}</span> {{if .Unreadable}}<span class="state bad">unreadable</span>{{else}}{{len .Spaces}} {{if eq (len .Spaces) 1}}space{{else}}spaces{{end}}{{end}}</li>{{end}}
+</ul>
+{{end}}
+{{with .Drift}}
+<p class="drift">
+{{- if .Unreadable}}<span class="state bad">Unreadable</span> The drift status could not be read.
+{{- else if not .Configured}}Not a drift target.
+{{- else if not .Complete}}No comparison has completed yet.
+{{- else if .Stale}}<span class="state warn">Stale</span> {{.Count}} drift {{if eq .Count 1}}row{{else}}rows{{end}} in the last complete run, at {{.At}}.
+{{- else if eq .Count 0}}<span class="state ok">Matches</span> the live tailnet as of {{.At}}.
+{{- else}}<span class="state bad">Drift</span> {{.Count}} rows differ from the live tailnet as of {{.At}}.
+{{- end}}</p>
+{{end}}
+</section>
+{{end}}
+{{end}}

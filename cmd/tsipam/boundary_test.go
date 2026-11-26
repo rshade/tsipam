@@ -28,7 +28,9 @@ func packageRoles() map[string]string {
 		"gen/ipam":             roleShared,
 		"internal/addrplan":    roleShared,
 		"internal/diagnostics": roleShared,
+		"internal/redact":      roleShared,
 		"internal/registry":    roleShared,
+		"internal/usage":       roleShared,
 
 		"gen/http/cli/tsipam":  roleClient,
 		"gen/http/ipam/client": roleClient,
@@ -45,6 +47,7 @@ func packageRoles() map[string]string {
 		"internal/registry/hujsonstore": roleServer,
 		"internal/registry/sqlitestore": roleServer,
 		"internal/registry/storetest":   roleServer,
+		"internal/webui":                roleServer,
 	}
 }
 

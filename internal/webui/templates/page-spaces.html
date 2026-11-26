@@ -1,0 +1,30 @@
+{{define "content"}}
+{{if .View.Unlisted}}
+<p class="notice"><strong>Tenants could not be listed.</strong> Only the default tenant is shown. Run tsipam tenant list on the server to see why.</p>
+{{end}}
+{{range .View.Tenants}}
+<section class="tenant">
+<h2>{{.Name}}</h2>
+{{if .Owner}}<p class="byline">Owner {{.Owner}}{{with .Ticket}}, ticket {{.}}{{end}}</p>{{end}}
+{{if .Unreadable}}<p class="notice"><span class="state bad">Unreadable</span> The spaces of this tenant could not be listed.</p>{{end}}
+{{if .Spaces}}
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Space</th><th scope="col" class="num">Pools</th><th scope="col">Mapped site IDs</th><th scope="col">Owner</th><th scope="col">Ticket</th><th scope="col">Description</th><th scope="col">Pages</th></tr></thead>
+<tbody>
+{{range .Spaces}}
+<tr>
+<th scope="row">{{.Name}}</th>
+<td class="num">{{if .Unreadable}}<span class="state bad">unreadable</span>{{else}}{{.PoolCount}}{{end}}</td>
+<td>{{if .Mappings}}<ul class="plain">{{range .Mappings}}<li>{{.SiteID}} for {{.Site}}, {{.PoolCount}} IPv4 {{if eq .PoolCount 1}}pool{{else}}pools{{end}}</li>{{end}}</ul>{{else}}<span class="quiet">none</span>{{end}}</td>
+{{template "meta" .Meta}}
+<td class="links"><a href="{{link $.Base "reservations" "tenant" .Tenant "space" .Name}}">Reservations</a> <a href="{{link $.Base "pools" "tenant" .Tenant "space" .Name}}">Usage</a></td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+{{end}}
+</section>
+{{end}}
+{{end}}

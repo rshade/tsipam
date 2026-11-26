@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{.Title}}{{with .Nav.Name}} in {{.}}{{end}} - tsipam</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="bar">
+<a class="mark" href="/">tsipam</a>
+{{- with .Nav}}{{if .Base}}
+<span class="registry">{{.Name}}</span>
+<nav aria-label="Registry pages">
+<ul>
+<li><a href="{{.Base}}/spaces"{{if eq .Current "spaces"}} aria-current="page"{{end}}>Spaces</a></li>
+<li><a href="{{.Base}}/reservations"{{if eq .Current "reservations"}} aria-current="page"{{end}}>Reservations</a></li>
+<li><a href="{{.Base}}/pools"{{if eq .Current "pools"}} aria-current="page"{{end}}>Pool usage</a></li>
+{{- if .Whole}}
+<li><a href="{{.Base}}/drift"{{if eq .Current "drift"}} aria-current="page"{{end}}>Drift</a></li>
+<li><a href="{{.Base}}/history"{{if eq .Current "history"}} aria-current="page"{{end}}>History</a></li>
+{{- end}}
+</ul>
+</nav>
+{{- end}}{{end}}
+</header>
+<main>
+<h1>{{.Title}}</h1>
+{{template "content" .}}
+</main>
+</body>
+</html>
+{{define "cidr"}}{{with addr .}}<span class="cidr">{{.Net}}{{with .Len}}<span class="len">{{.}}</span>{{end}}</span>{{end}}{{end}}
+{{define "meta"}}<td>{{.Owner}}</td><td>{{.Ticket}}</td><td class="prose">{{.Description}}</td>{{end}}
+{{define "mappings"}}{{if .}}<ul class="via">{{range .}}<li>{{.Label}} <span class="route">via {{template "cidr" .Route}}</span></li>{{end}}</ul>{{end}}{{end}}

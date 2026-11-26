@@ -12,8 +12,8 @@ drift or pool exhaustion.
 
 `tsipam serve` SHALL serve Prometheus text exposition at `/metrics` on the
 same tailnet listener as the API. A request SHALL succeed only when the
-caller holds the `read` action for every registry alias and every tenant; a
-caller with no grant or only a scoped one SHALL get 403 with no metric data. The
+caller holds the `read` action for every registry alias and tenant; a caller
+with no grant or only a scoped one SHALL get 403 with no metric data. The
 endpoint SHALL accept only `GET` and `HEAD`.
 
 #### Scenario: A granted scraper reads metrics
@@ -84,14 +84,19 @@ the registry at scrape time.
 - **THEN** `tsipam_reservations{tenant="acme",kind="subnet_pool"}` has increased
   by one and no other tenant's count changes
 
-### Requirement: Report root-pool utilization and free blocks
+### Requirement: Report root-pool utilization
 
 For every root pool (a reserved subnet pool not contained in another
 reservation of its space), the server SHALL export the fraction of its addresses
-covered by contained reservations of that space, labelled with its `tenant` and
-`space`. For aliases with a completed drift run, it SHALL also export free
-aligned blocks per configured block size, counting that space's reservations and
-that run's live routes as taken, as `subnet allocate` does in that space.
+covered by contained reservations of that space, labelled with its tenant and
+space.
+
+#### Scenario: Equal CIDRs in two spaces
+
+- **WHEN** spaces `corp` of `acme` and `corp` of `globex` each hold
+  `10.1.0.0/16` for site `Boston`
+- **THEN** the scrape succeeds with one utilization series for each, differing
+  in `tenant`
 
 #### Scenario: Nested reservations raise utilization
 
@@ -99,11 +104,24 @@ that run's live routes as taken, as `subnet allocate` does in that space.
   it for the same site
 - **THEN** `tsipam_pool_utilization_ratio` for that pool is 0.5
 
+### Requirement: Report free blocks from the latest run
+
+For aliases with a completed drift run, the server SHALL export each root pool's
+free aligned blocks per configured block size, counting the reservations inside
+the pool and that run's live routes as taken, as `subnet allocate` does in the
+pool's space: every route in the default space, and in a named space the via
+routes to its mapped site IDs. The pool's own reservation SHALL NOT count, so the
+figure is what `subnet allocate` would find in the pool if the pool were not
+itself reserved.
+
 #### Scenario: Free blocks match what allocation would see
 
-- **WHEN** block size `/24` is configured and `subnet allocate` would find
-  exactly three free `/24` blocks in a pool
-- **THEN** `tsipam_pool_free_blocks{size="24"}` for that pool is 3
+- **WHEN** block size `/24` is configured, `10.20.0.0/22` is a root pool with
+  `10.20.1.0/24` reserved inside it, and the last run saw a route to
+  `10.20.2.0/24`
+- **THEN** `tsipam_pool_free_blocks{size="24"}` for that pool is 2, the number of
+  `/24` blocks `subnet allocate 10.20.0.0/22 --size 24` finds in a registry
+  holding only the inner reservation
 
 #### Scenario: The same CIDR in two spaces is two series
 
@@ -124,8 +142,8 @@ that run's live routes as taken, as `subnet allocate` does in that space.
 
 ### Requirement: Identity labels follow server sanitization
 
-Metric labels that carry identities (tailnet alias, tenant name, space name, pool
-CIDR, site name) SHALL hold real values when server sanitization is off. When it is
+Metric labels that carry identities (tailnet alias, tenant, space, pool CIDR,
+site name) SHALL hold real values when server sanitization is off. When it is
 `identity` or `strict`, those labels SHALL hold keyed placeholders. If
 sanitization is on but no sanitize key is set, per-pool series SHALL be
 omitted and the server SHALL log a warning once at startup.

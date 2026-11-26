@@ -1,0 +1,489 @@
+/* tsipam pages: one stylesheet, no scripts, no remote fonts. */
+
+:root {
+  --paper: #f5f7f6;
+  --panel: #ffffff;
+  --ink: #17211f;
+  --muted: #56635e;
+  --rule: #cdd7d3;
+  --link: #0b5872;
+  --fill: #2b7a66;
+  --ok: #1f6b43;
+  --warn: #855000;
+  --bad: #a1232f;
+  --ext: #4d4a8a;
+  --focus: #0b5872;
+  --text: "Seravek", "Gill Sans Nova", "Ubuntu", "Calibri", "DejaVu Sans", sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121a18;
+    --panel: #18221f;
+    --ink: #e3ebe8;
+    --muted: #9db0a9;
+    --rule: #2f3e39;
+    --link: #82c8de;
+    --fill: #5fb59c;
+    --ok: #7fd3a2;
+    --warn: #e6b65a;
+    --bad: #f28b8b;
+    --ext: #b4b0f0;
+    --focus: #82c8de;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--text);
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Header: the product mark, the registry, and its pages. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding: 0.85rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.mark {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.registry {
+  font-size: 1.05rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.bar nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar nav a {
+  text-decoration: none;
+  padding-bottom: 0.15rem;
+}
+
+.bar nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom: 2px solid var(--fill);
+}
+
+main {
+  max-width: 78rem;
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+p {
+  max-width: 46rem;
+}
+
+.lede {
+  font-size: 1.05rem;
+}
+
+.quiet,
+.byline {
+  color: var(--muted);
+}
+
+/* Network addresses: the address reads first; the prefix length steps back. */
+.cidr {
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+.cidr .len {
+  color: var(--muted);
+}
+
+h3 .cidr {
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* States are words first; color only repeats them. */
+.state {
+  font-weight: 700;
+}
+
+.state.ok {
+  color: var(--ok);
+}
+
+.state.warn {
+  color: var(--warn);
+}
+
+.state.bad {
+  color: var(--bad);
+}
+
+.state.ext {
+  color: var(--ext);
+}
+
+.notice {
+  padding: 0.6rem 0.85rem;
+  border-left: 4px solid var(--warn);
+  background: var(--panel);
+}
+
+/* Tables scroll inside their own box, never the page. */
+.scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.45rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+thead th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+td.prose {
+  min-width: 12rem;
+}
+
+td.when {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.links a + a {
+  margin-left: 0.75rem;
+}
+
+ul.plain,
+ul.via,
+ul.nested {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.via li {
+  white-space: nowrap;
+}
+
+.route {
+  color: var(--muted);
+}
+
+/* Overview */
+.registry-summary {
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.registry-summary h2 {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+}
+
+.counts dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.counts dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tenants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tenants .name {
+  font-weight: 600;
+}
+
+/* Reservations filter form */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.filters label.wide {
+  flex: 1 1 14rem;
+}
+
+input,
+select,
+button {
+  min-height: 2.25rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  padding: 0.25rem 0.5rem;
+  max-width: 100%;
+}
+
+input {
+  width: 9rem;
+}
+
+.filters .wide input {
+  width: 100%;
+}
+
+button {
+  font-weight: 600;
+  color: var(--panel);
+  background: var(--link);
+  border-color: var(--link);
+  cursor: pointer;
+}
+
+.clear {
+  align-self: center;
+}
+
+.result {
+  color: var(--muted);
+}
+
+/* Pool usage */
+.space h2 .sep {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.root > * {
+  margin: 0;
+}
+
+.root h3,
+.root .site {
+  grid-column: 1;
+}
+
+.root .usage,
+.root .free,
+.root .nested {
+  grid-column: 2;
+}
+
+.root h3 {
+  grid-row: 1;
+}
+
+.root .site {
+  grid-row: 2;
+  color: var(--muted);
+}
+
+.root .usage {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.root .free {
+  grid-row: 2;
+}
+
+meter {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 0.9rem;
+  accent-color: var(--fill);
+}
+
+.figure {
+  flex: none;
+  margin: 0;
+  min-width: 7rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.nested {
+  grid-row: 3;
+  columns: 16rem;
+  column-gap: 1.5rem;
+}
+
+.nested li {
+  break-inside: avoid;
+}
+
+@media (max-width: 40rem) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .root h3,
+  .root .site,
+  .root .usage,
+  .root .free,
+  .root .nested {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+details {
+  margin-top: 1.5rem;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* Short values stay whole; their table scrolls instead. */
+.scroll td:not(.prose) {
+  white-space: nowrap;
+}
+
+.figure {
+  white-space: nowrap;
+}
+
+meter::-webkit-meter-bar {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+meter::-webkit-meter-optimum-value {
+  background: var(--fill);
+}
+
+meter::-moz-meter-bar {
+  background: var(--fill);
+}
