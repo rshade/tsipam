@@ -1,0 +1,116 @@
+{
+  "Entries": [
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "3",
+      "Expected": "Boston",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:3:a00:0/120"
+      ]
+    },
+    {
+      "Kind": "site_id",
+      "State": "reserved_but_unadvertised",
+      "Key": "4",
+      "Expected": "Chicago",
+      "Observed": [],
+      "Routes": []
+    },
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "5",
+      "Expected": "Boston",
+      "Observed": [
+        "router-a",
+        "router-b"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:5:a01:0/120"
+      ]
+    },
+    {
+      "Kind": "site_id",
+      "State": "reserved_but_unadvertised",
+      "Key": "9",
+      "Expected": "Boston",
+      "Observed": [],
+      "Routes": []
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.1.0.0/16",
+      "Expected": "Boston",
+      "Observed": [
+        "router-a",
+        "router-b"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:5:a01:0/120"
+      ],
+      "Tenant": "acme",
+      "Space": "corp",
+      "Mappings": [
+        {
+          "label": "4via6:5:Boston:10.1.0.0/24",
+          "site_id": "5",
+          "site": "Boston",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:5:a01:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.0.0.0/24",
+      "Expected": "Boston",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:3:a00:0/120"
+      ],
+      "Tenant": "acme",
+      "Space": "east",
+      "Mappings": [
+        {
+          "label": "4via6:3:Boston:10.0.0.0/24",
+          "site_id": "3",
+          "site": "Boston",
+          "cidr": "10.0.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:3:a00:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "reserved_but_unadvertised",
+      "Key": "10.0.0.0/24",
+      "Expected": "Chicago",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "west"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "reserved_but_unadvertised",
+      "Key": "10.1.0.0/16",
+      "Expected": "Boston",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "globex",
+      "Space": "corp"
+    }
+  ],
+  "DriftCount": 4,
+  "Excluded": [
+    "udp_port"
+  ]
+}

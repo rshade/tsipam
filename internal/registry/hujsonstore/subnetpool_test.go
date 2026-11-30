@@ -11,6 +11,7 @@ import (
 
 	"github.com/rshade/tsipam/internal/registry"
 	"github.com/rshade/tsipam/internal/registry/hujsonstore"
+	"github.com/rshade/tsipam/internal/registry/storetest"
 )
 
 func TestNormalizeSubnetCIDR(t *testing.T) {
@@ -76,9 +77,12 @@ func TestReserveSubnetPoolAmendingWhitespacePaddedFileKeyDoesNotDuplicate(t *tes
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	cidr, site, _, changed, err := ledgerAt(
-		path,
-	).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.0.0/24", "hq", registry.ReservationMetadata{Owner: "ops"})
+	cidr, site, _, changed, err := storetest.ReservePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.0.0/24", "hq", registry.ReservationMetadata{Owner: "ops"})
+
 	if err != nil {
 		t.Fatalf("ReserveSubnetPool: %v", err)
 	}
@@ -101,7 +105,7 @@ func TestReserveSubnetPoolAmendingWhitespacePaddedFileKeyDoesNotDuplicate(t *tes
 			got, len(decoded.SubnetPools))
 	}
 
-	if _, loadErr := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet); loadErr != nil {
+	if _, loadErr := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{}); loadErr != nil {
 		t.Errorf("ListSubnetPools after amending a whitespace-padded key: %v, want the registry to remain loadable",
 			loadErr)
 	}
@@ -117,10 +121,9 @@ func TestReserveSubnetPoolPreservesHandWrittenCommentOnAnotherEntry(t *testing.T
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	if _, _, _, _, err := ledgerAt(path).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.1.0/24",
+	if _, _, _, _, err := storetest.ReservePool(regCtx(), ledgerAt(path), registryTailnet, "10.0.1.0/24",
 		"hq-vpc",
-		registry.ReservationMetadata{},
-	); err != nil {
+		registry.ReservationMetadata{}); err != nil {
 		t.Fatalf("ReserveSubnetPool: %v", err)
 	}
 	got, err := os.ReadFile(path)
@@ -175,7 +178,7 @@ func TestLoadValidatesSubnetPoolShapeAndOverlaps(t *testing.T) {
 			if err := os.WriteFile(path, []byte(tc.content), 0o644); err != nil {
 				t.Fatalf("seeding fixture: %v", err)
 			}
-			_, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+			_, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 			if err == nil {
 				t.Fatalf("ListSubnetPools error = nil, want an error for %s", tc.name)
 			}
@@ -193,7 +196,7 @@ func TestLoadAllowsOverlappingPoolsForOneSite(t *testing.T) {
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatalf("seeding fixture: %v", err)
 	}
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools: %v", err)
 	}
@@ -212,10 +215,10 @@ func TestReserveSubnetPoolIntoExistingEmptyBlock(t *testing.T) {
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	_, _, _, changed, err := ledgerAt(path).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.0.0/24",
+	_, _, _, changed, err := storetest.ReservePool(regCtx(), ledgerAt(path), registryTailnet, "10.0.0.0/24",
 		"hq-vpc",
-		registry.ReservationMetadata{},
-	)
+		registry.ReservationMetadata{})
+
 	if err != nil {
 		t.Fatalf("ReserveSubnetPool: %v", err)
 	}
@@ -223,7 +226,7 @@ func TestReserveSubnetPoolIntoExistingEmptyBlock(t *testing.T) {
 		t.Error("changed = false, want true for a fresh reservation")
 	}
 
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools: %v", err)
 	}
@@ -243,10 +246,9 @@ func TestReserveSubnetPoolPreservesCommentInEmptyBlock(t *testing.T) {
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	if _, _, _, _, err := ledgerAt(path).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.0.0/24",
+	if _, _, _, _, err := storetest.ReservePool(regCtx(), ledgerAt(path), registryTailnet, "10.0.0.0/24",
 		"hq-vpc",
-		registry.ReservationMetadata{},
-	); err != nil {
+		registry.ReservationMetadata{}); err != nil {
 		t.Fatalf("ReserveSubnetPool: %v", err)
 	}
 
@@ -271,10 +273,10 @@ func TestReserveSubnetPoolIntoNullBlock(t *testing.T) {
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	_, _, _, changed, err := ledgerAt(path).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.0.0/24",
+	_, _, _, changed, err := storetest.ReservePool(regCtx(), ledgerAt(path), registryTailnet, "10.0.0.0/24",
 		"hq-vpc",
-		registry.ReservationMetadata{},
-	)
+		registry.ReservationMetadata{})
+
 	if err != nil {
 		t.Fatalf("ReserveSubnetPool: %v", err)
 	}
@@ -282,7 +284,7 @@ func TestReserveSubnetPoolIntoNullBlock(t *testing.T) {
 		t.Error("changed = false, want true for a fresh reservation")
 	}
 
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools: %v", err)
 	}
@@ -307,10 +309,10 @@ func TestReserveSubnetPoolConcurrentDistinctCIDRsLosesNoReservation(t *testing.T
 			// Reserve non-overlapping /24 subnets (10.0.i.0/24)
 			cidr := fmt.Sprintf("10.0.%d.0/24", i)
 			site := fmt.Sprintf("site-%d", i+1)
-			_, _, _, _, err := ledgerAt(path).ReserveSubnetPool(regCtx(), registryTailnet, cidr,
+			_, _, _, _, err := storetest.ReservePool(regCtx(), ledgerAt(path), registryTailnet, cidr,
 				site,
-				registry.ReservationMetadata{},
-			)
+				registry.ReservationMetadata{})
+
 			errs[i] = err
 		}(i)
 	}
@@ -322,7 +324,7 @@ func TestReserveSubnetPoolConcurrentDistinctCIDRsLosesNoReservation(t *testing.T
 		}
 	}
 
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools: %v", err)
 	}
@@ -347,7 +349,7 @@ func BenchmarkListSubnetPoolsWithLogger(b *testing.B) {
 			b.ResetTimer()
 
 			for b.Loop() {
-				entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+				entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 				if err != nil {
 					b.Fatalf("ListSubnetPoolsWithLogger: %v", err)
 				}

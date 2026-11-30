@@ -1,0 +1,31 @@
+{
+  "drift_count": 0,
+  "authored": [
+    {
+      "ipset": "ipset:office",
+      "cidr": "192.0.2.0/24",
+      "state": "matched",
+      "pools": [
+        "192.0.2.0/24"
+      ]
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "192.0.2.0/24",
+      "site": "office",
+      "state": "matched",
+      "ipsets": [
+        "ipset:office"
+      ]
+    },
+    {
+      "cidr": "10.9.0.0/24",
+      "site": "Boston",
+      "state": "external",
+      "ipsets": [],
+      "tenant": "acme",
+      "space": "corp"
+    }
+  ]
+}

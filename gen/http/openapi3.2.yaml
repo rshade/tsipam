@@ -45,36 +45,108 @@ paths:
                                 authored:
                                     - cidr: Magnam culpa maiores.
                                       ipset: Voluptatem explicabo.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       pools:
                                         - Non modi esse sequi minus beatae.
                                         - Ea illo autem minus dolorem.
                                         - Sapiente eveniet praesentium dolore nihil quo quo.
                                         - Rem et distinctio eum totam et.
+                                      space: Incidunt culpa aperiam sit.
                                       state: matched
+                                      tenant: Dolores modi necessitatibus nesciunt.
                                     - cidr: Magnam culpa maiores.
                                       ipset: Voluptatem explicabo.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       pools:
                                         - Non modi esse sequi minus beatae.
                                         - Ea illo autem minus dolorem.
                                         - Sapiente eveniet praesentium dolore nihil quo quo.
                                         - Rem et distinctio eum totam et.
+                                      space: Incidunt culpa aperiam sit.
                                       state: matched
+                                      tenant: Dolores modi necessitatibus nesciunt.
                                     - cidr: Magnam culpa maiores.
                                       ipset: Voluptatem explicabo.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       pools:
                                         - Non modi esse sequi minus beatae.
                                         - Ea illo autem minus dolorem.
                                         - Sapiente eveniet praesentium dolore nihil quo quo.
                                         - Rem et distinctio eum totam et.
+                                      space: Incidunt culpa aperiam sit.
                                       state: matched
+                                      tenant: Dolores modi necessitatibus nesciunt.
                                     - cidr: Magnam culpa maiores.
                                       ipset: Voluptatem explicabo.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       pools:
                                         - Non modi esse sequi minus beatae.
                                         - Ea illo autem minus dolorem.
                                         - Sapiente eveniet praesentium dolore nihil quo quo.
                                         - Rem et distinctio eum totam et.
+                                      space: Incidunt culpa aperiam sit.
                                       state: matched
+                                      tenant: Dolores modi necessitatibus nesciunt.
                                 drift_count: 4576862195755763705
                                 reserved:
                                     - cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
@@ -83,16 +155,52 @@ paths:
                                         - Ut ab dolor sequi facere quia error.
                                         - Ex sint qui et.
                                         - Quia voluptatem enim id a ut voluptatem.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       site: Iusto numquam laborum aut.
-                                      state: reserved_but_unreferenced
+                                      space: Fugiat facilis vero quas fugiat asperiores.
+                                      state: external
+                                      tenant: Ipsam facilis consequuntur quo eligendi sunt.
                                     - cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
                                       ipsets:
                                         - Qui aut odit harum laborum.
                                         - Ut ab dolor sequi facere quia error.
                                         - Ex sint qui et.
                                         - Quia voluptatem enim id a ut voluptatem.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       site: Iusto numquam laborum aut.
-                                      state: reserved_but_unreferenced
+                                      space: Fugiat facilis vero quas fugiat asperiores.
+                                      state: external
+                                      tenant: Ipsam facilis consequuntur quo eligendi sunt.
                 "400":
                     description: 'policy_check_failed: Policy or registry input could not be compared completely.'
                     content:
@@ -121,13 +229,16 @@ paths:
                   schema:
                     type: string
                     description: Keep only events of this kind.
-                    example: site_id
+                    example: site_mapping
                     enum:
                         - site_id
                         - subnet_pool
                         - service_address
                         - udp_port
-                  example: site_id
+                        - tenant
+                        - address_space
+                        - site_mapping
+                  example: site_mapping
                 - name: key
                   in: query
                   description: Keep only events of this canonical key.
@@ -178,7 +289,7 @@ paths:
                                 items:
                                     $ref: '#/components/schemas/RegistryEvent'
                                 example:
-                                    - action: release
+                                    - action: reserve
                                       actor: Quia ut ut.
                                       after:
                                         description: Sed facilis et sed.
@@ -186,6 +297,7 @@ paths:
                                         reserved_at: "1999-11-09T06:11:20Z"
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
+                                        usage: Velit voluptas cumque repellat est.
                                       at: "1977-09-21T20:47:33Z"
                                       before:
                                         description: Sed facilis et sed.
@@ -193,10 +305,13 @@ paths:
                                         reserved_at: "1999-11-09T06:11:20Z"
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
+                                        usage: Velit voluptas cumque repellat est.
                                       key: Quis quibusdam quas voluptatem dolor odio aut.
-                                      kind: subnet_pool
+                                      kind: service_address
                                       site: Et itaque et.
-                                    - action: release
+                                      space: Et pariatur sed repellendus.
+                                      tenant: Est maxime ex distinctio blanditiis doloribus ea.
+                                    - action: reserve
                                       actor: Quia ut ut.
                                       after:
                                         description: Sed facilis et sed.
@@ -204,6 +319,7 @@ paths:
                                         reserved_at: "1999-11-09T06:11:20Z"
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
+                                        usage: Velit voluptas cumque repellat est.
                                       at: "1977-09-21T20:47:33Z"
                                       before:
                                         description: Sed facilis et sed.
@@ -211,11 +327,14 @@ paths:
                                         reserved_at: "1999-11-09T06:11:20Z"
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
+                                        usage: Velit voluptas cumque repellat est.
                                       key: Quis quibusdam quas voluptatem dolor odio aut.
-                                      kind: subnet_pool
+                                      kind: service_address
                                       site: Et itaque et.
+                                      space: Et pariatur sed repellendus.
+                                      tenant: Est maxime ex distinctio blanditiis doloribus ea.
                             example:
-                                - action: release
+                                - action: reserve
                                   actor: Quia ut ut.
                                   after:
                                     description: Sed facilis et sed.
@@ -223,6 +342,7 @@ paths:
                                     reserved_at: "1999-11-09T06:11:20Z"
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
+                                    usage: Velit voluptas cumque repellat est.
                                   at: "1977-09-21T20:47:33Z"
                                   before:
                                     description: Sed facilis et sed.
@@ -230,10 +350,13 @@ paths:
                                     reserved_at: "1999-11-09T06:11:20Z"
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
+                                    usage: Velit voluptas cumque repellat est.
                                   key: Quis quibusdam quas voluptatem dolor odio aut.
-                                  kind: subnet_pool
+                                  kind: service_address
                                   site: Et itaque et.
-                                - action: release
+                                  space: Et pariatur sed repellendus.
+                                  tenant: Est maxime ex distinctio blanditiis doloribus ea.
+                                - action: reserve
                                   actor: Quia ut ut.
                                   after:
                                     description: Sed facilis et sed.
@@ -241,6 +364,7 @@ paths:
                                     reserved_at: "1999-11-09T06:11:20Z"
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
+                                    usage: Velit voluptas cumque repellat est.
                                   at: "1977-09-21T20:47:33Z"
                                   before:
                                     description: Sed facilis et sed.
@@ -248,9 +372,12 @@ paths:
                                     reserved_at: "1999-11-09T06:11:20Z"
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
+                                    usage: Velit voluptas cumque repellat est.
                                   key: Quis quibusdam quas voluptatem dolor odio aut.
-                                  kind: subnet_pool
+                                  kind: service_address
                                   site: Et itaque et.
+                                  space: Et pariatur sed repellendus.
+                                  tenant: Est maxime ex distinctio blanditiis doloribus ea.
                 "400":
                     description: 'invalid_input: A filter is invalid.'
                     content:
@@ -317,6 +444,27 @@ paths:
                                     - expected: Ipsa et sequi dolores minus.
                                       key: Excepturi ullam delectus maxime.
                                       kind: service_address
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       observed:
                                         - Dolores tempora est eaque neque illo in.
                                         - Similique et.
@@ -325,10 +473,33 @@ paths:
                                         - Suscipit labore et est.
                                         - Ut laudantium optio fugiat.
                                         - Atque maxime id dolores eveniet.
-                                      state: matched
+                                      space: Neque labore voluptate recusandae.
+                                      state: reserved_but_unadvertised
+                                      tenant: Quas cumque vel asperiores.
                                     - expected: Ipsa et sequi dolores minus.
                                       key: Excepturi ullam delectus maxime.
                                       kind: service_address
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       observed:
                                         - Dolores tempora est eaque neque illo in.
                                         - Similique et.
@@ -337,7 +508,9 @@ paths:
                                         - Suscipit labore et est.
                                         - Ut laudantium optio fugiat.
                                         - Atque maxime id dolores eveniet.
-                                      state: matched
+                                      space: Neque labore voluptate recusandae.
+                                      state: reserved_but_unadvertised
+                                      tenant: Quas cumque vel asperiores.
                                 excluded:
                                     - Est sunt quibusdam.
                                     - Id numquam natus enim.
@@ -741,6 +914,450 @@ paths:
                                 name: invalid_input
                                 temporary: false
                                 timeout: false
+                "409":
+                    description: 'collision: An address space maps id.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
+    /tailnet/{tailnet}/ipam/spaces:
+        delete:
+            tags:
+                - ipam
+            summary: release_space ipam
+            operationId: ipam#release_space
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Dolor ducimus.
+                  example: Dolor ducimus.
+                - name: space
+                  in: query
+                  description: Address space to remove.
+                  allowEmptyValue: true
+                  required: true
+                  schema:
+                    type: string
+                    description: Address space to remove.
+                    example: Ducimus nisi.
+                  example: Ducimus nisi.
+                - name: dry_run
+                  in: query
+                  description: Report the outcome a real call would have and change nothing.
+                  allowEmptyValue: true
+                  schema:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                  example: true
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Quam architecto id totam maxime.
+                  example: Quam architecto id totam maxime.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReleaseSpaceResponseBody'
+                            example:
+                                changed: false
+                                space: Doloremque voluptatem optio voluptate.
+                                tenant: Possimus voluptatem cumque repudiandae fuga doloremque.
+                "400":
+                    description: 'invalid_input: The tenant does not exist or the space name is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: The space holds a pool or maps a site ID.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
+        get:
+            tags:
+                - ipam
+            summary: list_spaces ipam
+            description: List the named address spaces of one tenant by name.
+            operationId: ipam#list_spaces
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Perferendis deserunt.
+                  example: Perferendis deserunt.
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Ab non laboriosam dolorem sed.
+                  example: Ab non laboriosam dolorem sed.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/SpaceRecord'
+                                example:
+                                    - description: Porro ipsam.
+                                      mappings:
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                      name: Iure nihil.
+                                      owner: Dolores accusamus molestias aut dolores impedit sint.
+                                      pool_count: 6502149187766292757
+                                      reserved_at: "1975-04-18T22:21:21Z"
+                                      tenant: At tenetur consequatur iste et.
+                                      ticket: Doloremque rem velit.
+                                    - description: Porro ipsam.
+                                      mappings:
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                        - pool_count: 1484597559559060744
+                                          site: Quidem voluptatem mollitia.
+                                          site_id: Nihil rerum.
+                                      name: Iure nihil.
+                                      owner: Dolores accusamus molestias aut dolores impedit sint.
+                                      pool_count: 6502149187766292757
+                                      reserved_at: "1975-04-18T22:21:21Z"
+                                      tenant: At tenetur consequatur iste et.
+                                      ticket: Doloremque rem velit.
+                            example:
+                                - description: Porro ipsam.
+                                  mappings:
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                  name: Iure nihil.
+                                  owner: Dolores accusamus molestias aut dolores impedit sint.
+                                  pool_count: 6502149187766292757
+                                  reserved_at: "1975-04-18T22:21:21Z"
+                                  tenant: At tenetur consequatur iste et.
+                                  ticket: Doloremque rem velit.
+                                - description: Porro ipsam.
+                                  mappings:
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                    - pool_count: 1484597559559060744
+                                      site: Quidem voluptatem mollitia.
+                                      site_id: Nihil rerum.
+                                  name: Iure nihil.
+                                  owner: Dolores accusamus molestias aut dolores impedit sint.
+                                  pool_count: 6502149187766292757
+                                  reserved_at: "1975-04-18T22:21:21Z"
+                                  tenant: At tenetur consequatur iste et.
+                                  ticket: Doloremque rem velit.
+                "400":
+                    description: 'invalid_input: The tenant does not exist or its name is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+        post:
+            tags:
+                - ipam
+            summary: reserve_space ipam
+            operationId: ipam#reserve_space
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Expedita optio id.
+                  example: Expedita optio id.
+            requestBody:
+                description: Request body for reserve_space.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReserveSpaceRequestBody'
+                        example:
+                            description: Architecto et incidunt exercitationem.
+                            dry_run: false
+                            owner: Accusamus quia ratione et soluta omnis.
+                            reserved_at: "2001-10-26T01:14:48Z"
+                            space: Consequatur sint eos ut minus.
+                            tenant: Sapiente dicta.
+                            ticket: Praesentium veniam aut quia.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReserveSpaceResponseBody'
+                            example:
+                                changed: true
+                                description: Modi aut vel optio autem ut.
+                                owner: Dolor aliquam aut.
+                                reserved_at: "1990-09-26T11:43:17Z"
+                                space: Accusantium vitae ut cupiditate.
+                                tenant: Quis et esse earum.
+                                ticket: Non dicta non ullam.
+                "400":
+                    description: 'invalid_input: The tenant does not exist, or the space name or metadata is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: space differs only in case from an existing space of the tenant.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
+    /tailnet/{tailnet}/ipam/spaces/mappings:
+        delete:
+            tags:
+                - ipam
+            summary: unmap_space ipam
+            description: Remove a site ID's mapping, keeping its reservation and the space's pools.
+            operationId: ipam#unmap_space
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Dicta soluta aut et quia illo.
+                  example: Dicta soluta aut et quia illo.
+                - name: space
+                  in: query
+                  description: Address space that maps the site ID.
+                  allowEmptyValue: true
+                  required: true
+                  schema:
+                    type: string
+                    description: Address space that maps the site ID.
+                    example: Dolorem dolor laborum dolorem et iste ipsa.
+                  example: Dolorem dolor laborum dolorem et iste ipsa.
+                - name: site_id
+                  in: query
+                  description: Decimal site ID, or a 4via6 prefix that encodes one.
+                  allowEmptyValue: true
+                  required: true
+                  schema:
+                    type: string
+                    description: Decimal site ID, or a 4via6 prefix that encodes one.
+                    example: Possimus molestias est cum itaque sequi.
+                  example: Possimus molestias est cum itaque sequi.
+                - name: dry_run
+                  in: query
+                  description: Report the outcome a real call would have and change nothing.
+                  allowEmptyValue: true
+                  schema:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                  example: true
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Distinctio nisi blanditiis.
+                  example: Distinctio nisi blanditiis.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UnmapSpaceResponseBody'
+                            example:
+                                changed: true
+                                site_id: Possimus aspernatur esse aut fugiat.
+                                space: Autem nihil molestiae sint perferendis reiciendis.
+                                tenant: Placeat rerum non debitis repellendus est cum.
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, or the site ID is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+        post:
+            tags:
+                - ipam
+            summary: map_space ipam
+            description: Bind a reserved site ID to one site of a space.
+            operationId: ipam#map_space
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Sunt repudiandae vel praesentium labore soluta.
+                  example: Sunt repudiandae vel praesentium labore soluta.
+            requestBody:
+                description: Request body for map_space.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/MapSpaceRequestBody'
+                        example:
+                            dry_run: true
+                            site: Illo sit sunt incidunt ut velit qui.
+                            site_id: Vel amet ea.
+                            space: Veritatis iure.
+                            tenant: Accusamus et et adipisci.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MapSpaceResponseBody'
+                            example:
+                                changed: true
+                                site: Sit aliquam est voluptates reprehenderit quaerat.
+                                site_id: Quo a.
+                                space: Itaque qui.
+                                tenant: Quia temporibus blanditiis sapiente quos sit.
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, the site ID is not reserved, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: The site ID is mapped elsewhere or to another site.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
     /tailnet/{tailnet}/ipam/subnet-pools:
         delete:
             tags:
@@ -758,6 +1375,24 @@ paths:
                     description: Canonical IPv4 or IPv6 CIDR prefix to release.
                     example: Consequuntur est.
                   example: Consequuntur est.
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Magni porro et quo.
+                  example: Magni porro et quo.
+                - name: space
+                  in: query
+                  description: Named address space; absent for the tailnet space.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Iusto reprehenderit nostrum quo laboriosam omnis.
+                  example: Iusto reprehenderit nostrum quo laboriosam omnis.
                 - name: dry_run
                   in: query
                   description: Report the outcome a real call would have and change nothing.
@@ -787,8 +1422,10 @@ paths:
                             example:
                                 changed: false
                                 cidr: Est excepturi ut et omnis ipsa dolorem.
+                                space: Tempore sit eius aut officia et voluptatem.
+                                tenant: Modi minus consequatur ullam vitae molestias illum.
                 "400":
-                    description: 'invalid_input: cidr is not a valid IPv4 or IPv6 CIDR prefix.'
+                    description: 'invalid_input: The tenant or space does not exist, or cidr is not a valid IPv4 or IPv6 CIDR prefix.'
                     content:
                         application/vnd.goa.error:
                             schema:
@@ -806,6 +1443,24 @@ paths:
             summary: list_subnet_pools ipam
             operationId: ipam#list_subnet_pools
             parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Tempore labore voluptatibus explicabo mollitia maxime ipsa.
+                  example: Tempore labore voluptatibus explicabo mollitia maxime ipsa.
+                - name: space
+                  in: query
+                  description: Named address space; absent for the tailnet space.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Laudantium assumenda non et facere rerum deleniti.
+                  example: Laudantium assumenda non et facere rerum deleniti.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry. May be a synthetic alias, not necessarily the live Tailscale tailnet name.
@@ -827,41 +1482,198 @@ paths:
                                 example:
                                     - cidr: Molestias accusantium voluptatem pariatur.
                                       description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       owner: Voluptas assumenda earum ea facere.
                                       reserved_at: "2001-09-22T10:18:33Z"
                                       site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
                                       ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
                                     - cidr: Molestias accusantium voluptatem pariatur.
                                       description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       owner: Voluptas assumenda earum ea facere.
                                       reserved_at: "2001-09-22T10:18:33Z"
                                       site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
                                       ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
                                     - cidr: Molestias accusantium voluptatem pariatur.
                                       description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
                                       owner: Voluptas assumenda earum ea facere.
                                       reserved_at: "2001-09-22T10:18:33Z"
                                       site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
                                       ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
                             example:
                                 - cidr: Molestias accusantium voluptatem pariatur.
                                   description: Qui ea.
+                                  mappings:
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
                                   owner: Voluptas assumenda earum ea facere.
                                   reserved_at: "2001-09-22T10:18:33Z"
                                   site: Dolorem et id non.
+                                  space: Id rerum.
+                                  tenant: Minima incidunt.
                                   ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                  usage: Deserunt natus facere quas accusantium iste fuga.
                                 - cidr: Molestias accusantium voluptatem pariatur.
                                   description: Qui ea.
+                                  mappings:
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
                                   owner: Voluptas assumenda earum ea facere.
                                   reserved_at: "2001-09-22T10:18:33Z"
                                   site: Dolorem et id non.
+                                  space: Id rerum.
+                                  tenant: Minima incidunt.
                                   ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                  usage: Deserunt natus facere quas accusantium iste fuga.
                                 - cidr: Molestias accusantium voluptatem pariatur.
                                   description: Qui ea.
+                                  mappings:
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
                                   owner: Voluptas assumenda earum ea facere.
                                   reserved_at: "2001-09-22T10:18:33Z"
                                   site: Dolorem et id non.
+                                  space: Id rerum.
+                                  tenant: Minima incidunt.
                                   ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                  usage: Deserunt natus facere quas accusantium iste fuga.
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist or its name is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
         post:
             tags:
                 - ipam
@@ -891,7 +1703,10 @@ paths:
                             owner: Animi nisi totam.
                             reserved_at: "2013-06-13T22:28:00Z"
                             site: Ab aut sequi soluta expedita accusantium.
+                            space: A dolor ipsa similique nisi.
+                            tenant: Necessitatibus et harum numquam qui.
                             ticket: Minima accusantium qui ratione quis sunt maiores.
+                            usage: Velit praesentium rerum dicta minima.
             responses:
                 "200":
                     description: OK response.
@@ -903,12 +1718,36 @@ paths:
                                 changed: true
                                 cidr: Est aut molestiae voluptas.
                                 description: Praesentium eum ad est possimus qui.
+                                mappings:
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
                                 owner: Excepturi error nostrum harum.
                                 reserved_at: "2007-10-20T02:26:46Z"
                                 site: Saepe quos repellat reprehenderit assumenda dolorem quia.
+                                space: Officiis voluptatem quia delectus.
+                                tenant: Aperiam voluptas doloribus repellat.
                                 ticket: Qui provident tempora similique ducimus aut.
+                                usage: Aut vel doloribus.
                 "400":
-                    description: 'invalid_input: cidr, site, or reservation metadata is invalid.'
+                    description: 'invalid_input: The tenant or space does not exist, or cidr, site, usage, or metadata is invalid.'
                     content:
                         application/vnd.goa.error:
                             schema:
@@ -921,7 +1760,7 @@ paths:
                                 temporary: false
                                 timeout: false
                 "409":
-                    description: 'collision: cidr overlaps a subnet pool reserved for a different site.'
+                    description: 'collision: cidr overlaps a subnet pool of the space reserved for a different site.'
                     content:
                         application/vnd.goa.error:
                             schema:
@@ -960,6 +1799,7 @@ paths:
                         example:
                             description: Consequatur numquam dolores excepturi ratione.
                             dry_run: false
+                            live_read: false
                             live_taken:
                                 - Et minus excepturi consectetur vel officiis atque.
                                 - Molestiae voluptatem quaerat magni alias.
@@ -970,7 +1810,10 @@ paths:
                             reserved_at: "2001-04-05T06:12:25Z"
                             site: Officia doloribus est eius quas sunt optio.
                             size: 3038387140018466755
+                            space: Tempora dolorum qui et vel.
+                            tenant: Ullam aut et in quisquam.
                             ticket: Sunt cumque.
+                            usage: Iusto sint facilis et adipisci eaque qui.
             responses:
                 "200":
                     description: OK response.
@@ -982,12 +1825,26 @@ paths:
                                 changed: true
                                 cidr: Expedita dolorum omnis perspiciatis qui ut omnis.
                                 description: Consequatur cum explicabo.
+                                mappings:
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
                                 owner: Consequatur velit.
                                 reserved_at: "1978-08-16T09:09:49Z"
                                 site: Doloribus accusamus fuga neque dolores ut.
+                                space: Dolore cumque nobis.
+                                tenant: Aut vero ut ipsum exercitationem dicta quidem.
                                 ticket: Aut dicta.
+                                usage: Nostrum sit.
                 "400":
-                    description: 'invalid_input: pool, size, site, a live route, or reservation metadata is invalid.'
+                    description: 'invalid_input: The tenant or space does not exist, a live read is needed, or a value is invalid.'
                     content:
                         application/vnd.goa.error:
                             schema:
@@ -1010,6 +1867,210 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: exhausted
+                                temporary: false
+                                timeout: false
+    /tailnet/{tailnet}/ipam/tenants:
+        delete:
+            tags:
+                - ipam
+            summary: release_tenant ipam
+            operationId: ipam#release_tenant
+            parameters:
+                - name: name
+                  in: query
+                  description: Tenant to remove.
+                  allowEmptyValue: true
+                  required: true
+                  schema:
+                    type: string
+                    description: Tenant to remove.
+                    example: Est a eum consequatur.
+                  example: Est a eum consequatur.
+                - name: dry_run
+                  in: query
+                  description: Report the outcome a real call would have and change nothing.
+                  allowEmptyValue: true
+                  schema:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                  example: true
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Enim maiores ut voluptas molestiae ad et.
+                  example: Enim maiores ut voluptas molestiae ad et.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReleaseTenantResponseBody'
+                            example:
+                                changed: false
+                                name: Nesciunt et ex deleniti et corrupti.
+                "400":
+                    description: 'invalid_input: name is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: The tenant has address spaces.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
+        get:
+            tags:
+                - ipam
+            summary: list_tenants ipam
+            description: List the default tenant, then the others by name.
+            operationId: ipam#list_tenants
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Natus quisquam.
+                  example: Natus quisquam.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/TenantRecord'
+                                example:
+                                    - description: Sed adipisci voluptatem optio.
+                                      name: Pariatur dolorum.
+                                      owner: Sit minima possimus sit.
+                                      reserved_at: "1971-09-26T13:52:59Z"
+                                      space_count: 9193131917331246523
+                                      ticket: Enim aspernatur sit dolores.
+                                    - description: Sed adipisci voluptatem optio.
+                                      name: Pariatur dolorum.
+                                      owner: Sit minima possimus sit.
+                                      reserved_at: "1971-09-26T13:52:59Z"
+                                      space_count: 9193131917331246523
+                                      ticket: Enim aspernatur sit dolores.
+                                    - description: Sed adipisci voluptatem optio.
+                                      name: Pariatur dolorum.
+                                      owner: Sit minima possimus sit.
+                                      reserved_at: "1971-09-26T13:52:59Z"
+                                      space_count: 9193131917331246523
+                                      ticket: Enim aspernatur sit dolores.
+                            example:
+                                - description: Sed adipisci voluptatem optio.
+                                  name: Pariatur dolorum.
+                                  owner: Sit minima possimus sit.
+                                  reserved_at: "1971-09-26T13:52:59Z"
+                                  space_count: 9193131917331246523
+                                  ticket: Enim aspernatur sit dolores.
+                                - description: Sed adipisci voluptatem optio.
+                                  name: Pariatur dolorum.
+                                  owner: Sit minima possimus sit.
+                                  reserved_at: "1971-09-26T13:52:59Z"
+                                  space_count: 9193131917331246523
+                                  ticket: Enim aspernatur sit dolores.
+                                - description: Sed adipisci voluptatem optio.
+                                  name: Pariatur dolorum.
+                                  owner: Sit minima possimus sit.
+                                  reserved_at: "1971-09-26T13:52:59Z"
+                                  space_count: 9193131917331246523
+                                  ticket: Enim aspernatur sit dolores.
+        post:
+            tags:
+                - ipam
+            summary: reserve_tenant ipam
+            operationId: ipam#reserve_tenant
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Omnis error et architecto illum vitae et.
+                  example: Omnis error et architecto illum vitae et.
+            requestBody:
+                description: Request body for reserve_tenant.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReserveTenantRequestBody'
+                        example:
+                            description: Recusandae quam ullam sed.
+                            dry_run: true
+                            name: Ad voluptatibus nulla libero hic provident unde.
+                            owner: Nostrum ipsum delectus ducimus.
+                            reserved_at: "1986-07-17T06:22:04Z"
+                            ticket: Sint nostrum necessitatibus.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReserveTenantResponseBody'
+                            example:
+                                changed: false
+                                description: Nostrum quia aspernatur qui rerum voluptatem beatae.
+                                name: Modi magnam omnis corrupti animi dolores rerum.
+                                owner: Porro voluptatum qui voluptas voluptatem.
+                                reserved_at: "1993-04-22T09:35:52Z"
+                                ticket: Laudantium ex id eius eos.
+                "400":
+                    description: 'invalid_input: name or metadata is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: name differs only in case from an existing tenant.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
                                 temporary: false
                                 timeout: false
     /tailnet/{tailnet}/ipam/udp-ports:
@@ -1233,12 +2294,17 @@ components:
                     description: Report the outcome a real call would have and change nothing.
                     default: false
                     example: false
+                live_read:
+                    type: boolean
+                    description: True when live_taken is a complete live read. A space that maps a site ID refuses to allocate without one.
+                    default: false
+                    example: false
                 live_taken:
                     type: array
                     items:
                         type: string
                         example: Et minus excepturi consectetur vel officiis atque.
-                    description: CIDR prefixes advertised by live devices, counted as taken alongside registry reservations.
+                    description: CIDR prefixes advertised by live devices, counted as taken alongside registry reservations. In a named space only via prefixes of its mapped site IDs count, as the IPv4 prefix they carry.
                     example:
                         - Et minus excepturi consectetur vel officiis atque.
                         - Molestiae voluptatem quaerat magni alias.
@@ -1266,14 +2332,27 @@ components:
                     description: Prefix length of the child to allocate, between the pool's length and the address width.
                     example: 3038387140018466755
                     format: int64
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Tempora dolorum qui et vel.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Ullam aut et in quisquam.
                 ticket:
                     type: string
                     description: Tracking ticket or issue reference for this reservation.
                     example: Sunt cumque.
+                usage:
+                    type: string
+                    description: routed or external; an absent usage keeps the stored one.
+                    example: Iusto sint facilis et adipisci eaque qui.
             description: Request body for allocate_subnet_pool.
             example:
                 description: Consequatur numquam dolores excepturi ratione.
                 dry_run: false
+                live_read: false
                 live_taken:
                     - Et minus excepturi consectetur vel officiis atque.
                     - Molestiae voluptatem quaerat magni alias.
@@ -1284,7 +2363,10 @@ components:
                 reserved_at: "2001-04-05T06:12:25Z"
                 site: Officia doloribus est eius quas sunt optio.
                 size: 3038387140018466755
+                space: Tempora dolorum qui et vel.
+                tenant: Ullam aut et in quisquam.
                 ticket: Sunt cumque.
+                usage: Iusto sint facilis et adipisci eaque qui.
             required:
                 - pool
                 - size
@@ -1320,6 +2402,32 @@ components:
                         - site_id
                         - subnet_pool
                         - service_address
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ViaMapping'
+                    description: 4via6 identities, ordered by site ID.
+                    example:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                 observed:
                     type: array
                     items:
@@ -1340,20 +2448,50 @@ components:
                         - Suscipit labore et est.
                         - Ut laudantium optio fugiat.
                         - Atque maxime id dolores eveniet.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Neque labore voluptate recusandae.
                 state:
                     type: string
                     description: Comparison classification.
-                    example: matched
+                    example: reserved_but_unadvertised
                     enum:
                         - matched
                         - reserved_but_unadvertised
                         - unreserved_but_live
                         - conflict
+                        - external
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Quas cumque vel asperiores.
             description: One allocation and its registry-versus-live classification.
             example:
                 expected: Ipsa et sequi dolores minus.
                 key: Excepturi ullam delectus maxime.
                 kind: service_address
+                mappings:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
                 observed:
                     - Dolores tempora est eaque neque illo in.
                     - Similique et.
@@ -1362,7 +2500,9 @@ components:
                     - Suscipit labore et est.
                     - Ut laudantium optio fugiat.
                     - Atque maxime id dolores eveniet.
-                state: matched
+                space: Neque labore voluptate recusandae.
+                state: reserved_but_unadvertised
+                tenant: Quas cumque vel asperiores.
             required:
                 - kind
                 - state
@@ -1374,7 +2514,7 @@ components:
             properties:
                 drift_count:
                     type: integer
-                    description: Number of non-matched entries.
+                    description: Number of entries that are neither matched nor external.
                     example: 742293101381618474
                     format: int64
                     minimum: 0
@@ -1387,6 +2527,27 @@ components:
                         - expected: Ipsa et sequi dolores minus.
                           key: Excepturi ullam delectus maxime.
                           kind: service_address
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           observed:
                             - Dolores tempora est eaque neque illo in.
                             - Similique et.
@@ -1395,10 +2556,33 @@ components:
                             - Suscipit labore et est.
                             - Ut laudantium optio fugiat.
                             - Atque maxime id dolores eveniet.
-                          state: matched
+                          space: Neque labore voluptate recusandae.
+                          state: reserved_but_unadvertised
+                          tenant: Quas cumque vel asperiores.
                         - expected: Ipsa et sequi dolores minus.
                           key: Excepturi ullam delectus maxime.
                           kind: service_address
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           observed:
                             - Dolores tempora est eaque neque illo in.
                             - Similique et.
@@ -1407,7 +2591,9 @@ components:
                             - Suscipit labore et est.
                             - Ut laudantium optio fugiat.
                             - Atque maxime id dolores eveniet.
-                          state: matched
+                          space: Neque labore voluptate recusandae.
+                          state: reserved_but_unadvertised
+                          tenant: Quas cumque vel asperiores.
                 excluded:
                     type: array
                     items:
@@ -1430,6 +2616,27 @@ components:
                     - expected: Ipsa et sequi dolores minus.
                       key: Excepturi ullam delectus maxime.
                       kind: service_address
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       observed:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
@@ -1438,10 +2645,33 @@ components:
                         - Suscipit labore et est.
                         - Ut laudantium optio fugiat.
                         - Atque maxime id dolores eveniet.
-                      state: matched
+                      space: Neque labore voluptate recusandae.
+                      state: reserved_but_unadvertised
+                      tenant: Quas cumque vel asperiores.
                     - expected: Ipsa et sequi dolores minus.
                       key: Excepturi ullam delectus maxime.
                       kind: service_address
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       observed:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
@@ -1450,7 +2680,9 @@ components:
                         - Suscipit labore et est.
                         - Ut laudantium optio fugiat.
                         - Atque maxime id dolores eveniet.
-                      state: matched
+                      space: Neque labore voluptate recusandae.
+                      state: reserved_but_unadvertised
+                      tenant: Quas cumque vel asperiores.
                 excluded:
                     - Est sunt quibusdam.
                     - Id numquam natus enim.
@@ -1504,6 +2736,74 @@ components:
                 - temporary
                 - timeout
                 - fault
+        MapSpaceRequestBody:
+            type: object
+            properties:
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                site:
+                    type: string
+                    description: Site to bind; the site the ID is reserved for when absent.
+                    example: Illo sit sunt incidunt ut velit qui.
+                site_id:
+                    type: string
+                    description: Decimal site ID, or a 4via6 prefix that encodes one.
+                    example: Vel amet ea.
+                space:
+                    type: string
+                    description: Address space to map the site ID in.
+                    example: Veritatis iure.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Accusamus et et adipisci.
+            description: Request body for map_space.
+            example:
+                dry_run: true
+                site: Illo sit sunt incidunt ut velit qui.
+                site_id: Vel amet ea.
+                space: Veritatis iure.
+                tenant: Accusamus et et adipisci.
+            required:
+                - space
+                - site_id
+        MapSpaceResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the ID was already bound to the site in the space.
+                    example: true
+                site:
+                    type: string
+                    description: Site the ID is bound to.
+                    example: Sit aliquam est voluptates reprehenderit quaerat.
+                site_id:
+                    type: string
+                    description: Decimal site ID.
+                    example: Quo a.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Itaque qui.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Quia temporibus blanditiis sapiente quos sit.
+            example:
+                changed: true
+                site: Sit aliquam est voluptates reprehenderit quaerat.
+                site_id: Quo a.
+                space: Itaque qui.
+                tenant: Quia temporibus blanditiis sapiente quos sit.
+            required:
+                - space
+                - site_id
+                - site
+                - changed
         PolicyAuthored:
             type: object
             properties:
@@ -1515,6 +2815,27 @@ components:
                     type: string
                     description: Defining ipset name.
                     example: Voluptatem explicabo.
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ViaMapping'
+                    description: 4via6 identities, ordered by site ID.
+                    example:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                 pools:
                     type: array
                     items:
@@ -1526,6 +2847,10 @@ components:
                         - Ea illo autem minus dolorem.
                         - Sapiente eveniet praesentium dolore nihil quo quo.
                         - Rem et distinctio eum totam et.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Incidunt culpa aperiam sit.
                 state:
                     type: string
                     description: Authored classification.
@@ -1533,16 +2858,38 @@ components:
                     enum:
                         - matched
                         - authored_but_unreserved
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Dolores modi necessitatibus nesciunt.
             description: One effective authored CIDR and its containing reservations.
             example:
                 cidr: Magnam culpa maiores.
                 ipset: Voluptatem explicabo.
+                mappings:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
                 pools:
                     - Non modi esse sequi minus beatae.
                     - Ea illo autem minus dolorem.
                     - Sapiente eveniet praesentium dolore nihil quo quo.
                     - Rem et distinctio eum totam et.
+                space: Incidunt culpa aperiam sit.
                 state: matched
+                tenant: Dolores modi necessitatibus nesciunt.
             required:
                 - ipset
                 - cidr
@@ -1559,39 +2906,111 @@ components:
                     example:
                         - cidr: Magnam culpa maiores.
                           ipset: Voluptatem explicabo.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           pools:
                             - Non modi esse sequi minus beatae.
                             - Ea illo autem minus dolorem.
                             - Sapiente eveniet praesentium dolore nihil quo quo.
                             - Rem et distinctio eum totam et.
+                          space: Incidunt culpa aperiam sit.
                           state: matched
+                          tenant: Dolores modi necessitatibus nesciunt.
                         - cidr: Magnam culpa maiores.
                           ipset: Voluptatem explicabo.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           pools:
                             - Non modi esse sequi minus beatae.
                             - Ea illo autem minus dolorem.
                             - Sapiente eveniet praesentium dolore nihil quo quo.
                             - Rem et distinctio eum totam et.
+                          space: Incidunt culpa aperiam sit.
                           state: matched
+                          tenant: Dolores modi necessitatibus nesciunt.
                         - cidr: Magnam culpa maiores.
                           ipset: Voluptatem explicabo.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           pools:
                             - Non modi esse sequi minus beatae.
                             - Ea illo autem minus dolorem.
                             - Sapiente eveniet praesentium dolore nihil quo quo.
                             - Rem et distinctio eum totam et.
+                          space: Incidunt culpa aperiam sit.
                           state: matched
+                          tenant: Dolores modi necessitatibus nesciunt.
                         - cidr: Magnam culpa maiores.
                           ipset: Voluptatem explicabo.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           pools:
                             - Non modi esse sequi minus beatae.
                             - Ea illo autem minus dolorem.
                             - Sapiente eveniet praesentium dolore nihil quo quo.
                             - Rem et distinctio eum totam et.
+                          space: Incidunt culpa aperiam sit.
                           state: matched
+                          tenant: Dolores modi necessitatibus nesciunt.
                 drift_count:
                     type: integer
-                    description: Number of unmatched rows in both directions.
+                    description: Number of rows in both directions that are neither matched nor external.
                     example: 4576862195755763705
                     format: int64
                     minimum: 0
@@ -1599,7 +3018,7 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/PolicyReserved'
-                    description: Rows sorted by CIDR address and length.
+                    description: Rows sorted by tenant and space, then CIDR address and length.
                     example:
                         - cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
                           ipsets:
@@ -1607,51 +3026,159 @@ components:
                             - Ut ab dolor sequi facere quia error.
                             - Ex sint qui et.
                             - Quia voluptatem enim id a ut voluptatem.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           site: Iusto numquam laborum aut.
-                          state: reserved_but_unreferenced
+                          space: Fugiat facilis vero quas fugiat asperiores.
+                          state: external
+                          tenant: Ipsam facilis consequuntur quo eligendi sunt.
                         - cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
                           ipsets:
                             - Qui aut odit harum laborum.
                             - Ut ab dolor sequi facere quia error.
                             - Ex sint qui et.
                             - Quia voluptatem enim id a ut voluptatem.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
                           site: Iusto numquam laborum aut.
-                          state: reserved_but_unreferenced
+                          space: Fugiat facilis vero quas fugiat asperiores.
+                          state: external
+                          tenant: Ipsam facilis consequuntur quo eligendi sunt.
             description: Complete static comparison of authored ipsets and reserved subnet pools.
             example:
                 authored:
                     - cidr: Magnam culpa maiores.
                       ipset: Voluptatem explicabo.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       pools:
                         - Non modi esse sequi minus beatae.
                         - Ea illo autem minus dolorem.
                         - Sapiente eveniet praesentium dolore nihil quo quo.
                         - Rem et distinctio eum totam et.
+                      space: Incidunt culpa aperiam sit.
                       state: matched
+                      tenant: Dolores modi necessitatibus nesciunt.
                     - cidr: Magnam culpa maiores.
                       ipset: Voluptatem explicabo.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       pools:
                         - Non modi esse sequi minus beatae.
                         - Ea illo autem minus dolorem.
                         - Sapiente eveniet praesentium dolore nihil quo quo.
                         - Rem et distinctio eum totam et.
+                      space: Incidunt culpa aperiam sit.
                       state: matched
+                      tenant: Dolores modi necessitatibus nesciunt.
                     - cidr: Magnam culpa maiores.
                       ipset: Voluptatem explicabo.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       pools:
                         - Non modi esse sequi minus beatae.
                         - Ea illo autem minus dolorem.
                         - Sapiente eveniet praesentium dolore nihil quo quo.
                         - Rem et distinctio eum totam et.
+                      space: Incidunt culpa aperiam sit.
                       state: matched
+                      tenant: Dolores modi necessitatibus nesciunt.
                     - cidr: Magnam culpa maiores.
                       ipset: Voluptatem explicabo.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       pools:
                         - Non modi esse sequi minus beatae.
                         - Ea illo autem minus dolorem.
                         - Sapiente eveniet praesentium dolore nihil quo quo.
                         - Rem et distinctio eum totam et.
+                      space: Incidunt culpa aperiam sit.
                       state: matched
+                      tenant: Dolores modi necessitatibus nesciunt.
                 drift_count: 4576862195755763705
                 reserved:
                     - cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
@@ -1660,16 +3187,52 @@ components:
                         - Ut ab dolor sequi facere quia error.
                         - Ex sint qui et.
                         - Quia voluptatem enim id a ut voluptatem.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       site: Iusto numquam laborum aut.
-                      state: reserved_but_unreferenced
+                      space: Fugiat facilis vero quas fugiat asperiores.
+                      state: external
+                      tenant: Ipsam facilis consequuntur quo eligendi sunt.
                     - cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
                       ipsets:
                         - Qui aut odit harum laborum.
                         - Ut ab dolor sequi facere quia error.
                         - Ex sint qui et.
                         - Quia voluptatem enim id a ut voluptatem.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                       site: Iusto numquam laborum aut.
-                      state: reserved_but_unreferenced
+                      space: Fugiat facilis vero quas fugiat asperiores.
+                      state: external
+                      tenant: Ipsam facilis consequuntur quo eligendi sunt.
             required:
                 - drift_count
                 - authored
@@ -1692,17 +3255,47 @@ components:
                         - Ut ab dolor sequi facere quia error.
                         - Ex sint qui et.
                         - Quia voluptatem enim id a ut voluptatem.
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ViaMapping'
+                    description: 4via6 identities, ordered by site ID.
+                    example:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                 site:
                     type: string
                     description: Registry site label.
                     example: Iusto numquam laborum aut.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Fugiat facilis vero quas fugiat asperiores.
                 state:
                     type: string
                     description: Reserved classification.
-                    example: reserved_but_unreferenced
+                    example: external
                     enum:
                         - matched
                         - reserved_but_unreferenced
+                        - external
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Ipsam facilis consequuntur quo eligendi sunt.
             description: One reserved subnet pool and its referencing ipsets.
             example:
                 cidr: Cupiditate unde molestiae laudantium dignissimos perferendis debitis.
@@ -1711,8 +3304,26 @@ components:
                     - Ut ab dolor sequi facere quia error.
                     - Ex sint qui et.
                     - Quia voluptatem enim id a ut voluptatem.
+                mappings:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
                 site: Iusto numquam laborum aut.
-                state: reserved_but_unreferenced
+                space: Fugiat facilis vero quas fugiat asperiores.
+                state: external
+                tenant: Ipsam facilis consequuntur quo eligendi sunt.
             required:
                 - cidr
                 - site
@@ -1724,12 +3335,14 @@ components:
                 action:
                     type: string
                     description: Operation that made the change.
-                    example: release
+                    example: reserve
                     enum:
                         - reserve
                         - allocate
                         - release
                         - import
+                        - map
+                        - unmap
                 actor:
                     type: string
                     description: Authenticated caller that made the change; absent for a local command.
@@ -1750,19 +3363,30 @@ components:
                 kind:
                     type: string
                     description: Registry map that changed.
-                    example: subnet_pool
+                    example: service_address
                     enum:
                         - site_id
                         - subnet_pool
                         - service_address
                         - udp_port
+                        - tenant
+                        - address_space
+                        - site_mapping
                 site:
                     type: string
                     description: Site that scopes a UDP-port key; absent for other kinds.
                     example: Et itaque et.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Et pariatur sed repellendus.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Est maxime ex distinctio blanditiis doloribus ea.
             description: One append-only audit record of a registry change.
             example:
-                action: release
+                action: reserve
                 actor: Quia ut ut.
                 after:
                     description: Sed facilis et sed.
@@ -1770,6 +3394,7 @@ components:
                     reserved_at: "1999-11-09T06:11:20Z"
                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                     ticket: Rerum vitae ea.
+                    usage: Velit voluptas cumque repellat est.
                 at: "1977-09-21T20:47:33Z"
                 before:
                     description: Sed facilis et sed.
@@ -1777,9 +3402,12 @@ components:
                     reserved_at: "1999-11-09T06:11:20Z"
                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                     ticket: Rerum vitae ea.
+                    usage: Velit voluptas cumque repellat est.
                 key: Quis quibusdam quas voluptatem dolor odio aut.
-                kind: subnet_pool
+                kind: service_address
                 site: Et itaque et.
+                space: Et pariatur sed repellendus.
+                tenant: Est maxime ex distinctio blanditiis doloribus ea.
             required:
                 - at
                 - action
@@ -1803,12 +3431,16 @@ components:
                     format: date-time
                 target:
                     type: string
-                    description: Site of a site ID or subnet pool, service of an address, or device of a UDP port.
+                    description: Site of a site ID, subnet pool, or site mapping, service of an address, or device of a UDP port; empty for a tenant or space.
                     example: Adipisci dolorum et sapiente eum quo voluptatibus.
                 ticket:
                     type: string
                     description: Tracking ticket or issue reference for this reservation.
                     example: Rerum vitae ea.
+                usage:
+                    type: string
+                    description: Set to external when no tailnet route may use the pool.
+                    example: Velit voluptas cumque repellat est.
             description: A reservation's stored value before or after a change.
             example:
                 description: Sed facilis et sed.
@@ -1816,6 +3448,7 @@ components:
                 reserved_at: "1999-11-09T06:11:20Z"
                 target: Adipisci dolorum et sapiente eum quo voluptatibus.
                 ticket: Rerum vitae ea.
+                usage: Velit voluptas cumque repellat est.
             required:
                 - target
         ReleaseServiceAddressResponseBody:
@@ -1852,6 +3485,28 @@ components:
             required:
                 - id
                 - changed
+        ReleaseSpaceResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the space was not present.
+                    example: false
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Doloremque voluptatem optio voluptate.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Possimus voluptatem cumque repudiandae fuga doloremque.
+            example:
+                changed: false
+                space: Doloremque voluptatem optio voluptate.
+                tenant: Possimus voluptatem cumque repudiandae fuga doloremque.
+            required:
+                - space
+                - changed
         ReleaseSubnetPoolResponseBody:
             type: object
             properties:
@@ -1863,11 +3518,38 @@ components:
                     type: string
                     description: Canonical subnet CIDR released.
                     example: Est excepturi ut et omnis ipsa dolorem.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Tempore sit eius aut officia et voluptatem.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Modi minus consequatur ullam vitae molestias illum.
             example:
                 changed: false
                 cidr: Est excepturi ut et omnis ipsa dolorem.
+                space: Tempore sit eius aut officia et voluptatem.
+                tenant: Modi minus consequatur ullam vitae molestias illum.
             required:
                 - cidr
+                - changed
+        ReleaseTenantResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the tenant was not present.
+                    example: false
+                name:
+                    type: string
+                    description: Tenant name.
+                    example: Nesciunt et ex deleniti et corrupti.
+            example:
+                changed: false
+                name: Nesciunt et ex deleniti et corrupti.
+            required:
+                - name
                 - changed
         ReleaseUDPPortResponseBody:
             type: object
@@ -2070,6 +3752,93 @@ components:
                 - id
                 - site
                 - changed
+        ReserveSpaceRequestBody:
+            type: object
+            properties:
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Architecto et incidunt exercitationem.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: false
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Accusamus quia ratione et soluta omnis.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "2001-10-26T01:14:48Z"
+                    format: date-time
+                space:
+                    type: string
+                    description: Address space to add.
+                    example: Consequatur sint eos ut minus.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Sapiente dicta.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Praesentium veniam aut quia.
+            description: Request body for reserve_space.
+            example:
+                description: Architecto et incidunt exercitationem.
+                dry_run: false
+                owner: Accusamus quia ratione et soluta omnis.
+                reserved_at: "2001-10-26T01:14:48Z"
+                space: Consequatur sint eos ut minus.
+                tenant: Sapiente dicta.
+                ticket: Praesentium veniam aut quia.
+            required:
+                - space
+        ReserveSpaceResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the space and its metadata were already present.
+                    example: true
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Modi aut vel optio autem ut.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Dolor aliquam aut.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1990-09-26T11:43:17Z"
+                    format: date-time
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Accusantium vitae ut cupiditate.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Quis et esse earum.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Non dicta non ullam.
+            example:
+                changed: true
+                description: Modi aut vel optio autem ut.
+                owner: Dolor aliquam aut.
+                reserved_at: "1990-09-26T11:43:17Z"
+                space: Accusantium vitae ut cupiditate.
+                tenant: Quis et esse earum.
+                ticket: Non dicta non ullam.
+            required:
+                - space
+                - changed
         ReserveSubnetPoolRequestBody:
             type: object
             properties:
@@ -2099,10 +3868,22 @@ components:
                     type: string
                     description: Site name to reserve it for.
                     example: Ab aut sequi soluta expedita accusantium.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: A dolor ipsa similique nisi.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Necessitatibus et harum numquam qui.
                 ticket:
                     type: string
                     description: Tracking ticket or issue reference for this reservation.
                     example: Minima accusantium qui ratione quis sunt maiores.
+                usage:
+                    type: string
+                    description: routed or external; an absent usage keeps the stored one.
+                    example: Velit praesentium rerum dicta minima.
             description: Request body for reserve_subnet_pool.
             example:
                 cidr: Sint et.
@@ -2111,7 +3892,10 @@ components:
                 owner: Animi nisi totam.
                 reserved_at: "2013-06-13T22:28:00Z"
                 site: Ab aut sequi soluta expedita accusantium.
+                space: A dolor ipsa similique nisi.
+                tenant: Necessitatibus et harum numquam qui.
                 ticket: Minima accusantium qui ratione quis sunt maiores.
+                usage: Velit praesentium rerum dicta minima.
             required:
                 - cidr
                 - site
@@ -2120,7 +3904,7 @@ components:
             properties:
                 changed:
                     type: boolean
-                    description: False when the exact CIDR, site, and metadata were already reserved.
+                    description: False when the exact CIDR, site, usage, and metadata were already reserved.
                     example: true
                 cidr:
                     type: string
@@ -2130,6 +3914,32 @@ components:
                     type: string
                     description: Free-text description of why this address space is reserved.
                     example: Praesentium eum ad est possimus qui.
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ViaMapping'
+                    description: 4via6 identities, ordered by site ID.
+                    example:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                 owner:
                     type: string
                     description: Operator or team that owns this reservation.
@@ -2143,21 +3953,134 @@ components:
                     type: string
                     description: Canonical site name actually written.
                     example: Saepe quos repellat reprehenderit assumenda dolorem quia.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Officiis voluptatem quia delectus.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Aperiam voluptas doloribus repellat.
                 ticket:
                     type: string
                     description: Tracking ticket or issue reference for this reservation.
                     example: Qui provident tempora similique ducimus aut.
+                usage:
+                    type: string
+                    description: Set to external when no tailnet route may use the pool.
+                    example: Aut vel doloribus.
             example:
                 changed: true
                 cidr: Est aut molestiae voluptas.
                 description: Praesentium eum ad est possimus qui.
+                mappings:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
                 owner: Excepturi error nostrum harum.
                 reserved_at: "2007-10-20T02:26:46Z"
                 site: Saepe quos repellat reprehenderit assumenda dolorem quia.
+                space: Officiis voluptatem quia delectus.
+                tenant: Aperiam voluptas doloribus repellat.
                 ticket: Qui provident tempora similique ducimus aut.
+                usage: Aut vel doloribus.
             required:
                 - cidr
                 - site
+                - changed
+        ReserveTenantRequestBody:
+            type: object
+            properties:
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Recusandae quam ullam sed.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                name:
+                    type: string
+                    description: Tenant to add.
+                    example: Ad voluptatibus nulla libero hic provident unde.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Nostrum ipsum delectus ducimus.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1986-07-17T06:22:04Z"
+                    format: date-time
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Sint nostrum necessitatibus.
+            description: Request body for reserve_tenant.
+            example:
+                description: Recusandae quam ullam sed.
+                dry_run: true
+                name: Ad voluptatibus nulla libero hic provident unde.
+                owner: Nostrum ipsum delectus ducimus.
+                reserved_at: "1986-07-17T06:22:04Z"
+                ticket: Sint nostrum necessitatibus.
+            required:
+                - name
+        ReserveTenantResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the tenant and its metadata were already present.
+                    example: false
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Nostrum quia aspernatur qui rerum voluptatem beatae.
+                name:
+                    type: string
+                    description: Tenant name.
+                    example: Modi magnam omnis corrupti animi dolores rerum.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Porro voluptatum qui voluptas voluptatem.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1993-04-22T09:35:52Z"
+                    format: date-time
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Laudantium ex id eius eos.
+            example:
+                changed: false
+                description: Nostrum quia aspernatur qui rerum voluptatem beatae.
+                name: Modi magnam omnis corrupti animi dolores rerum.
+                owner: Porro voluptatum qui voluptas voluptatem.
+                reserved_at: "1993-04-22T09:35:52Z"
+                ticket: Laudantium ex id eius eos.
+            required:
+                - name
                 - changed
         ReserveUDPPortRequestBody:
             type: object
@@ -2296,6 +4219,108 @@ components:
             required:
                 - id
                 - site
+        SpaceMapping:
+            type: object
+            properties:
+                pool_count:
+                    type: integer
+                    description: Number of the site's IPv4 pools in the space.
+                    example: 1484597559559060744
+                    format: int64
+                site:
+                    type: string
+                    description: Site the ID is bound to.
+                    example: Quidem voluptatem mollitia.
+                site_id:
+                    type: string
+                    description: Decimal site ID.
+                    example: Nihil rerum.
+            description: A site ID a space maps, and the site its routes serve.
+            example:
+                pool_count: 1484597559559060744
+                site: Quidem voluptatem mollitia.
+                site_id: Nihil rerum.
+            required:
+                - site_id
+                - site
+                - pool_count
+        SpaceRecord:
+            type: object
+            properties:
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Porro ipsam.
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SpaceMapping'
+                    description: Mapped site IDs in numeric order.
+                    example:
+                        - pool_count: 1484597559559060744
+                          site: Quidem voluptatem mollitia.
+                          site_id: Nihil rerum.
+                        - pool_count: 1484597559559060744
+                          site: Quidem voluptatem mollitia.
+                          site_id: Nihil rerum.
+                        - pool_count: 1484597559559060744
+                          site: Quidem voluptatem mollitia.
+                          site_id: Nihil rerum.
+                        - pool_count: 1484597559559060744
+                          site: Quidem voluptatem mollitia.
+                          site_id: Nihil rerum.
+                name:
+                    type: string
+                    description: Space name.
+                    example: Iure nihil.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Dolores accusamus molestias aut dolores impedit sint.
+                pool_count:
+                    type: integer
+                    description: Number of subnet pools.
+                    example: 6502149187766292757
+                    format: int64
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1975-04-18T22:21:21Z"
+                    format: date-time
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: At tenetur consequatur iste et.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Doloremque rem velit.
+            description: A named address space of one tenant.
+            example:
+                description: Porro ipsam.
+                mappings:
+                    - pool_count: 1484597559559060744
+                      site: Quidem voluptatem mollitia.
+                      site_id: Nihil rerum.
+                    - pool_count: 1484597559559060744
+                      site: Quidem voluptatem mollitia.
+                      site_id: Nihil rerum.
+                    - pool_count: 1484597559559060744
+                      site: Quidem voluptatem mollitia.
+                      site_id: Nihil rerum.
+                    - pool_count: 1484597559559060744
+                      site: Quidem voluptatem mollitia.
+                      site_id: Nihil rerum.
+                name: Iure nihil.
+                owner: Dolores accusamus molestias aut dolores impedit sint.
+                pool_count: 6502149187766292757
+                reserved_at: "1975-04-18T22:21:21Z"
+                tenant: At tenetur consequatur iste et.
+                ticket: Doloremque rem velit.
+            required:
+                - name
+                - pool_count
+                - mappings
         SubnetPoolReservation:
             type: object
             properties:
@@ -2307,6 +4332,32 @@ components:
                     type: string
                     description: Free-text description of why this address space is reserved.
                     example: Qui ea.
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ViaMapping'
+                    description: 4via6 identities, ordered by site ID.
+                    example:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
                 owner:
                     type: string
                     description: Operator or team that owns this reservation.
@@ -2320,21 +4371,97 @@ components:
                     type: string
                     description: Site name reserved for this subnet pool.
                     example: Dolorem et id non.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Id rerum.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Minima incidunt.
                 ticket:
                     type: string
                     description: Tracking ticket or issue reference for this reservation.
                     example: Cupiditate vel nemo explicabo voluptatem dicta.
+                usage:
+                    type: string
+                    description: Set to external when no tailnet route may use the pool.
+                    example: Deserunt natus facere quas accusantium iste fuga.
             description: A subnet CIDR pool reserved for a site.
             example:
                 cidr: Molestias accusantium voluptatem pariatur.
                 description: Qui ea.
+                mappings:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
                 owner: Voluptas assumenda earum ea facere.
                 reserved_at: "2001-09-22T10:18:33Z"
                 site: Dolorem et id non.
+                space: Id rerum.
+                tenant: Minima incidunt.
                 ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                usage: Deserunt natus facere quas accusantium iste fuga.
             required:
                 - cidr
                 - site
+        TenantRecord:
+            type: object
+            properties:
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Sed adipisci voluptatem optio.
+                name:
+                    type: string
+                    description: Tenant name.
+                    example: Pariatur dolorum.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Sit minima possimus sit.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1971-09-26T13:52:59Z"
+                    format: date-time
+                space_count:
+                    type: integer
+                    description: Number of named address spaces.
+                    example: 9193131917331246523
+                    format: int64
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Enim aspernatur sit dolores.
+            description: A tenant of the registry.
+            example:
+                description: Sed adipisci voluptatem optio.
+                name: Pariatur dolorum.
+                owner: Sit minima possimus sit.
+                reserved_at: "1971-09-26T13:52:59Z"
+                space_count: 9193131917331246523
+                ticket: Enim aspernatur sit dolores.
+            required:
+                - name
+                - space_count
         UDPPortReservation:
             type: object
             properties:
@@ -2359,6 +4486,70 @@ components:
                 - site
                 - port
                 - device
+        UnmapSpaceResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the space did not map the site ID.
+                    example: true
+                site_id:
+                    type: string
+                    description: Decimal site ID.
+                    example: Possimus aspernatur esse aut fugiat.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Autem nihil molestiae sint perferendis reiciendis.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Placeat rerum non debitis repellendus est cum.
+            example:
+                changed: true
+                site_id: Possimus aspernatur esse aut fugiat.
+                space: Autem nihil molestiae sint perferendis reiciendis.
+                tenant: Placeat rerum non debitis repellendus est cum.
+            required:
+                - space
+                - site_id
+                - changed
+        ViaMapping:
+            type: object
+            properties:
+                cidr:
+                    type: string
+                    description: IPv4 prefix.
+                    example: Quaerat architecto earum magnam.
+                label:
+                    type: string
+                    description: 4via6:<site ID>:<site>:<CIDR>.
+                    example: Hic eum qui.
+                route:
+                    type: string
+                    description: Via prefix that encodes the site ID and CIDR.
+                    example: Sit dolore omnis quos illum.
+                site:
+                    type: string
+                    description: Site the ID is bound to.
+                    example: Possimus ad voluptas.
+                site_id:
+                    type: string
+                    description: Decimal site ID.
+                    example: Sed voluptas vitae ut dolor.
+            description: The 4via6 identity of an IPv4 prefix at one site. It is derived, never stored.
+            example:
+                cidr: Quaerat architecto earum magnam.
+                label: Hic eum qui.
+                route: Sit dolore omnis quos illum.
+                site: Possimus ad voluptas.
+                site_id: Sed voluptas vitae ut dolor.
+            required:
+                - label
+                - site_id
+                - site
+                - cidr
+                - route
 tags:
     - name: ipam
       description: Reserve, release, and list address-space and UDP-port allocations for one tailnet's registry.

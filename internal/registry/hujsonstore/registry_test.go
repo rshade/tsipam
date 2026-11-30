@@ -12,6 +12,7 @@ import (
 
 	"github.com/rshade/tsipam/internal/registry"
 	"github.com/rshade/tsipam/internal/registry/hujsonstore"
+	"github.com/rshade/tsipam/internal/registry/storetest"
 )
 
 func TestReserveSiteIDCreatesFileWhenMissing(t *testing.T) {
@@ -707,7 +708,7 @@ func TestLoadScopesSubnetPoolErrorsAndAllowsSiteIDOperations(t *testing.T) {
 	}
 
 	// Subnet pool operations should work despite the siteIDs error
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools should succeed with valid subnetPools: %v", err)
 	}
@@ -715,10 +716,10 @@ func TestLoadScopesSubnetPoolErrorsAndAllowsSiteIDOperations(t *testing.T) {
 		t.Errorf("ListSubnetPools = %+v, want one entry for 10.0.0.0/16", entries)
 	}
 
-	cidr, site, _, changed, err := ledgerAt(path).ReserveSubnetPool(regCtx(), registryTailnet, "192.168.0.0/16",
+	cidr, site, _, changed, err := storetest.ReservePool(regCtx(), ledgerAt(path), registryTailnet, "192.168.0.0/16",
 		"branch-office",
-		registry.ReservationMetadata{},
-	)
+		registry.ReservationMetadata{})
+
 	if err != nil {
 		t.Fatalf("ReserveSubnetPool should succeed despite siteIDs error: %v", err)
 	}
@@ -740,7 +741,9 @@ func TestReleaseSubnetPoolCanRepairOverlapError(t *testing.T) {
 	}
 
 	// Release should succeed and repair the overlap
-	cidr, changed, err := ledgerAt(path).ReleaseSubnetPool(regCtx(), registryTailnet, "10.0.1.0/24")
+	cidr, changed, err := ledgerAt(
+		path,
+	).ReleaseSubnetPool(regCtx(), registryTailnet, registry.SpaceRef{}, "10.0.1.0/24")
 	if err != nil {
 		t.Fatalf("ReleaseSubnetPool should succeed to repair overlap: %v", err)
 	}
@@ -749,7 +752,7 @@ func TestReleaseSubnetPoolCanRepairOverlapError(t *testing.T) {
 	}
 
 	// Now ListSubnetPools should succeed (overlap is gone)
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools after repair: %v", err)
 	}

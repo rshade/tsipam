@@ -246,8 +246,8 @@ func TestEmptyFileIsUpgradedOnWrite(t *testing.T) {
 	if err := rawDB(t, path).QueryRowContext(t.Context(), "PRAGMA user_version").Scan(&version); err != nil {
 		t.Fatal(err)
 	}
-	if version != 1 {
-		t.Errorf("user_version = %d, want 1", version)
+	if version != 2 {
+		t.Errorf("user_version = %d, want 2", version)
 	}
 }
 
@@ -378,10 +378,10 @@ func TestConcurrentAllocationsAreDistinct(t *testing.T) {
 	for i := range callers {
 		store := open(t, path)
 		wg.Go(func() {
-			cidrs[i], _, _, _, errs[i] = registry.NewLedger(store, nil).AllocateSubnetPool(
-				context.Background(), tailnet, "10.40.0.0/16", 24, fmt.Sprintf("site-%d", i), nil,
-				registry.ReservationMetadata{},
-			)
+			cidrs[i], _, _, _, errs[i] = storetest.AllocatePool(
+				context.Background(), registry.NewLedger(store, nil),
+				tailnet, "10.40.0.0/16", 24, fmt.Sprintf("site-%d", i), nil,
+				registry.ReservationMetadata{})
 		})
 	}
 	wg.Wait()

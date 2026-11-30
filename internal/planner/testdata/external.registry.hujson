@@ -1,0 +1,36 @@
+{
+  "siteIDs": {
+    "5": "Lab",
+    "6": "Shop"
+  },
+  "subnetPools": {
+    "10.20.0.0/16": "branch",
+    "10.50.0.0/16": {"site": "plant", "usage": "external"},
+    "10.70.0.0/16": {"site": "plant", "usage": "external"},
+    "172.16.0.0/16": {"site": "plant", "usage": "external"},
+    "2001:db8:70::/48": {"site": "plant", "usage": "external"},
+    "fd7a:115c:a1e0:b1a:0:6::/96": {"site": "plant", "usage": "external"}
+  },
+  "tenants": {
+    "acme": {
+      "addressSpaces": {
+        "lab": {
+          "sites": {"5": "Lab"},
+          "subnetPools": {
+            "10.90.0.0/16": {"site": "Lab", "usage": "external"},
+            "10.91.0.0/16": "Plant",
+            "10.95.0.0/16": {"site": "Plant", "usage": "external"}
+          }
+        }
+      }
+    },
+    "default": {
+      "addressSpaces": {
+        "shop": {
+          "sites": {"6": "Shop"},
+          "subnetPools": {"10.6.0.0/16": "Shop"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+registry="compare-alias" comparison=authored_ipsets
+authored	matched	"fd7a:115c:a1e0:b1a:0:2:a00:0/120"	ipset="ipset:acme"	pools=["10.0.0.0/16" "10.0.0.0/8"]	tenant="acme"	space="corp"	mappings=["4via6:2:Boston:10.0.0.0/24"]
+authored	matched	"10.0.0.0/16"	ipset="ipset:branch"	pools=["10.0.0.0/16"]
+reserved	matched	"10.0.0.0/16"	site="branch-private"	ipsets=["ipset:branch"]
+reserved	matched	"10.0.0.0/8"	site="Boston"	ipsets=["ipset:acme"]	tenant="acme"	space="corp"	mappings=["4via6:2:Boston:10.0.0.0/24"]
+reserved	matched	"10.0.0.0/16"	site="Boston"	ipsets=["ipset:acme"]	tenant="acme"	space="corp"	mappings=["4via6:2:Boston:10.0.0.0/24"]
+reserved	external	"172.16.0.0/16"	site="Boston"	ipsets=[]	tenant="acme"	space="corp"
+reserved	reserved_but_unreferenced	"10.0.0.0/16"	site="Chicago"	ipsets=[]	tenant="globex"	space="corp"
+drift_count=1

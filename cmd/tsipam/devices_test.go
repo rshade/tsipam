@@ -259,6 +259,7 @@ func TestDevicesListTSCLIPath(t *testing.T) {
 	testDevicesTagFilter(t)
 	testDevicesInventorySanitization(t)
 	testPlanningTSCLIPath(t)
+	testCompareTSCLIPath(t)
 }
 
 func testDevicesCredentialValidation(t *testing.T) {

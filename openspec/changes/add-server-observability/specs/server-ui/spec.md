@@ -12,8 +12,8 @@ any client tooling.
 
 `tsipam serve` SHALL serve HTML pages at `/` and below on the API's tailnet
 listener. Each page SHALL require the `read` action for the alias it shows,
-and SHALL show only aliases, sites, and services the caller's grant covers.
-A refused caller SHALL get a 403 page with no registry data. Pages SHALL
+and SHALL show only aliases, tenants, sites, and services the caller's grant
+covers. A refused caller SHALL get a 403 page with no registry data. Pages SHALL
 accept only `GET` and `HEAD`.
 
 #### Scenario: A member with read access opens the overview
@@ -29,6 +29,13 @@ accept only `GET` and `HEAD`.
 - **THEN** only `staging` is listed, and opening another alias's page
   returns 403
 
+#### Scenario: A tenant-scoped reader sees only its tenant's rows
+
+- **WHEN** a user whose `read` grant covers only tenant `acme` opens the
+  reservations page
+- **THEN** only `acme`'s reservations are listed, and the pages name no other
+  tenant
+
 #### Scenario: A write method is refused
 
 - **WHEN** any client sends `POST` to a UI page
@@ -37,8 +44,9 @@ accept only `GET` and `HEAD`.
 ### Requirement: Search reservations across all kinds
 
 A reservation page per registry tailnet SHALL list site IDs, subnet pools,
-service addresses, and UDP ports. It SHALL filter by kind, site or service,
-owner, and ticket, and by free text matching the key or label. Filters SHALL
+service addresses, and UDP ports, and each subnet pool with its tenant and space.
+It SHALL filter by kind, tenant, space, site or service, owner, and ticket, and by
+free text matching the key or label. Filters SHALL
 be URL query parameters, so a filtered view can be bookmarked and shared.
 Rows SHALL use the same ordering as the matching `list` command.
 
@@ -55,9 +63,9 @@ Rows SHALL use the same ordering as the matching `list` command.
 
 ### Requirement: Show pool usage
 
-A pools page SHALL show each root pool with a usage bar and the same
-utilization and free-block figures `/metrics` exports, followed by the
-reservations nested inside it.
+A pools page SHALL show each root pool of each space, grouped by tenant and
+space, with a usage bar and the same utilization and free-block figures `/metrics`
+exports, followed by the reservations nested inside it.
 
 #### Scenario: Usage bar matches the metric
 
@@ -67,9 +75,10 @@ reservations nested inside it.
 ### Requirement: Show the latest drift report and history
 
 A drift page SHALL show the latest scheduled report with its run status,
-including a visible stale marker when the last run failed. A history page
-SHALL list registry change events newest first, with paging and the same
-fields as `registry history`.
+including a visible stale marker when the last run failed, and each row with its
+tenant and space. A caller without a tenant scope that covers every tenant SHALL
+get 403 on the drift page, as on the drift API. A history page SHALL list registry
+change events newest first, with paging and the same fields as `registry history`.
 
 #### Scenario: A failed run is marked stale
 
@@ -105,5 +114,5 @@ replaces at that level, and SHALL keep visible what the CLI keeps visible.
 #### Scenario: Sanitized UI hides CIDRs but keeps tickets
 
 - **WHEN** the server runs with `TAILSCALE_SANITIZE=identity`
-- **THEN** pool CIDRs, site names, and owners appear as placeholders while
-  tickets, descriptions, and numeric site IDs remain visible
+- **THEN** pool CIDRs, tenant names, space names, site names, and owners appear as
+  placeholders while tickets, descriptions, and numeric site IDs remain visible

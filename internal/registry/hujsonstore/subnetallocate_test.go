@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/registry/storetest"
 )
 
 func TestAllocateSubnetPoolRejectsInvalidInput(t *testing.T) {
@@ -33,9 +34,12 @@ func TestAllocateSubnetPoolRejectsInvalidInput(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			path := regPath(t)
-			_, _, _, _, err := ledgerAt(
-				path,
-			).AllocateSubnetPool(regCtx(), registryTailnet, tc.pool, tc.size, "hq-vpc", tc.liveTaken, registry.ReservationMetadata{})
+			_, _, _, _, err := storetest.AllocatePool(
+
+				regCtx(), ledgerAt(
+					path,
+				), registryTailnet, tc.pool, tc.size, "hq-vpc", tc.liveTaken, registry.ReservationMetadata{})
+
 			if _, ok := errors.AsType[*registry.InvalidInputError](err); !ok {
 				t.Fatalf("error = %v, want *InvalidInputError", err)
 			}
@@ -54,9 +58,12 @@ func TestAllocateSubnetPoolTicketReplayReturnsExistingBlockUnchanged(t *testing.
 	path := regPath(t)
 	metadata := registry.ReservationMetadata{Ticket: "OPS-1", Owner: "alice"}
 
-	first, _, firstMeta, changed, err := ledgerAt(
-		path,
-	).AllocateSubnetPool(regCtx(), registryTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, metadata)
+	first, _, firstMeta, changed, err := storetest.AllocatePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, metadata)
+
 	if err != nil || !changed {
 		t.Fatalf("first AllocateSubnetPool = (%q, changed=%t, err=%v), want a fresh block", first, changed, err)
 	}
@@ -68,9 +75,12 @@ func TestAllocateSubnetPoolTicketReplayReturnsExistingBlockUnchanged(t *testing.
 	// A replay that also changes description must not merge it in: the
 	// replay is read-only.
 	replayMetadata := registry.ReservationMetadata{Ticket: "OPS-1", Description: "retry"}
-	second, site, secondMeta, changed, err := ledgerAt(
-		path,
-	).AllocateSubnetPool(regCtx(), registryTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, replayMetadata)
+	second, site, secondMeta, changed, err := storetest.AllocatePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, replayMetadata)
+
 	if err != nil {
 		t.Fatalf("replay AllocateSubnetPool: %v", err)
 	}
@@ -101,9 +111,11 @@ func TestAllocateSubnetPoolConcurrentCallersReceiveDistinctBlocks(t *testing.T) 
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			got[i], _, _, _, errs[i] = ledgerAt(
-				path,
-			).AllocateSubnetPool(regCtx(), registryTailnet, "10.0.0.0/16", 24, fmt.Sprintf("site-%d", i+1), nil, registry.ReservationMetadata{})
+			got[i], _, _, _, errs[i] = storetest.AllocatePool(
+
+				regCtx(), ledgerAt(
+					path,
+				), registryTailnet, "10.0.0.0/16", 24, fmt.Sprintf("site-%d", i+1), nil, registry.ReservationMetadata{})
 		}(i)
 	}
 	wg.Wait()
@@ -119,7 +131,7 @@ func TestAllocateSubnetPoolConcurrentCallersReceiveDistinctBlocks(t *testing.T) 
 		}
 		seen[got[i]] = i
 	}
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools: %v", err)
 	}
@@ -131,9 +143,11 @@ func TestAllocateSubnetPoolConcurrentCallersReceiveDistinctBlocks(t *testing.T) 
 func TestAllocateSubnetPoolExhaustionWritesNothing(t *testing.T) {
 	t.Parallel()
 	path := regPath(t)
-	if _, _, _, _, err := ledgerAt(
-		path,
-	).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.0.0/25", "hq-vpc", registry.ReservationMetadata{}); err != nil {
+	if _, _, _, _, err := storetest.ReservePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.0.0/25", "hq-vpc", registry.ReservationMetadata{}); err != nil {
 		t.Fatalf("seeding reservation: %v", err)
 	}
 	before, err := os.ReadFile(path)
@@ -141,9 +155,12 @@ func TestAllocateSubnetPoolExhaustionWritesNothing(t *testing.T) {
 		t.Fatalf("reading registry: %v", err)
 	}
 
-	_, _, _, _, err = ledgerAt(
-		path,
-	).AllocateSubnetPool(regCtx(), registryTailnet, "10.0.0.0/24", 25, "branch", []string{"10.0.0.128/25"}, registry.ReservationMetadata{})
+	_, _, _, _, err = storetest.AllocatePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.0.0/24", 25, "branch", []string{"10.0.0.128/25"}, registry.ReservationMetadata{})
+
 	var exhausted *registry.SubnetPoolExhaustedError
 	if !errors.As(err, &exhausted) {
 		t.Fatalf("error = %v, want *SubnetPoolExhaustedError", err)
@@ -173,9 +190,12 @@ func TestAllocateSubnetPoolPreservesHandWrittenCommentOnAnotherEntry(t *testing.
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	cidr, _, _, _, err := ledgerAt(
-		path,
-	).AllocateSubnetPool(regCtx(), registryTailnet, "10.0.0.0/16", 24, "branch", nil, registry.ReservationMetadata{})
+	cidr, _, _, _, err := storetest.AllocatePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.0.0/16", 24, "branch", nil, registry.ReservationMetadata{})
+
 	if err != nil {
 		t.Fatalf("AllocateSubnetPool: %v", err)
 	}

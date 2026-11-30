@@ -1,0 +1,1 @@
+{"subnetPools": {"10.0.0.0/8": {"site": "core"}}, "tenants": {"acme": {"addressSpaces": {"corp": {"sites": {"3": "Boston"}}}}}}

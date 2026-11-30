@@ -1,0 +1,135 @@
+{
+  "schema_version": "2",
+  "tool": "tsipam",
+  "command": "plan",
+  "status": "drift",
+  "message": "found 5 allocation drift(s)",
+  "tailnet": "compare-alias",
+  "comparison": {
+    "live_tailnet": "plan-drift.example.com",
+    "drift_count": 5,
+    "entries": [
+      {
+        "kind": "site_id",
+        "state": "matched",
+        "key": "2",
+        "expected": "branch-private",
+        "observed": [
+          "router-private"
+        ],
+        "routes": [
+          "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+        ]
+      },
+      {
+        "kind": "site_id",
+        "state": "reserved_but_unadvertised",
+        "key": "3",
+        "expected": "chicago-private",
+        "observed": [],
+        "routes": []
+      },
+      {
+        "kind": "subnet_pool",
+        "state": "matched",
+        "key": "10.0.0.0/16",
+        "expected": "branch-private",
+        "observed": [
+          "router-private"
+        ],
+        "routes": [
+          "10.0.1.0/24"
+        ]
+      },
+      {
+        "kind": "subnet_pool",
+        "state": "unreserved_but_live",
+        "key": "2001:db8::/32",
+        "observed": [
+          "router-private"
+        ],
+        "routes": [
+          "2001:db8::/32"
+        ]
+      },
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "kind": "subnet_pool",
+        "state": "conflict",
+        "key": "10.0.0.0/8",
+        "expected": "Boston",
+        "observed": [
+          "router-private"
+        ],
+        "routes": [
+          "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:Boston:10.0.0.0/24",
+            "site_id": "2",
+            "site": "Boston",
+            "cidr": "10.0.0.0/24",
+            "route": "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+          }
+        ]
+      },
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "kind": "subnet_pool",
+        "state": "matched",
+        "key": "10.0.0.0/16",
+        "expected": "Boston",
+        "observed": [
+          "router-private"
+        ],
+        "routes": [
+          "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:Boston:10.0.0.0/24",
+            "site_id": "2",
+            "site": "Boston",
+            "cidr": "10.0.0.0/24",
+            "route": "fd7a:115c:a1e0:b1a:0:2:a00:0/120"
+          }
+        ]
+      },
+      {
+        "tenant": "acme",
+        "space": "corp",
+        "kind": "subnet_pool",
+        "state": "external",
+        "key": "172.16.0.0/16",
+        "expected": "Boston",
+        "observed": [],
+        "routes": []
+      },
+      {
+        "tenant": "globex",
+        "space": "corp",
+        "kind": "subnet_pool",
+        "state": "reserved_but_unadvertised",
+        "key": "10.0.0.0/16",
+        "expected": "Chicago",
+        "observed": [],
+        "routes": []
+      },
+      {
+        "kind": "service_address",
+        "state": "unreserved_but_live",
+        "key": "100.100.100.1",
+        "observed": [
+          "svc:observed-private"
+        ],
+        "routes": []
+      }
+    ],
+    "excluded": [
+      "udp_port"
+    ]
+  }
+}

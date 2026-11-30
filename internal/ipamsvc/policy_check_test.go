@@ -41,3 +41,26 @@ func TestCheckPolicyService(t *testing.T) {
 		t.Fatalf("incomplete check = %+v, %v", result, invalidErr)
 	}
 }
+
+func TestCheckPolicyReportsSpaceIdentities(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	content := `{"tenants":{"acme":{"addressSpaces":{"corp":{` +
+		`"sites":{"2":"Boston"},"subnetPools":{"10.1.0.0/16":"Boston"}}}}},"siteIDs":{"2":"branch"}}`
+	if err := os.WriteFile(filepath.Join(dir, "alias.ipam.hujson"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	svc := &ipamsvc.Service{Ledger: testLedger(dir)}
+	payload := &ipam.CheckPolicyPayload{Tailnet: "alias", Policy: `{"ipsets":{"ipset:corp":["10.1.0.0/24"]}}`}
+	report, err := svc.CheckPolicy(t.Context(), payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.Authored) != 1 || report.Authored[0].Tenant != nil || report.Authored[0].Space != nil {
+		t.Fatalf("authored row = %+v; want the default space", report.Authored)
+	}
+	if len(report.Reserved) != 1 || report.Reserved[0].Tenant == nil || *report.Reserved[0].Tenant != "acme" ||
+		*report.Reserved[0].Space != "corp" {
+		t.Fatalf("reserved row = %+v; want acme/corp", report.Reserved)
+	}
+}

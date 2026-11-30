@@ -41,3 +41,38 @@ func TestPlanUsesOneRegistrySnapshot(t *testing.T) {
 		t.Fatalf("calls = %d, report = %#v; want original registry snapshot", calls, got)
 	}
 }
+
+func TestPlanReportsSpaceIdentities(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "alias.ipam.hujson")
+	content := `{"siteIDs":{"2":"branch"},"tenants":{"acme":{"addressSpaces":{"corp":{` +
+		`"sites":{"2":"Boston"},"subnetPools":{"10.1.0.0/16":"Boston"}}}}}}`
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	svc := &ipamsvc.Service{Ledger: testLedger(dir), CollectLive: func(
+		context.Context, string, diagnostics.Logger,
+	) (devices.Snapshot, error) {
+		return devices.Snapshot{}, nil
+	}}
+	got, err := svc.Plan(t.Context(), &ipam.PlanPayload{Tailnet: "alias", LiveTailnet: "live.example.com"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var named *ipam.ComparisonEntry
+	for _, entry := range got.Entries {
+		if entry.Space != nil {
+			named = entry
+		}
+	}
+	if named == nil || named.Tenant == nil || *named.Tenant != "acme" || *named.Space != "corp" ||
+		named.State != "reserved_but_unadvertised" {
+		t.Fatalf("named entry = %#v; want acme/corp reserved_but_unadvertised", named)
+	}
+	for _, entry := range got.Entries {
+		if entry.Space == nil && (entry.Tenant != nil || entry.Mappings != nil) {
+			t.Errorf("default-space entry carries space identity: %#v", entry)
+		}
+	}
+}

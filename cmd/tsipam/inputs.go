@@ -44,6 +44,21 @@ func serviceInput() inputSpec {
 	return inputSpec{flag: "service", placeholder: "service-name", usage: "Service name, with or without svc:"}
 }
 
+func tenantInput() inputSpec {
+	return inputSpec{flag: "name", placeholder: "tenant-name", usage: "tenant name"}
+}
+
+func spaceInput() inputSpec {
+	return inputSpec{flag: "space", placeholder: "space", usage: "space name"}
+}
+
+func siteIDInput() inputSpec {
+	return inputSpec{
+		flag: "site-id", placeholder: "site-id",
+		usage: "decimal site ID, or a 4via6 prefix that encodes one",
+	}
+}
+
 func portInput() inputSpec {
 	return inputSpec{flag: "port", placeholder: "port", usage: "UDP listen port, 1024-65535"}
 }

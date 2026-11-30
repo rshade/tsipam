@@ -198,8 +198,8 @@ func DecodeListHistoryRequest(mux goahttp.Muxer, decoder func(*http.Request) goa
 			kind = &kindRaw
 		}
 		if kind != nil {
-			if !(*kind == "site_id" || *kind == "subnet_pool" || *kind == "service_address" || *kind == "udp_port") {
-				err = goa.MergeErrors(err, goa.InvalidEnumValueError("kind", *kind, []any{"site_id", "subnet_pool", "service_address", "udp_port"}))
+			if !(*kind == "site_id" || *kind == "subnet_pool" || *kind == "service_address" || *kind == "udp_port" || *kind == "tenant" || *kind == "address_space" || *kind == "site_mapping") {
+				err = goa.MergeErrors(err, goa.InvalidEnumValueError("kind", *kind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping"}))
 			}
 		}
 		keyRaw := qp.Get("key")
@@ -272,6 +272,649 @@ func EncodeListHistoryError(encoder func(context.Context, http.ResponseWriter) g
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusNotImplemented)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeListTenantsResponse returns an encoder for responses returned by the
+// ipam list_tenants endpoint.
+func EncodeListTenantsResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.([]*ipam.TenantRecord)
+		enc := encoder(ctx, w)
+		body := NewListTenantsResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeListTenantsRequest returns a decoder for requests sent to the ipam
+// list_tenants endpoint.
+func DecodeListTenantsRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.ListTenantsPayload, error) {
+	return func(r *http.Request) (*ipam.ListTenantsPayload, error) {
+		var payload *ipam.ListTenantsPayload
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewListTenantsPayload(tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeReserveTenantResponse returns an encoder for responses returned by the
+// ipam reserve_tenant endpoint.
+func EncodeReserveTenantResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.ReserveTenantResult)
+		enc := encoder(ctx, w)
+		body := NewReserveTenantResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeReserveTenantRequest returns a decoder for requests sent to the ipam
+// reserve_tenant endpoint.
+func DecodeReserveTenantRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.ReserveTenantPayload, error) {
+	return func(r *http.Request) (*ipam.ReserveTenantPayload, error) {
+		var payload *ipam.ReserveTenantPayload
+		var (
+			body ReserveTenantRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateReserveTenantRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewReserveTenantPayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeReserveTenantError returns an encoder for errors returned by the
+// reserve_tenant ipam endpoint.
+func EncodeReserveTenantError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReserveTenantInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReserveTenantCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeReleaseTenantResponse returns an encoder for responses returned by the
+// ipam release_tenant endpoint.
+func EncodeReleaseTenantResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.ReleaseTenantResult)
+		enc := encoder(ctx, w)
+		body := NewReleaseTenantResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeReleaseTenantRequest returns a decoder for requests sent to the ipam
+// release_tenant endpoint.
+func DecodeReleaseTenantRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.ReleaseTenantPayload, error) {
+	return func(r *http.Request) (*ipam.ReleaseTenantPayload, error) {
+		var payload *ipam.ReleaseTenantPayload
+		var (
+			tailnet string
+			name    string
+			dryRun  bool
+			err     error
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		qp := r.URL.Query()
+		name = qp.Get("name")
+		if name == "" {
+			err = goa.MergeErrors(err, goa.MissingFieldError("name", "query string"))
+		}
+		{
+			dryRunRaw := qp.Get("dry_run")
+			if dryRunRaw != "" {
+				v, err2 := strconv.ParseBool(dryRunRaw)
+				if err2 != nil {
+					err = goa.MergeErrors(err, goa.InvalidFieldTypeError("dry_run", dryRunRaw, "boolean"))
+				}
+				dryRun = v
+			}
+		}
+		if err != nil {
+			return payload, err
+		}
+		payload = NewReleaseTenantPayload(tailnet, name, dryRun)
+
+		return payload, nil
+	}
+}
+
+// EncodeReleaseTenantError returns an encoder for errors returned by the
+// release_tenant ipam endpoint.
+func EncodeReleaseTenantError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseTenantInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseTenantCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeListSpacesResponse returns an encoder for responses returned by the
+// ipam list_spaces endpoint.
+func EncodeListSpacesResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.([]*ipam.SpaceRecord)
+		enc := encoder(ctx, w)
+		body := NewListSpacesResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeListSpacesRequest returns a decoder for requests sent to the ipam
+// list_spaces endpoint.
+func DecodeListSpacesRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.ListSpacesPayload, error) {
+	return func(r *http.Request) (*ipam.ListSpacesPayload, error) {
+		var payload *ipam.ListSpacesPayload
+		var (
+			tailnet string
+			tenant  *string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		tenantRaw := r.URL.Query().Get("tenant")
+		if tenantRaw != "" {
+			tenant = &tenantRaw
+		}
+		payload = NewListSpacesPayload(tailnet, tenant)
+
+		return payload, nil
+	}
+}
+
+// EncodeListSpacesError returns an encoder for errors returned by the
+// list_spaces ipam endpoint.
+func EncodeListSpacesError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewListSpacesInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeReserveSpaceResponse returns an encoder for responses returned by the
+// ipam reserve_space endpoint.
+func EncodeReserveSpaceResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.ReserveSpaceResult)
+		enc := encoder(ctx, w)
+		body := NewReserveSpaceResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeReserveSpaceRequest returns a decoder for requests sent to the ipam
+// reserve_space endpoint.
+func DecodeReserveSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.ReserveSpacePayload, error) {
+	return func(r *http.Request) (*ipam.ReserveSpacePayload, error) {
+		var payload *ipam.ReserveSpacePayload
+		var (
+			body ReserveSpaceRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateReserveSpaceRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewReserveSpacePayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeReserveSpaceError returns an encoder for errors returned by the
+// reserve_space ipam endpoint.
+func EncodeReserveSpaceError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReserveSpaceInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReserveSpaceCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeReleaseSpaceResponse returns an encoder for responses returned by the
+// ipam release_space endpoint.
+func EncodeReleaseSpaceResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.ReleaseSpaceResult)
+		enc := encoder(ctx, w)
+		body := NewReleaseSpaceResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeReleaseSpaceRequest returns a decoder for requests sent to the ipam
+// release_space endpoint.
+func DecodeReleaseSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.ReleaseSpacePayload, error) {
+	return func(r *http.Request) (*ipam.ReleaseSpacePayload, error) {
+		var payload *ipam.ReleaseSpacePayload
+		var (
+			tailnet string
+			tenant  *string
+			space   string
+			dryRun  bool
+			err     error
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		qp := r.URL.Query()
+		tenantRaw := qp.Get("tenant")
+		if tenantRaw != "" {
+			tenant = &tenantRaw
+		}
+		space = qp.Get("space")
+		if space == "" {
+			err = goa.MergeErrors(err, goa.MissingFieldError("space", "query string"))
+		}
+		{
+			dryRunRaw := qp.Get("dry_run")
+			if dryRunRaw != "" {
+				v, err2 := strconv.ParseBool(dryRunRaw)
+				if err2 != nil {
+					err = goa.MergeErrors(err, goa.InvalidFieldTypeError("dry_run", dryRunRaw, "boolean"))
+				}
+				dryRun = v
+			}
+		}
+		if err != nil {
+			return payload, err
+		}
+		payload = NewReleaseSpacePayload(tailnet, tenant, space, dryRun)
+
+		return payload, nil
+	}
+}
+
+// EncodeReleaseSpaceError returns an encoder for errors returned by the
+// release_space ipam endpoint.
+func EncodeReleaseSpaceError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseSpaceInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseSpaceCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeMapSpaceResponse returns an encoder for responses returned by the ipam
+// map_space endpoint.
+func EncodeMapSpaceResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.MapSpaceResult)
+		enc := encoder(ctx, w)
+		body := NewMapSpaceResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeMapSpaceRequest returns a decoder for requests sent to the ipam
+// map_space endpoint.
+func DecodeMapSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.MapSpacePayload, error) {
+	return func(r *http.Request) (*ipam.MapSpacePayload, error) {
+		var payload *ipam.MapSpacePayload
+		var (
+			body MapSpaceRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateMapSpaceRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewMapSpacePayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeMapSpaceError returns an encoder for errors returned by the map_space
+// ipam endpoint.
+func EncodeMapSpaceError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewMapSpaceInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewMapSpaceCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeUnmapSpaceResponse returns an encoder for responses returned by the
+// ipam unmap_space endpoint.
+func EncodeUnmapSpaceResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UnmapSpaceResult)
+		enc := encoder(ctx, w)
+		body := NewUnmapSpaceResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUnmapSpaceRequest returns a decoder for requests sent to the ipam
+// unmap_space endpoint.
+func DecodeUnmapSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UnmapSpacePayload, error) {
+	return func(r *http.Request) (*ipam.UnmapSpacePayload, error) {
+		var payload *ipam.UnmapSpacePayload
+		var (
+			tailnet string
+			tenant  *string
+			space   string
+			siteID  string
+			dryRun  bool
+			err     error
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		qp := r.URL.Query()
+		tenantRaw := qp.Get("tenant")
+		if tenantRaw != "" {
+			tenant = &tenantRaw
+		}
+		space = qp.Get("space")
+		if space == "" {
+			err = goa.MergeErrors(err, goa.MissingFieldError("space", "query string"))
+		}
+		siteID = qp.Get("site_id")
+		if siteID == "" {
+			err = goa.MergeErrors(err, goa.MissingFieldError("site_id", "query string"))
+		}
+		{
+			dryRunRaw := qp.Get("dry_run")
+			if dryRunRaw != "" {
+				v, err2 := strconv.ParseBool(dryRunRaw)
+				if err2 != nil {
+					err = goa.MergeErrors(err, goa.InvalidFieldTypeError("dry_run", dryRunRaw, "boolean"))
+				}
+				dryRun = v
+			}
+		}
+		if err != nil {
+			return payload, err
+		}
+		payload = NewUnmapSpacePayload(tailnet, tenant, space, siteID, dryRun)
+
+		return payload, nil
+	}
+}
+
+// EncodeUnmapSpaceError returns an encoder for errors returned by the
+// unmap_space ipam endpoint.
+func EncodeUnmapSpaceError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUnmapSpaceInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
 			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)
@@ -468,6 +1111,19 @@ func EncodeReleaseSiteIDError(encoder func(context.Context, http.ResponseWriter)
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
 			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseSiteIDCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)
 		}
@@ -493,13 +1149,53 @@ func DecodeListSubnetPoolsRequest(mux goahttp.Muxer, decoder func(*http.Request)
 		var payload *ipam.ListSubnetPoolsPayload
 		var (
 			tailnet string
+			tenant  *string
+			space   *string
 
 			params = mux.Vars(r)
 		)
 		tailnet = params["tailnet"]
-		payload = NewListSubnetPoolsPayload(tailnet)
+		qp := r.URL.Query()
+		tenantRaw := qp.Get("tenant")
+		if tenantRaw != "" {
+			tenant = &tenantRaw
+		}
+		spaceRaw := qp.Get("space")
+		if spaceRaw != "" {
+			space = &spaceRaw
+		}
+		payload = NewListSubnetPoolsPayload(tailnet, tenant, space)
 
 		return payload, nil
+	}
+}
+
+// EncodeListSubnetPoolsError returns an encoder for errors returned by the
+// list_subnet_pools ipam endpoint.
+func EncodeListSubnetPoolsError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewListSubnetPoolsInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
 	}
 }
 
@@ -705,6 +1401,8 @@ func DecodeReleaseSubnetPoolRequest(mux goahttp.Muxer, decoder func(*http.Reques
 		var (
 			tailnet string
 			cidr    string
+			tenant  *string
+			space   *string
 			dryRun  bool
 			err     error
 
@@ -715,6 +1413,14 @@ func DecodeReleaseSubnetPoolRequest(mux goahttp.Muxer, decoder func(*http.Reques
 		cidr = qp.Get("cidr")
 		if cidr == "" {
 			err = goa.MergeErrors(err, goa.MissingFieldError("cidr", "query string"))
+		}
+		tenantRaw := qp.Get("tenant")
+		if tenantRaw != "" {
+			tenant = &tenantRaw
+		}
+		spaceRaw := qp.Get("space")
+		if spaceRaw != "" {
+			space = &spaceRaw
 		}
 		{
 			dryRunRaw := qp.Get("dry_run")
@@ -729,7 +1435,7 @@ func DecodeReleaseSubnetPoolRequest(mux goahttp.Muxer, decoder func(*http.Reques
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseSubnetPoolPayload(tailnet, cidr, dryRun)
+		payload = NewReleaseSubnetPoolPayload(tailnet, cidr, tenant, space, dryRun)
 
 		return payload, nil
 	}
@@ -1209,6 +1915,8 @@ func marshalIpamComparisonEntryToComparisonEntryResponseBody(v *ipam.ComparisonE
 		State:    v.State,
 		Key:      v.Key,
 		Expected: v.Expected,
+		Tenant:   v.Tenant,
+		Space:    v.Space,
 	}
 	if v.Observed != nil {
 		res.Observed = make([]string, len(v.Observed))
@@ -1226,6 +1934,30 @@ func marshalIpamComparisonEntryToComparisonEntryResponseBody(v *ipam.ComparisonE
 	} else {
 		res.Routes = []string{}
 	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalIpamViaMappingToViaMapping(val)
+		}
+	}
+
+	return res
+}
+
+// marshalIpamViaMappingToViaMapping builds a value of type *ViaMapping from a
+// value of type *ipam.ViaMapping.
+func marshalIpamViaMappingToViaMapping(v *ipam.ViaMapping) *ViaMapping {
+	res := &ViaMapping{
+		Label:  v.Label,
+		SiteID: v.SiteID,
+		Site:   v.Site,
+		CIDR:   v.CIDR,
+		Route:  v.Route,
+	}
 
 	return res
 }
@@ -1234,9 +1966,11 @@ func marshalIpamComparisonEntryToComparisonEntryResponseBody(v *ipam.ComparisonE
 // *PolicyAuthoredResponseBody from a value of type *ipam.PolicyAuthored.
 func marshalIpamPolicyAuthoredToPolicyAuthoredResponseBody(v *ipam.PolicyAuthored) *PolicyAuthoredResponseBody {
 	res := &PolicyAuthoredResponseBody{
-		IPSet: v.IPSet,
-		CIDR:  v.CIDR,
-		State: v.State,
+		IPSet:  v.IPSet,
+		CIDR:   v.CIDR,
+		State:  v.State,
+		Tenant: v.Tenant,
+		Space:  v.Space,
 	}
 	if v.Pools != nil {
 		res.Pools = make([]string, len(v.Pools))
@@ -1246,6 +1980,16 @@ func marshalIpamPolicyAuthoredToPolicyAuthoredResponseBody(v *ipam.PolicyAuthore
 	} else {
 		res.Pools = []string{}
 	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalIpamViaMappingToViaMapping(val)
+		}
+	}
 
 	return res
 }
@@ -1254,9 +1998,11 @@ func marshalIpamPolicyAuthoredToPolicyAuthoredResponseBody(v *ipam.PolicyAuthore
 // *PolicyReservedResponseBody from a value of type *ipam.PolicyReserved.
 func marshalIpamPolicyReservedToPolicyReservedResponseBody(v *ipam.PolicyReserved) *PolicyReservedResponseBody {
 	res := &PolicyReservedResponseBody{
-		CIDR:  v.CIDR,
-		Site:  v.Site,
-		State: v.State,
+		CIDR:   v.CIDR,
+		Site:   v.Site,
+		State:  v.State,
+		Tenant: v.Tenant,
+		Space:  v.Space,
 	}
 	if v.IPSets != nil {
 		res.IPSets = make([]string, len(v.IPSets))
@@ -1265,6 +2011,16 @@ func marshalIpamPolicyReservedToPolicyReservedResponseBody(v *ipam.PolicyReserve
 		}
 	} else {
 		res.IPSets = []string{}
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalIpamViaMappingToViaMapping(val)
+		}
 	}
 
 	return res
@@ -1279,6 +2035,8 @@ func marshalIpamRegistryEventToRegistryEventResponse(v *ipam.RegistryEvent) *Reg
 		Kind:   v.Kind,
 		Key:    v.Key,
 		Site:   v.Site,
+		Tenant: v.Tenant,
+		Space:  v.Space,
 		Actor:  v.Actor,
 	}
 	if v.Before != nil {
@@ -1297,10 +2055,66 @@ func marshalIpamRegistryEventToRegistryEventResponse(v *ipam.RegistryEvent) *Reg
 func marshalIpamRegistryEventValueToRegistryEventValueResponse(v *ipam.RegistryEventValue) *RegistryEventValueResponse {
 	res := &RegistryEventValueResponse{
 		Target:      v.Target,
+		Usage:       v.Usage,
 		Owner:       v.Owner,
 		Description: v.Description,
 		Ticket:      v.Ticket,
 		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalIpamTenantRecordToTenantRecordResponse builds a value of type
+// *TenantRecordResponse from a value of type *ipam.TenantRecord.
+func marshalIpamTenantRecordToTenantRecordResponse(v *ipam.TenantRecord) *TenantRecordResponse {
+	res := &TenantRecordResponse{
+		Name:        v.Name,
+		SpaceCount:  v.SpaceCount,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalIpamSpaceRecordToSpaceRecordResponse builds a value of type
+// *SpaceRecordResponse from a value of type *ipam.SpaceRecord.
+func marshalIpamSpaceRecordToSpaceRecordResponse(v *ipam.SpaceRecord) *SpaceRecordResponse {
+	res := &SpaceRecordResponse{
+		Tenant:      v.Tenant,
+		Name:        v.Name,
+		PoolCount:   v.PoolCount,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*SpaceMappingResponse, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalIpamSpaceMappingToSpaceMappingResponse(val)
+		}
+	} else {
+		res.Mappings = []*SpaceMappingResponse{}
+	}
+
+	return res
+}
+
+// marshalIpamSpaceMappingToSpaceMappingResponse builds a value of type
+// *SpaceMappingResponse from a value of type *ipam.SpaceMapping.
+func marshalIpamSpaceMappingToSpaceMappingResponse(v *ipam.SpaceMapping) *SpaceMappingResponse {
+	res := &SpaceMappingResponse{
+		SiteID:    v.SiteID,
+		Site:      v.Site,
+		PoolCount: v.PoolCount,
 	}
 
 	return res
@@ -1328,10 +2142,23 @@ func marshalIpamSubnetPoolReservationToSubnetPoolReservationResponse(v *ipam.Sub
 	res := &SubnetPoolReservationResponse{
 		CIDR:        v.CIDR,
 		Site:        v.Site,
+		Tenant:      v.Tenant,
+		Space:       v.Space,
+		Usage:       v.Usage,
 		Owner:       v.Owner,
 		Description: v.Description,
 		Ticket:      v.Ticket,
 		ReservedAt:  v.ReservedAt,
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalIpamViaMappingToViaMapping(val)
+		}
 	}
 
 	return res

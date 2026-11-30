@@ -22,6 +22,14 @@ type Server struct {
 	Plan                  http.Handler
 	CheckPolicy           http.Handler
 	ListHistory           http.Handler
+	ListTenants           http.Handler
+	ReserveTenant         http.Handler
+	ReleaseTenant         http.Handler
+	ListSpaces            http.Handler
+	ReserveSpace          http.Handler
+	ReleaseSpace          http.Handler
+	MapSpace              http.Handler
+	UnmapSpace            http.Handler
 	ListSiteIds           http.Handler
 	ReserveSiteID         http.Handler
 	ReleaseSiteID         http.Handler
@@ -67,6 +75,14 @@ func New(
 			{"Plan", "GET", "/tailnet/{tailnet}/ipam/plan"},
 			{"CheckPolicy", "POST", "/tailnet/{tailnet}/ipam/check-policy"},
 			{"ListHistory", "GET", "/tailnet/{tailnet}/ipam/history"},
+			{"ListTenants", "GET", "/tailnet/{tailnet}/ipam/tenants"},
+			{"ReserveTenant", "POST", "/tailnet/{tailnet}/ipam/tenants"},
+			{"ReleaseTenant", "DELETE", "/tailnet/{tailnet}/ipam/tenants"},
+			{"ListSpaces", "GET", "/tailnet/{tailnet}/ipam/spaces"},
+			{"ReserveSpace", "POST", "/tailnet/{tailnet}/ipam/spaces"},
+			{"ReleaseSpace", "DELETE", "/tailnet/{tailnet}/ipam/spaces"},
+			{"MapSpace", "POST", "/tailnet/{tailnet}/ipam/spaces/mappings"},
+			{"UnmapSpace", "DELETE", "/tailnet/{tailnet}/ipam/spaces/mappings"},
 			{"ListSiteIds", "GET", "/tailnet/{tailnet}/ipam/site-ids"},
 			{"ReserveSiteID", "POST", "/tailnet/{tailnet}/ipam/site-ids"},
 			{"ReleaseSiteID", "DELETE", "/tailnet/{tailnet}/ipam/site-ids/{id}"},
@@ -84,6 +100,14 @@ func New(
 		Plan:                  NewPlanHandler(e.Plan, mux, decoder, encoder, errhandler, formatter),
 		CheckPolicy:           NewCheckPolicyHandler(e.CheckPolicy, mux, decoder, encoder, errhandler, formatter),
 		ListHistory:           NewListHistoryHandler(e.ListHistory, mux, decoder, encoder, errhandler, formatter),
+		ListTenants:           NewListTenantsHandler(e.ListTenants, mux, decoder, encoder, errhandler, formatter),
+		ReserveTenant:         NewReserveTenantHandler(e.ReserveTenant, mux, decoder, encoder, errhandler, formatter),
+		ReleaseTenant:         NewReleaseTenantHandler(e.ReleaseTenant, mux, decoder, encoder, errhandler, formatter),
+		ListSpaces:            NewListSpacesHandler(e.ListSpaces, mux, decoder, encoder, errhandler, formatter),
+		ReserveSpace:          NewReserveSpaceHandler(e.ReserveSpace, mux, decoder, encoder, errhandler, formatter),
+		ReleaseSpace:          NewReleaseSpaceHandler(e.ReleaseSpace, mux, decoder, encoder, errhandler, formatter),
+		MapSpace:              NewMapSpaceHandler(e.MapSpace, mux, decoder, encoder, errhandler, formatter),
+		UnmapSpace:            NewUnmapSpaceHandler(e.UnmapSpace, mux, decoder, encoder, errhandler, formatter),
 		ListSiteIds:           NewListSiteIdsHandler(e.ListSiteIds, mux, decoder, encoder, errhandler, formatter),
 		ReserveSiteID:         NewReserveSiteIDHandler(e.ReserveSiteID, mux, decoder, encoder, errhandler, formatter),
 		ReleaseSiteID:         NewReleaseSiteIDHandler(e.ReleaseSiteID, mux, decoder, encoder, errhandler, formatter),
@@ -108,6 +132,14 @@ func (s *Server) Use(m func(http.Handler) http.Handler) {
 	s.Plan = m(s.Plan)
 	s.CheckPolicy = m(s.CheckPolicy)
 	s.ListHistory = m(s.ListHistory)
+	s.ListTenants = m(s.ListTenants)
+	s.ReserveTenant = m(s.ReserveTenant)
+	s.ReleaseTenant = m(s.ReleaseTenant)
+	s.ListSpaces = m(s.ListSpaces)
+	s.ReserveSpace = m(s.ReserveSpace)
+	s.ReleaseSpace = m(s.ReleaseSpace)
+	s.MapSpace = m(s.MapSpace)
+	s.UnmapSpace = m(s.UnmapSpace)
 	s.ListSiteIds = m(s.ListSiteIds)
 	s.ReserveSiteID = m(s.ReserveSiteID)
 	s.ReleaseSiteID = m(s.ReleaseSiteID)
@@ -131,6 +163,14 @@ func Mount(mux goahttp.Muxer, h *Server) {
 	MountPlanHandler(mux, h.Plan)
 	MountCheckPolicyHandler(mux, h.CheckPolicy)
 	MountListHistoryHandler(mux, h.ListHistory)
+	MountListTenantsHandler(mux, h.ListTenants)
+	MountReserveTenantHandler(mux, h.ReserveTenant)
+	MountReleaseTenantHandler(mux, h.ReleaseTenant)
+	MountListSpacesHandler(mux, h.ListSpaces)
+	MountReserveSpaceHandler(mux, h.ReserveSpace)
+	MountReleaseSpaceHandler(mux, h.ReleaseSpace)
+	MountMapSpaceHandler(mux, h.MapSpace)
+	MountUnmapSpaceHandler(mux, h.UnmapSpace)
 	MountListSiteIdsHandler(mux, h.ListSiteIds)
 	MountReserveSiteIDHandler(mux, h.ReserveSiteID)
 	MountReleaseSiteIDHandler(mux, h.ReleaseSiteID)
@@ -287,6 +327,430 @@ func NewListHistoryHandler(
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
 		ctx = context.WithValue(ctx, goa.MethodKey, "list_history")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountListTenantsHandler configures the mux to serve the "ipam" service
+// "list_tenants" endpoint.
+func MountListTenantsHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/tailnet/{tailnet}/ipam/tenants", f)
+}
+
+// NewListTenantsHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "list_tenants" endpoint.
+func NewListTenantsHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeListTenantsRequest(mux, decoder)
+		encodeResponse = EncodeListTenantsResponse(encoder)
+		encodeError    = goahttp.ErrorEncoder(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "list_tenants")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountReserveTenantHandler configures the mux to serve the "ipam" service
+// "reserve_tenant" endpoint.
+func MountReserveTenantHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/tailnet/{tailnet}/ipam/tenants", f)
+}
+
+// NewReserveTenantHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "reserve_tenant" endpoint.
+func NewReserveTenantHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeReserveTenantRequest(mux, decoder)
+		encodeResponse = EncodeReserveTenantResponse(encoder)
+		encodeError    = EncodeReserveTenantError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "reserve_tenant")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountReleaseTenantHandler configures the mux to serve the "ipam" service
+// "release_tenant" endpoint.
+func MountReleaseTenantHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("DELETE", "/tailnet/{tailnet}/ipam/tenants", f)
+}
+
+// NewReleaseTenantHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "release_tenant" endpoint.
+func NewReleaseTenantHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeReleaseTenantRequest(mux, decoder)
+		encodeResponse = EncodeReleaseTenantResponse(encoder)
+		encodeError    = EncodeReleaseTenantError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "release_tenant")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountListSpacesHandler configures the mux to serve the "ipam" service
+// "list_spaces" endpoint.
+func MountListSpacesHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/tailnet/{tailnet}/ipam/spaces", f)
+}
+
+// NewListSpacesHandler creates a HTTP handler which loads the HTTP request and
+// calls the "ipam" service "list_spaces" endpoint.
+func NewListSpacesHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeListSpacesRequest(mux, decoder)
+		encodeResponse = EncodeListSpacesResponse(encoder)
+		encodeError    = EncodeListSpacesError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "list_spaces")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountReserveSpaceHandler configures the mux to serve the "ipam" service
+// "reserve_space" endpoint.
+func MountReserveSpaceHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/tailnet/{tailnet}/ipam/spaces", f)
+}
+
+// NewReserveSpaceHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "reserve_space" endpoint.
+func NewReserveSpaceHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeReserveSpaceRequest(mux, decoder)
+		encodeResponse = EncodeReserveSpaceResponse(encoder)
+		encodeError    = EncodeReserveSpaceError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "reserve_space")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountReleaseSpaceHandler configures the mux to serve the "ipam" service
+// "release_space" endpoint.
+func MountReleaseSpaceHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("DELETE", "/tailnet/{tailnet}/ipam/spaces", f)
+}
+
+// NewReleaseSpaceHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "release_space" endpoint.
+func NewReleaseSpaceHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeReleaseSpaceRequest(mux, decoder)
+		encodeResponse = EncodeReleaseSpaceResponse(encoder)
+		encodeError    = EncodeReleaseSpaceError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "release_space")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountMapSpaceHandler configures the mux to serve the "ipam" service
+// "map_space" endpoint.
+func MountMapSpaceHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/tailnet/{tailnet}/ipam/spaces/mappings", f)
+}
+
+// NewMapSpaceHandler creates a HTTP handler which loads the HTTP request and
+// calls the "ipam" service "map_space" endpoint.
+func NewMapSpaceHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeMapSpaceRequest(mux, decoder)
+		encodeResponse = EncodeMapSpaceResponse(encoder)
+		encodeError    = EncodeMapSpaceError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "map_space")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountUnmapSpaceHandler configures the mux to serve the "ipam" service
+// "unmap_space" endpoint.
+func MountUnmapSpaceHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("DELETE", "/tailnet/{tailnet}/ipam/spaces/mappings", f)
+}
+
+// NewUnmapSpaceHandler creates a HTTP handler which loads the HTTP request and
+// calls the "ipam" service "unmap_space" endpoint.
+func NewUnmapSpaceHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeUnmapSpaceRequest(mux, decoder)
+		encodeResponse = EncodeUnmapSpaceResponse(encoder)
+		encodeError    = EncodeUnmapSpaceError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "unmap_space")
 		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
 		payload, err := decodeRequest(r)
 		if err != nil {
@@ -494,7 +958,7 @@ func NewListSubnetPoolsHandler(
 	var (
 		decodeRequest  = DecodeListSubnetPoolsRequest(mux, decoder)
 		encodeResponse = EncodeListSubnetPoolsResponse(encoder)
-		encodeError    = goahttp.ErrorEncoder(encoder, formatter)
+		encodeError    = EncodeListSubnetPoolsError(encoder, formatter)
 	)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))

@@ -1,0 +1,2 @@
+corp	pools=1	maps=3:Boston(1)	owner=alice@example.com ticket=OPS-7 reserved=2026-03-01T00:00:00Z
+lab	pools=0	maps=-

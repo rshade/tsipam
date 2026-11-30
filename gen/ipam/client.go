@@ -18,6 +18,14 @@ type Client struct {
 	PlanEndpoint                  goa.Endpoint
 	CheckPolicyEndpoint           goa.Endpoint
 	ListHistoryEndpoint           goa.Endpoint
+	ListTenantsEndpoint           goa.Endpoint
+	ReserveTenantEndpoint         goa.Endpoint
+	ReleaseTenantEndpoint         goa.Endpoint
+	ListSpacesEndpoint            goa.Endpoint
+	ReserveSpaceEndpoint          goa.Endpoint
+	ReleaseSpaceEndpoint          goa.Endpoint
+	MapSpaceEndpoint              goa.Endpoint
+	UnmapSpaceEndpoint            goa.Endpoint
 	ListSiteIdsEndpoint           goa.Endpoint
 	ReserveSiteIDEndpoint         goa.Endpoint
 	ReleaseSiteIDEndpoint         goa.Endpoint
@@ -34,11 +42,19 @@ type Client struct {
 }
 
 // NewClient initializes a "ipam" service client given the endpoints.
-func NewClient(plan, checkPolicy, listHistory, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
+func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
 	return &Client{
 		PlanEndpoint:                  plan,
 		CheckPolicyEndpoint:           checkPolicy,
 		ListHistoryEndpoint:           listHistory,
+		ListTenantsEndpoint:           listTenants,
+		ReserveTenantEndpoint:         reserveTenant,
+		ReleaseTenantEndpoint:         releaseTenant,
+		ListSpacesEndpoint:            listSpaces,
+		ReserveSpaceEndpoint:          reserveSpace,
+		ReleaseSpaceEndpoint:          releaseSpace,
+		MapSpaceEndpoint:              mapSpace,
+		UnmapSpaceEndpoint:            unmapSpace,
 		ListSiteIdsEndpoint:           listSiteIds,
 		ReserveSiteIDEndpoint:         reserveSiteID,
 		ReleaseSiteIDEndpoint:         releaseSiteID,
@@ -95,6 +111,112 @@ func (c *Client) ListHistory(ctx context.Context, p *ListHistoryPayload) (res []
 	return ires.([]*RegistryEvent), nil
 }
 
+// ListTenants calls the "list_tenants" endpoint of the "ipam" service.
+func (c *Client) ListTenants(ctx context.Context, p *ListTenantsPayload) (res []*TenantRecord, err error) {
+	var ires any
+	ires, err = c.ListTenantsEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.([]*TenantRecord), nil
+}
+
+// ReserveTenant calls the "reserve_tenant" endpoint of the "ipam" service.
+// ReserveTenant may return the following errors:
+//   - "collision" (type *goa.ServiceError): name differs only in case from an existing tenant.
+//   - "invalid_input" (type *goa.ServiceError): name or metadata is invalid.
+//   - error: internal error
+func (c *Client) ReserveTenant(ctx context.Context, p *ReserveTenantPayload) (res *ReserveTenantResult, err error) {
+	var ires any
+	ires, err = c.ReserveTenantEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*ReserveTenantResult), nil
+}
+
+// ReleaseTenant calls the "release_tenant" endpoint of the "ipam" service.
+// ReleaseTenant may return the following errors:
+//   - "collision" (type *goa.ServiceError): The tenant has address spaces.
+//   - "invalid_input" (type *goa.ServiceError): name is invalid.
+//   - error: internal error
+func (c *Client) ReleaseTenant(ctx context.Context, p *ReleaseTenantPayload) (res *ReleaseTenantResult, err error) {
+	var ires any
+	ires, err = c.ReleaseTenantEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*ReleaseTenantResult), nil
+}
+
+// ListSpaces calls the "list_spaces" endpoint of the "ipam" service.
+// ListSpaces may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant does not exist or its name is invalid.
+//   - error: internal error
+func (c *Client) ListSpaces(ctx context.Context, p *ListSpacesPayload) (res []*SpaceRecord, err error) {
+	var ires any
+	ires, err = c.ListSpacesEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.([]*SpaceRecord), nil
+}
+
+// ReserveSpace calls the "reserve_space" endpoint of the "ipam" service.
+// ReserveSpace may return the following errors:
+//   - "collision" (type *goa.ServiceError): space differs only in case from an existing space of the tenant.
+//   - "invalid_input" (type *goa.ServiceError): The tenant does not exist, or the space name or metadata is invalid.
+//   - error: internal error
+func (c *Client) ReserveSpace(ctx context.Context, p *ReserveSpacePayload) (res *ReserveSpaceResult, err error) {
+	var ires any
+	ires, err = c.ReserveSpaceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*ReserveSpaceResult), nil
+}
+
+// ReleaseSpace calls the "release_space" endpoint of the "ipam" service.
+// ReleaseSpace may return the following errors:
+//   - "collision" (type *goa.ServiceError): The space holds a pool or maps a site ID.
+//   - "invalid_input" (type *goa.ServiceError): The tenant does not exist or the space name is invalid.
+//   - error: internal error
+func (c *Client) ReleaseSpace(ctx context.Context, p *ReleaseSpacePayload) (res *ReleaseSpaceResult, err error) {
+	var ires any
+	ires, err = c.ReleaseSpaceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*ReleaseSpaceResult), nil
+}
+
+// MapSpace calls the "map_space" endpoint of the "ipam" service.
+// MapSpace may return the following errors:
+//   - "collision" (type *goa.ServiceError): The site ID is mapped elsewhere or to another site.
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, the site ID is not reserved, or a value is invalid.
+//   - error: internal error
+func (c *Client) MapSpace(ctx context.Context, p *MapSpacePayload) (res *MapSpaceResult, err error) {
+	var ires any
+	ires, err = c.MapSpaceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*MapSpaceResult), nil
+}
+
+// UnmapSpace calls the "unmap_space" endpoint of the "ipam" service.
+// UnmapSpace may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or the site ID is invalid.
+//   - error: internal error
+func (c *Client) UnmapSpace(ctx context.Context, p *UnmapSpacePayload) (res *UnmapSpaceResult, err error) {
+	var ires any
+	ires, err = c.UnmapSpaceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UnmapSpaceResult), nil
+}
+
 // ListSiteIds calls the "list_site_ids" endpoint of the "ipam" service.
 func (c *Client) ListSiteIds(ctx context.Context, p *ListSiteIdsPayload) (res []*SiteIDReservation, err error) {
 	var ires any
@@ -121,6 +243,7 @@ func (c *Client) ReserveSiteID(ctx context.Context, p *ReserveSiteIDPayload) (re
 
 // ReleaseSiteID calls the "release_site_id" endpoint of the "ipam" service.
 // ReleaseSiteID may return the following errors:
+//   - "collision" (type *goa.ServiceError): An address space maps id.
 //   - "invalid_input" (type *goa.ServiceError): id is not a valid 4via6 site ID.
 //   - error: internal error
 func (c *Client) ReleaseSiteID(ctx context.Context, p *ReleaseSiteIDPayload) (res *ReleaseSiteIDResult, err error) {
@@ -133,6 +256,9 @@ func (c *Client) ReleaseSiteID(ctx context.Context, p *ReleaseSiteIDPayload) (re
 }
 
 // ListSubnetPools calls the "list_subnet_pools" endpoint of the "ipam" service.
+// ListSubnetPools may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist or its name is invalid.
+//   - error: internal error
 func (c *Client) ListSubnetPools(ctx context.Context, p *ListSubnetPoolsPayload) (res []*SubnetPoolReservation, err error) {
 	var ires any
 	ires, err = c.ListSubnetPoolsEndpoint(ctx, p)
@@ -145,8 +271,8 @@ func (c *Client) ListSubnetPools(ctx context.Context, p *ListSubnetPoolsPayload)
 // ReserveSubnetPool calls the "reserve_subnet_pool" endpoint of the "ipam"
 // service.
 // ReserveSubnetPool may return the following errors:
-//   - "collision" (type *goa.ServiceError): cidr overlaps a subnet pool reserved for a different site.
-//   - "invalid_input" (type *goa.ServiceError): cidr, site, or reservation metadata is invalid.
+//   - "collision" (type *goa.ServiceError): cidr overlaps a subnet pool of the space reserved for a different site.
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or cidr, site, usage, or metadata is invalid.
 //   - error: internal error
 func (c *Client) ReserveSubnetPool(ctx context.Context, p *ReserveSubnetPoolPayload) (res *ReserveSubnetPoolResult, err error) {
 	var ires any
@@ -161,7 +287,7 @@ func (c *Client) ReserveSubnetPool(ctx context.Context, p *ReserveSubnetPoolPayl
 // service.
 // AllocateSubnetPool may return the following errors:
 //   - "exhausted" (type *goa.ServiceError): No child of the requested size is free inside the pool.
-//   - "invalid_input" (type *goa.ServiceError): pool, size, site, a live route, or reservation metadata is invalid.
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, a live read is needed, or a value is invalid.
 //   - error: internal error
 func (c *Client) AllocateSubnetPool(ctx context.Context, p *AllocateSubnetPoolPayload) (res *AllocateSubnetPoolResult, err error) {
 	var ires any
@@ -175,7 +301,7 @@ func (c *Client) AllocateSubnetPool(ctx context.Context, p *AllocateSubnetPoolPa
 // ReleaseSubnetPool calls the "release_subnet_pool" endpoint of the "ipam"
 // service.
 // ReleaseSubnetPool may return the following errors:
-//   - "invalid_input" (type *goa.ServiceError): cidr is not a valid IPv4 or IPv6 CIDR prefix.
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or cidr is not a valid IPv4 or IPv6 CIDR prefix.
 //   - error: internal error
 func (c *Client) ReleaseSubnetPool(ctx context.Context, p *ReleaseSubnetPoolPayload) (res *ReleaseSubnetPoolResult, err error) {
 	var ires any

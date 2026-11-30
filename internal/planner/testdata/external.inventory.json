@@ -1,0 +1,23 @@
+{
+  "Devices": [
+    {
+      "Name": "router-a",
+      "AdvertisedRoutes": [
+        "10.50.3.0/24",
+        "10.20.5.0/24",
+        "fd7a:115c:a1e0:b1a:0:5:a5a:100/120",
+        "fd7a:115c:a1e0:b1a:0:5:a5b:0/120",
+        "fd7a:115c:a1e0:b1a:0:6::/96",
+        "0.0.0.0/0",
+        "::/0"
+      ]
+    },
+    {
+      "Name": "router-b",
+      "AdvertisedRoutes": [
+        "172.0.0.0/8"
+      ]
+    }
+  ],
+  "Services": []
+}

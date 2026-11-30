@@ -11,8 +11,8 @@ changes and assumes their shapes:
   `registry history`.
 - `add-serve-tsnet`: `tsipam serve` (one replica, SQLite only), the
   `svc:tsipam` HTTPS listener, `WhoIs` identity, the authorization middleware
-  for `github.com/rshade/tsipam/cap/ipam` (actions plus optional alias, site,
-  and service scopes), `--server`, the `forbidden` error, and server-side live
+  for `github.com/rshade/tsipam/cap/ipam` (actions plus optional alias, tenant,
+  site, and service scopes), `--server`, the `forbidden` error, and server-side live
   reads using the server's `TAILSCALE_TAILNET` and API credentials.
 
 Relevant existing code:
@@ -94,6 +94,11 @@ returns `ComparisonReport` plus a `DriftRun` type (`started_at`,
 alias. It adds one goa error, `drift_unavailable` (HTTP 503), used for "not
 configured" and for "no complete run yet"; the message says which.
 
+The drift report covers the whole registry, so `latest_drift` needs `read` on
+the alias and the `tenants` scope of every tenant in it, as `add-serve-tsnet`
+defines for whole-registry reads. A caller scoped to part of the registry is
+refused.
+
 `tsipam drift` reuses `planning_output.go` and adds a `run` object to the
 envelope's `comparison` plus one human line, for example `Last run: drift at
 <time>`. Exit codes: `drift_unavailable`, `forbidden`, and transport errors
@@ -109,7 +114,8 @@ server `TSIPAM_SERVER` names, and a `server` input is refused, as
 ### Metrics: same listener, unscoped `read`, computed at scrape time
 
 `/metrics` is mounted on the `svc:tsipam` mux before the goa handler. The
-authorization middleware requires `read` with alias scope `*`.
+authorization middleware requires `read` with alias scope `*` and tenant scope
+`*`, so a scrape reads every tenant.
 
 *Alternative considered:* a second tailnet port, or a node-local port
 outside the Service. Rejected. A Service host must advertise every port the
@@ -126,29 +132,42 @@ always matches current state.
 
 | Metric | Type | Labels |
 | --- | --- | --- |
-| `tsipam_reservations` | gauge | `tailnet`, `kind` |
+| `tsipam_reservations` | gauge | `tailnet`, `tenant`, `kind` |
 | `tsipam_site_ids_free` | gauge | `tailnet` |
-| `tsipam_pool_utilization_ratio` | gauge | `tailnet`, `pool`, `site` |
-| `tsipam_pool_free_blocks` | gauge | `tailnet`, `pool`, `site`, `size` |
-| `tsipam_drift_rows` | gauge | `tailnet`, `kind`, `state` |
+| `tsipam_pool_utilization_ratio` | gauge | `tailnet`, `tenant`, `space`, `pool`, `site` |
+| `tsipam_pool_free_blocks` | gauge | `tailnet`, `tenant`, `space`, `pool`, `site`, `size` |
+| `tsipam_drift_rows` | gauge | `tailnet`, `tenant`, `space`, `kind`, `state` |
 | `tsipam_drift_count` | gauge | `tailnet` |
 | `tsipam_drift_last_run_timestamp_seconds` | gauge | `tailnet` |
 | `tsipam_drift_last_success_timestamp_seconds` | gauge | `tailnet` |
 | `tsipam_drift_last_run_success` | gauge | `tailnet` |
 | `tsipam_drift_last_run_duration_seconds` | gauge | `tailnet` |
 
+Labels follow the rows they count:
+
+- `tenant` is `default` for the default tenant, and `space` is `tailnet` for its
+  default space. Both are empty on a row that is tailnet-wide: site IDs, Service
+  addresses, and UDP ports, which are not per tenant.
+- `tsipam_reservations` counts the tenant-scoped kinds (`subnet_pool`, `tenant`,
+  `address_space`, `site_mapping`) under their tenant, and the tailnet-wide kinds
+  under an empty `tenant`.
+- Every `kind` and `state` value stays a fixed enumeration. Tenant and space
+  names come from the registry, so they are the only new open values.
+
 `--metrics-block-size` is repeatable and defaults to `24` and `64`. A size
 applies to a pool only when the pool's prefix length is at most that size
 and the size is valid for the pool's family. Cardinality is bounded by root
-pools times sizes. The registry is human-curated (hundreds of pools), so
-there is no cap. The how-to notes the arithmetic.
+pools, across every space, times sizes. The registry is human-curated (hundreds
+of pools), so there is no cap. The how-to notes the arithmetic, and that
+`tenant` and `space` multiply the `tsipam_drift_rows` series by the number of
+spaces with drift.
 
 ### Pool arithmetic is one pure package
 
 New `internal/usage` (no I/O) provides:
 
-- root-pool detection: a reservation contained in no other reservation;
-  cross-site containment is already impossible
+- root-pool detection: a reservation contained in no other reservation of its
+  space; pools of different spaces may overlap, so containment is judged per space
 - utilization: the union of strictly-contained reservations over pool size,
   using `netipx.IPSet`
 - free aligned blocks per size: pool minus taken, then counted per
@@ -163,7 +182,9 @@ counts with `ipcalc.NextFree` enumeration on small pools.
 
 The kind constants and the "which field is which kind" mapping move from
 `cmd/tsipam/main.go` to a new `internal/redact` package, used by both the
-CLI and the server. The server builds one long-lived `sanitize.Sanitizer`
+CLI and the server. Tenant and space names get kinds of their own, so the
+`tenant` and `space` labels and columns are redacted the way `tenant list` and
+`space list` redact them. The server builds one long-lived `sanitize.Sanitizer`
 per alias (Options `Tool: "tsipam"`, `Tailnet: alias`) from its own
 `TAILSCALE_SANITIZE`/`TAILSCALE_SANITIZE_KEY`, each behind a mutex because
 `Sanitizer` is not concurrency-safe. Pages and metric labels call
@@ -182,8 +203,8 @@ New `internal/webui`: `html/template` pages and one stylesheet in
 
 - `/`: overview
 - `/ui/{tailnet}/reservations`: search, with query parameters `kind`,
-  `site`, `service`, `owner`, `ticket`, `q`
-- `/ui/{tailnet}/pools`
+  `tenant`, `space`, `site`, `service`, `owner`, `ticket`, `q`
+- `/ui/{tailnet}/pools`, grouped by tenant and space
 - `/ui/{tailnet}/drift`
 - `/ui/{tailnet}/history?before=<event-id>`
 - `/static/`
@@ -210,9 +231,11 @@ Headers on every page:
 The search form is a `GET` form, which `form-action 'self'` allows.
 
 Scoped readers: the middleware passes the caller's grant to the handler.
-The overview lists only aliases with `read`. Rows are filtered by site and
-service scopes using the same scope evaluation the API uses (from
-`add-serve-tsnet`).
+The overview lists only aliases with `read`. Rows are filtered by tenant, site,
+and service scopes using the same scope evaluation the API uses (from
+`add-serve-tsnet`). The drift page is the exception, as it is for the drift API:
+it shows a report only to a caller whose tenant scope covers every tenant, and
+any other caller gets 403.
 
 ### Assumptions recorded
 
@@ -235,7 +258,8 @@ service scopes using the same scope evaluation the API uses (from
   a 1-minute floor, a 15-minute default, two calls per target per run, and
   no overlapping runs.
 - [Risk] Identity values leak through metric labels. → Mitigation: labels
-  sanitize with the server's level, and per-pool series require a key.
+  sanitize with the server's level, including tenant and space names, and
+  per-pool series require a key.
   Unsanitized labels are an informed default: scraping already requires
   unscoped `read`.
 - [Risk] A scrape reads every alias's registry and can contend with

@@ -29,14 +29,24 @@ type dryRunCase struct {
 	// refused is a write the registry refuses, with the code it fails with.
 	refused     []string
 	refusedCode string
+	// absentRegistry is the code a write that cannot create the registry fails
+	// with when none exists; empty when it creates one.
+	absentRegistry string
 }
 
 const writesRegistry = `{
 	// Kept as written.
-	"siteIDs": {"1": "hq"},
+	"siteIDs": {"1": "hq", "3": "Boston", "4": "Chicago"},
 	"subnetPools": {"10.0.0.0/24": {"site": "hq", "ticket": "OPS-1", "reservedAt": "2026-11-25T12:00:00Z"}},
 	"serviceAddresses": {"100.100.100.7": "svc:payments"},
-	"udpPorts": {"hq": {"41642": "fw01"}}
+	"udpPorts": {"hq": {"41642": "fw01"}},
+	"tenants": {
+		"acme": {"addressSpaces": {
+			"corp": {"sites": {"3": "Boston"}, "subnetPools": {"10.0.0.0/24": {"site": "Boston"}}},
+			"lab": {}
+		}},
+		"globex": {}
+	}
 }
 `
 
@@ -85,6 +95,44 @@ func dryRunCases() map[string]dryRunCase {
 			repeat: []string{"41650", "--site", "hq"}, refused: []string{"80", "--site", "hq"},
 			refusedCode: codeValidationError,
 		},
+		commandTenantReserve: {
+			args: []string{"initech"}, would: `dry run: would reserve tenant "initech"`,
+			repeat: []string{"acme"}, refused: []string{"Acme"}, refusedCode: codeRegistryCollision,
+		},
+		commandTenantRelease: {
+			args: []string{"globex"}, would: `dry run: would release tenant "globex"`,
+			repeat: []string{"absent"}, refused: []string{"Default"}, refusedCode: codeValidationError,
+		},
+		commandSpaceReserve: {
+			args:           []string{"boston", "--tenant", "acme"},
+			would:          `dry run: would reserve space "boston" of tenant "acme"`,
+			repeat:         []string{"corp", "--tenant", "acme"},
+			refused:        []string{"Corp", "--tenant", "acme"},
+			refusedCode:    codeRegistryCollision,
+			absentRegistry: codeRegistryFailed,
+		},
+		commandSpaceRelease: {
+			args:        []string{"lab", "--tenant", "acme"},
+			would:       `dry run: would release space "lab" of tenant "acme"`,
+			repeat:      []string{"absent", "--tenant", "acme"},
+			refused:     []string{"tailnet", "--tenant", "acme"},
+			refusedCode: codeValidationError,
+		},
+		commandSpaceMap: {
+			args:           []string{"lab", "4", "--tenant", "acme"},
+			would:          `dry run: would map site ID 4 for "Chicago" in space "lab" of tenant "acme"`,
+			repeat:         []string{"corp", "3", "--tenant", "acme"},
+			refused:        []string{"lab", "3", "--tenant", "acme"},
+			refusedCode:    codeRegistryCollision,
+			absentRegistry: codeRegistryFailed,
+		},
+		commandSpaceUnmap: {
+			args:        []string{"corp", "3", "--tenant", "acme"},
+			would:       `dry run: would unmap site ID 3 in space "corp" of tenant "acme"`,
+			repeat:      []string{"lab", "4", "--tenant", "acme"},
+			refused:     []string{"corp", "2001:db8::/48", "--tenant", "acme"},
+			refusedCode: codeValidationError,
+		},
 	}
 }
 
@@ -109,11 +157,11 @@ func TestCapabilityClassesArePublished(t *testing.T) {
 	for name, contract := range leafContracts() {
 		want := "read-only"
 		switch name[strings.LastIndex(name, " ")+1:] {
-		case "reserve":
+		case "reserve", "map":
 			want = "mutate"
 		case "allocate":
 			want = "create"
-		case "release":
+		case "release", "unmap":
 			want = "delete"
 		}
 		if got := publishedCommandAt(t, name).Capability.Class; got != want || string(contract.class) != want {
@@ -260,20 +308,30 @@ func TestDryRunWithoutARegistry(t *testing.T) {
 			if len(run.after) != 0 {
 				t.Errorf("the rehearsal left %v", run.after)
 			}
-			if contractedRelease(name) {
-				if failure := decodeFailure(
-					t,
-					run.stderr,
-				); run.code != exitUsage ||
-					failure.ErrorCode != codeRegistryFailed {
-					t.Errorf("run = %+v, want %s", run, codeRegistryFailed)
-				}
-				return
-			}
-			if data, _ := decodeRun(t, run); data.Changed == nil || !*data.Changed {
-				t.Errorf("run = %+v, want changed", run)
-			}
+			assertAbsentRegistry(t, name, test, run)
 		})
+	}
+}
+
+// assertAbsentRegistry checks a rehearsal run against a missing registry: a
+// write that names a missing tenant or ID fails with test.absentRegistry, a
+// removal fails with registry_failed, and anything else reports a change.
+func assertAbsentRegistry(t *testing.T, name string, test dryRunCase, run writeRun) {
+	t.Helper()
+	switch {
+	case test.absentRegistry != "":
+		if failure := decodeFailure(t, run.stderr); run.code != failureExit(test.absentRegistry) ||
+			failure.ErrorCode != test.absentRegistry {
+			t.Errorf("run = %+v, want %s", run, test.absentRegistry)
+		}
+	case contractedRelease(name):
+		if failure := decodeFailure(t, run.stderr); run.code != exitUsage || failure.ErrorCode != codeRegistryFailed {
+			t.Errorf("run = %+v, want %s", run, codeRegistryFailed)
+		}
+	default:
+		if data, _ := decodeRun(t, run); data.Changed == nil || !*data.Changed {
+			t.Errorf("run = %+v, want changed", run)
+		}
 	}
 }
 

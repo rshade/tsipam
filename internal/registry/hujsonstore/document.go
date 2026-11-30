@@ -17,7 +17,7 @@ import (
 // matching *Err is set; accessors hide that partial view, deletes do not.
 type document struct {
 	siteIDs                 map[string]registry.Entry
-	subnetPools             map[string]registry.Entry
+	subnetPools             map[string]registry.PoolEntry
 	serviceAddresses        map[string]registry.ServiceEntry
 	udpPorts                map[string]map[string]string
 	rawKeys                 map[string]string
@@ -34,6 +34,11 @@ type document struct {
 	subnetPoolsErr          error
 	serviceAddressesErr     error
 	udpPortsErr             error
+	tenants                 map[string]*tenantDoc
+	tenantsPresent          bool
+	// tenantsErr is set when the tenants cannot be told apart. An invalid
+	// tenant has its own error.
+	tenantsErr error
 }
 
 func (doc *document) counts() registry.Counts {
@@ -63,6 +68,8 @@ func (doc *document) scopedError(kind registry.MapKind) error {
 		return doc.serviceAddressesErr
 	case registry.MapUDPPorts:
 		return doc.udpPortsErr
+	case registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings:
+		return doc.allTenantsError()
 	default:
 		return errors.New("unknown registry map")
 	}
@@ -143,6 +150,7 @@ func loadBytes(raw []byte) (*document, error) {
 	doc.loadSubnetPools(object)
 	doc.loadServiceAddresses(object)
 	doc.loadUDPPorts(object)
+	doc.loadTenants(object)
 	return doc, nil
 }
 
@@ -163,7 +171,7 @@ func (doc *document) loadSiteIDs(object *hujson.Object) {
 }
 
 func (doc *document) loadSubnetPools(object *hujson.Object) {
-	entries, present, err := decodeMapMember[registry.Entry](object, subnetPoolsKey)
+	entries, present, err := decodeMapMember[registry.PoolEntry](object, subnetPoolsKey)
 	if err != nil {
 		doc.subnetPoolsErr = fmt.Errorf(decodingRegistryPrefix, err)
 		return

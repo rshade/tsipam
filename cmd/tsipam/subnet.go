@@ -13,6 +13,7 @@ import (
 
 	ipamclient "github.com/rshade/tsipam/gen/http/ipam/client"
 	ipam "github.com/rshade/tsipam/gen/ipam"
+	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/registry"
 )
 
@@ -24,19 +25,19 @@ import (
 func subnetReserveMessage(o *outputEnvelope) string {
 	return outcomeMessage(o, "reserved", "reserve",
 		fmt.Sprintf("subnet CIDR %s for %q", o.CIDR, o.Site),
-		fmt.Sprintf("subnet CIDR %s already reserved for %q", o.CIDR, o.Site))
+		fmt.Sprintf("subnet CIDR %s already reserved for %q", o.CIDR, o.Site)) + o.phrase()
 }
 
 func subnetReleaseMessage(o *outputEnvelope) string {
 	return outcomeMessage(o, "released", "release",
 		fmt.Sprintf("subnet CIDR %s", o.CIDR),
-		fmt.Sprintf("subnet CIDR %s was not reserved", o.CIDR))
+		fmt.Sprintf("subnet CIDR %s was not reserved", o.CIDR)) + o.phrase()
 }
 
 func subnetAllocateMessage(o *outputEnvelope) string {
 	return outcomeMessage(o, "allocated", "allocate",
 		fmt.Sprintf("subnet CIDR %s for %q", o.CIDR, o.Site),
-		fmt.Sprintf("subnet CIDR %s already allocated for %q", o.CIDR, o.Site))
+		fmt.Sprintf("subnet CIDR %s already allocated for %q", o.CIDR, o.Site)) + o.phrase()
 }
 
 // newSubnetCommand groups subnet-CIDR registry commands. Like site-id, every
@@ -56,17 +57,18 @@ func newSubnetCommand(state *commandState, listDevices devicesListFunc) *cobra.C
 // newSubnetReserveCommand structurally mirrors newSiteIDReserveCommand
 // (siteid.go) by design: each reserves its own registry entry shape through
 // the shared leaf-command plumbing.
-//
-//nolint:dupl // mirrors newSiteIDReserveCommand (siteid.go) by design; unifying needs a generic beyond this file's scope
 func newSubnetReserveCommand(state *commandState) *cobra.Command {
 	var metadataFlags reservationMetadataFlags
+	var scope scopeFlags
+	var usage string
 	cmd := newSubnetLeafCommand(
 		state, "reserve <cidr> <site-name>", "Reserve a subnet CIDR pool for a site.",
-		[]inputSpec{cidrInput(), siteInput()}, 0, 1, &metadataFlags,
-		func(ctx context.Context, client *ipamclient.Client, args []string, tailnet string) (*outputEnvelope, error) {
+		[]inputSpec{cidrInput(), siteInput()}, 0, 1, &metadataFlags, &scope, &usage,
+		func(ctx context.Context, client *ipamclient.Client, req subnetRequest) (*outputEnvelope, error) {
 			owner, description, ticket, reservedAt := metadataFlags.asPointers()
 			res, err := client.ReserveSubnetPool()(ctx, &ipam.ReserveSubnetPoolPayload{
-				DryRun: ax.DryRunFromContext(ctx), Tailnet: tailnet, CIDR: args[0], Site: args[1],
+				DryRun: ax.DryRunFromContext(ctx), Tailnet: req.tailnet, CIDR: req.args[0], Site: req.args[1],
+				Tenant: tenantPointer(req.space), Space: spacePointer(req.space), Usage: optionalString(usage),
 				Owner: owner, Description: description, Ticket: ticket, ReservedAt: reservedAt,
 			})
 			if err != nil {
@@ -77,10 +79,13 @@ func newSubnetReserveCommand(state *commandState) *cobra.Command {
 				return nil, fmt.Errorf("unexpected reserve_subnet_pool result type %T", res)
 			}
 			status := changedStatus(result.Changed)
-			output := newOutput(commandSubnetReserve, status, "", tailnet)
+			output := newOutput(commandSubnetReserve, status, "", req.tailnet)
 			output.Changed = &result.Changed
 			output.CIDR = result.CIDR
 			output.Site = result.Site
+			output.scopeOutput = scopeFrom(result.Tenant, result.Space)
+			output.Usage = stringValue(result.Usage)
+			output.Mappings = mappingsFrom(result.Mappings)
 			output.reservationMetadataOutput = metadataOutputFrom(
 				result.Owner, result.Description, result.Ticket, result.ReservedAt,
 			)
@@ -89,6 +94,7 @@ func newSubnetReserveCommand(state *commandState) *cobra.Command {
 		},
 	)
 	addMetadataFlags(cmd, &metadataFlags)
+	addUsageFlag(cmd, &usage)
 	return cmd
 }
 
@@ -99,35 +105,35 @@ func newSubnetReserveCommand(state *commandState) *cobra.Command {
 // pick and the write (see registry.AllocateSubnetPoolWithLogger).
 func newSubnetAllocateCommand(state *commandState, listDevices devicesListFunc) *cobra.Command {
 	var metadataFlags reservationMetadataFlags
+	var scope scopeFlags
+	var usage string
 	var size int
 	cmd := newSubnetLeafCommand(
 		state, "allocate <pool-cidr> <site-name>", "Reserve the next free child CIDR of a pool for a site.",
-		[]inputSpec{poolInput(), siteInput()}, 0, 1, &metadataFlags,
-		func(ctx context.Context, client *ipamclient.Client, args []string, tailnet string) (*outputEnvelope, error) {
-			pool, err := registry.NormalizeAllocationPool(args[0], size)
+		[]inputSpec{poolInput(), siteInput()}, 0, 1, &metadataFlags, &scope, &usage,
+		func(ctx context.Context, client *ipamclient.Client, req subnetRequest) (*outputEnvelope, error) {
+			pool, err := registry.NormalizeAllocationPool(req.args[0], size)
 			if err != nil {
 				return nil, err
 			}
-			if listDevices == nil {
-				return nil, errNoDeviceCollector
-			}
 			// The leaf helper registered the raw pool argument; the exhaustion
 			// message names the unmapped, masked form, so register that too.
-			outputSanitizer, err := state.outputSanitizer(tailnet)
+			outputSanitizer, err := state.outputSanitizer(req.tailnet)
 			if err != nil {
 				return nil, err
 			}
 			registerSweepValue(outputSanitizer, kindCIDR, pool.String())
 
-			devices, err := listDevices(ctx, state.logger)
+			live, err := allocationLive(ctx, client, req, listDevices, state.logger)
 			if err != nil {
 				return nil, err
 			}
 			owner, description, ticket, reservedAt := metadataFlags.asPointers()
 			res, err := client.AllocateSubnetPool()(ctx, &ipam.AllocateSubnetPoolPayload{
-				DryRun: ax.DryRunFromContext(ctx), Tailnet: tailnet, Pool: pool.String(), Size: size, Site: args[1],
-				LiveTaken: liveTakenRoutes(devices),
-				Owner:     owner, Description: description, Ticket: ticket, ReservedAt: reservedAt,
+				DryRun: ax.DryRunFromContext(ctx), Tailnet: req.tailnet, Pool: pool.String(), Size: size,
+				Site: req.args[1], Tenant: tenantPointer(req.space), Space: spacePointer(req.space),
+				Usage: optionalString(usage), LiveTaken: live.routes, LiveRead: live.read,
+				Owner: owner, Description: description, Ticket: ticket, ReservedAt: reservedAt,
 			})
 			if err != nil {
 				return nil, err
@@ -136,10 +142,13 @@ func newSubnetAllocateCommand(state *commandState, listDevices devicesListFunc) 
 			if !ok {
 				return nil, fmt.Errorf("unexpected allocate_subnet_pool result type %T", res)
 			}
-			output := newOutput(commandSubnetAllocate, changedStatus(result.Changed), "", tailnet)
+			output := newOutput(commandSubnetAllocate, changedStatus(result.Changed), "", req.tailnet)
 			output.Changed = &result.Changed
 			output.CIDR = result.CIDR
 			output.Site = result.Site
+			output.scopeOutput = scopeFrom(result.Tenant, result.Space)
+			output.Usage = stringValue(result.Usage)
+			output.Mappings = mappingsFrom(result.Mappings)
 			output.reservationMetadataOutput = metadataOutputFrom(
 				result.Owner, result.Description, result.Ticket, result.ReservedAt,
 			)
@@ -150,13 +159,41 @@ func newSubnetAllocateCommand(state *commandState, listDevices devicesListFunc) 
 	cmd.Flags().IntVar(&size, "size", 0, "prefix length of the child subnet to allocate")
 	_ = cmd.MarkFlagRequired("size")
 	addMetadataFlags(cmd, &metadataFlags)
+	addUsageFlag(cmd, &usage)
 	return cmd
 }
 
-// liveTakenRoutes applies next-free's route parse, then renders the result
-// for the string-typed allocate payload.
+// allocationRoutes is the LiveTaken and LiveRead pair an allocation sends.
+type allocationRoutes struct {
+	routes []string
+	read   bool
+}
+
+// allocationLive reads devices only when the space needs a live read, and then
+// sends every advertised route: the service keeps the ones a mapped space
+// counts, so the command never filters them itself.
+func allocationLive(
+	ctx context.Context,
+	client *ipamclient.Client,
+	req subnetRequest,
+	listDevices devicesListFunc,
+	logger diagnostics.Logger,
+) (allocationRoutes, error) {
+	scope, err := liveScopeOf(ctx, client, req.tailnet, req.space)
+	if err != nil || !scope.read {
+		return allocationRoutes{}, err
+	}
+	devices, err := readLiveDevices(ctx, listDevices, logger)
+	if err != nil {
+		return allocationRoutes{}, err
+	}
+	return allocationRoutes{routes: liveTakenRoutes(devices), read: true}, nil
+}
+
+// liveTakenRoutes renders each advertised route for the string-typed allocate
+// payload.
 func liveTakenRoutes(devices []deviceRecord) []string {
-	taken := nextFreeTaken(nil, devices)
+	taken := deviceRoutes(devices)
 	routes := make([]string, len(taken))
 	for index, prefix := range taken {
 		routes[index] = prefix.String()
@@ -164,13 +201,22 @@ func liveTakenRoutes(devices []deviceRecord) []string {
 	return routes
 }
 
-//nolint:dupl // mirrors newSiteIDReleaseCommand (siteid.go) by design; unifying needs a generic beyond this file's scope
 func newSubnetReleaseCommand(state *commandState) *cobra.Command {
+	var scope scopeFlags
 	return newSubnetLeafCommand(
-		state, "release <cidr>", "Release a reserved subnet CIDR pool.", []inputSpec{cidrInput()}, 0, -1, nil,
-		func(ctx context.Context, client *ipamclient.Client, args []string, tailnet string) (*outputEnvelope, error) {
+		state,
+		"release <cidr>",
+		"Release a reserved subnet CIDR pool.",
+		[]inputSpec{cidrInput()},
+		0,
+		-1,
+		nil,
+		&scope,
+		nil,
+		func(ctx context.Context, client *ipamclient.Client, req subnetRequest) (*outputEnvelope, error) {
 			res, err := client.ReleaseSubnetPool()(ctx, &ipam.ReleaseSubnetPoolPayload{
-				DryRun: ax.DryRunFromContext(ctx), Tailnet: tailnet, CIDR: args[0],
+				DryRun: ax.DryRunFromContext(ctx), Tailnet: req.tailnet, CIDR: req.args[0],
+				Tenant: tenantPointer(req.space), Space: spacePointer(req.space),
 			})
 			if err != nil {
 				return nil, err
@@ -180,9 +226,10 @@ func newSubnetReleaseCommand(state *commandState) *cobra.Command {
 				return nil, fmt.Errorf("unexpected release_subnet_pool result type %T", res)
 			}
 			status := changedStatus(result.Changed)
-			output := newOutput(commandSubnetRelease, status, "", tailnet)
+			output := newOutput(commandSubnetRelease, status, "", req.tailnet)
 			output.Changed = &result.Changed
 			output.CIDR = result.CIDR
+			output.scopeOutput = scopeFrom(result.Tenant, result.Space)
 			output.messageBuilder = subnetReleaseMessage
 			return output, nil
 		},
@@ -193,13 +240,14 @@ func newSubnetReleaseCommand(state *commandState) *cobra.Command {
 // by design: each lists its own registry entry shape through the shared
 // leaf-command plumbing, and unifying them would need a generic beyond this
 // file's scope.
-//
-//nolint:dupl // mirrors newServiceListCommand (service.go) by design; unifying needs a generic beyond this file's scope
 func newSubnetListCommand(state *commandState) *cobra.Command {
+	var scope scopeFlags
 	return newSubnetLeafCommand(
-		state, commandList, "List reserved subnet CIDR pools.", nil, -1, -1, nil,
-		func(ctx context.Context, client *ipamclient.Client, _ []string, tailnet string) (*outputEnvelope, error) {
-			res, err := client.ListSubnetPools()(ctx, &ipam.ListSubnetPoolsPayload{Tailnet: tailnet})
+		state, commandList, "List reserved subnet CIDR pools.", nil, -1, -1, nil, &scope, nil,
+		func(ctx context.Context, client *ipamclient.Client, req subnetRequest) (*outputEnvelope, error) {
+			res, err := client.ListSubnetPools()(ctx, &ipam.ListSubnetPoolsPayload{
+				Tailnet: req.tailnet, Tenant: tenantPointer(req.space), Space: spacePointer(req.space),
+			})
 			if err != nil {
 				return nil, err
 			}
@@ -210,20 +258,29 @@ func newSubnetListCommand(state *commandState) *cobra.Command {
 			outputEntries := make([]subnetPoolOutput, len(entries))
 			for index, entry := range entries {
 				outputEntries[index] = subnetPoolOutput{
-					CIDR: entry.CIDR, Site: entry.Site,
+					scopeOutput: scopeFrom(entry.Tenant, entry.Space),
+					CIDR:        entry.CIDR, Site: entry.Site,
+					Usage:    stringValue(entry.Usage),
+					Mappings: mappingsFrom(entry.Mappings),
 					reservationMetadataOutput: metadataOutputFrom(
 						entry.Owner, entry.Description, entry.Ticket, entry.ReservedAt,
 					),
 				}
 			}
-			output := newOutput(
-				commandSubnetList, statusOK,
-				fmt.Sprintf("listed %d subnet-pool reservation(s)", len(entries)), tailnet,
-			)
+			output := newOutput(commandSubnetList, statusOK, "", req.tailnet)
+			output.scopeOutput = scopeOf(req.space)
 			output.SubnetPools = &outputEntries
+			output.messageBuilder = func(o *outputEnvelope) string {
+				return fmt.Sprintf("listed %d subnet-pool reservation(s)", len(entries)) + o.phrase()
+			}
 			return output, nil
 		},
 	)
+}
+
+// scopeOf names the space a request selected, for results that do not echo it.
+func scopeOf(space registry.SpaceRef) scopeOutput {
+	return scopeFrom(tenantPointer(space), spacePointer(space))
 }
 
 // registerCanonicalCIDRSuggestion registers, under kindCIDR, the canonical
@@ -244,12 +301,15 @@ func registerCanonicalCIDRSuggestion(sanitizer *sanitize.Sanitizer, value string
 	registerSweepValue(sanitizer, kindCIDR, prefix.Masked().String())
 }
 
-type subnetLeafCall func(
-	context.Context,
-	*ipamclient.Client,
-	[]string,
-	string,
-) (*outputEnvelope, error)
+// subnetRequest is what a subnet leaf command's service call receives once its
+// arguments and space are validated.
+type subnetRequest struct {
+	args    []string
+	tailnet string
+	space   registry.SpaceRef
+}
+
+type subnetLeafCall func(context.Context, *ipamclient.Client, subnetRequest) (*outputEnvelope, error)
 
 func newSubnetLeafCommand(
 	state *commandState,
@@ -257,10 +317,13 @@ func newSubnetLeafCommand(
 	specs []inputSpec,
 	cidrArgIndex, siteArgIndex int,
 	metadataFlags *reservationMetadataFlags,
+	scope *scopeFlags,
+	usage *string,
 	call subnetLeafCall,
 ) *cobra.Command {
 	var tailnetFlag string
 	var bound inputs
+	checked := subnetArgs{cidrIndex: cidrArgIndex, siteIndex: siteArgIndex, metadata: metadataFlags, usage: usage}
 	cmd := &cobra.Command{
 		Use:           use,
 		Short:         short,
@@ -276,32 +339,62 @@ func newSubnetLeafCommand(
 			if err != nil {
 				return err
 			}
-			if cidrArgIndex >= 0 && cidrArgIndex < len(args) {
-				registerSweepValueWithCanonical(
-					outputSanitizer, kindCIDR, args[cidrArgIndex], registry.NormalizeSubnetCIDR,
-				)
-				registerCanonicalCIDRSuggestion(outputSanitizer, args[cidrArgIndex])
+			space, err := scope.resolve(outputSanitizer)
+			if err != nil {
+				return err
 			}
-			if siteArgIndex >= 0 && siteArgIndex < len(args) {
-				if validateErr := registerAndValidate(
-					outputSanitizer, kindSite, args[siteArgIndex], registry.NormalizeSiteName,
-				); validateErr != nil {
-					return validateErr
-				}
-			}
-			if metadataFlags != nil && metadataFlags.owner != "" {
-				registerSweepValue(outputSanitizer, kindOwner, metadataFlags.owner)
+			if err = checked.check(outputSanitizer, args); err != nil {
+				return err
 			}
 			if err = state.approve(cmd, args, registry.NormalizeSubnetCIDR); err != nil {
 				return err
 			}
+			req := subnetRequest{args: args, tailnet: tailnet, space: space}
 			return state.runRegistryCall(cmd, outputSanitizer,
 				func(ctx context.Context, client *ipamclient.Client) (*outputEnvelope, error) {
-					return call(ctx, client, args, tailnet)
+					return call(ctx, client, req)
 				})
 		},
 	}
 	bound = bindInputs(cmd, specs...)
 	addRegistryFlags(cmd, &tailnetFlag)
+	addScopeFlags(cmd, scope)
 	return cmd
+}
+
+// subnetArgs says which of a subnet leaf's inputs are identities to register
+// for the error sweep and which to check before any read.
+type subnetArgs struct {
+	cidrIndex, siteIndex int
+	metadata             *reservationMetadataFlags
+	usage                *string
+}
+
+func (a subnetArgs) check(sanitizer *sanitize.Sanitizer, args []string) error {
+	if a.cidrIndex >= 0 && a.cidrIndex < len(args) {
+		registerSweepValueWithCanonical(sanitizer, kindCIDR, args[a.cidrIndex], registry.NormalizeSubnetCIDR)
+		registerCanonicalCIDRSuggestion(sanitizer, args[a.cidrIndex])
+	}
+	if a.siteIndex >= 0 && a.siteIndex < len(args) {
+		if err := registerAndValidate(sanitizer, kindSite, args[a.siteIndex], registry.NormalizeSiteName); err != nil {
+			return err
+		}
+	}
+	if a.metadata != nil && a.metadata.owner != "" {
+		registerSweepValue(sanitizer, kindOwner, a.metadata.owner)
+	}
+	return checkUsage(sanitizer, a.usage)
+}
+
+// checkUsage refuses an unknown --usage before any read. Only a refused value is
+// registered for the sweep: the known usages stay visible in every output.
+func checkUsage(sanitizer *sanitize.Sanitizer, usage *string) error {
+	if usage == nil {
+		return nil
+	}
+	if _, err := registry.NormalizeUsage(*usage); err != nil {
+		registerSweepValue(sanitizer, kindUsage, *usage)
+		return err
+	}
+	return nil
 }

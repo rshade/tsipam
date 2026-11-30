@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/registry/storetest"
 )
 
 func address(t *testing.T, text string) []byte {
@@ -27,7 +28,7 @@ func seeded(t *testing.T) string {
 	if _, _, _, _, err := ledger.ReserveSiteID(ctx, tailnet, "7", "hq-vpc", metadata); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, _, err := ledger.ReserveSubnetPool(ctx, tailnet, "10.20.0.0/16", "hq-vpc", metadata); err != nil {
+	if _, _, _, _, err := storetest.ReservePool(ctx, ledger, tailnet, "10.20.0.0/16", "hq-vpc", metadata); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, _, _, err := ledger.ReserveServiceAddress(
@@ -124,9 +125,11 @@ func TestOutOfBandWritesAreRejected(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			_, err := rawDB(t, seeded(t)).ExecContext(t.Context(), tc.query, tc.args...)
-			if err == nil || !strings.Contains(err.Error(), tc.want) {
-				t.Errorf("error = %v, want it to say %q", err, tc.want)
+			for name, path := range map[string]string{"new": seeded(t), "upgraded": upgraded(t)} {
+				_, err := rawDB(t, path).ExecContext(t.Context(), tc.query, tc.args...)
+				if err == nil || !strings.Contains(err.Error(), tc.want) {
+					t.Errorf("%s database: error = %v, want it to say %q", name, err, tc.want)
+				}
 			}
 		})
 	}
@@ -206,17 +209,17 @@ func TestInvalidRowsFailClosedPerMap(t *testing.T) {
 			mustExec(t, rawDB(t, path), tc.query, tc.args...)
 			ledger := registry.NewLedger(open(t, path), nil)
 
-			_, err := ledger.ListSubnetPools(t.Context(), tailnet)
+			_, err := ledger.ListSubnetPools(t.Context(), tailnet, registry.SpaceRef{})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Errorf("list error = %v, want it to say %q", err, tc.want)
 			}
-			_, _, err = ledger.ReleaseSubnetPool(t.Context(), tailnet, "10.20.0.0/16")
+			_, _, err = ledger.ReleaseSubnetPool(t.Context(), tailnet, registry.SpaceRef{}, "10.20.0.0/16")
 			if err == nil || !strings.Contains(err.Error(), "cannot determine whether subnet CIDR") {
 				t.Errorf("release error = %v, want it to fail closed", err)
 			}
-			if _, _, _, _, err = ledger.ReserveSubnetPool(
-				t.Context(), tailnet, "172.16.0.0/24", "hq-vpc", registry.ReservationMetadata{},
-			); err == nil {
+			if _, _, _, _, err = storetest.ReservePool(
+				t.Context(), ledger,
+				tailnet, "172.16.0.0/24", "hq-vpc", registry.ReservationMetadata{}); err == nil {
 				t.Error("a reserve into an invalid map succeeded")
 			}
 			if _, err = ledger.ListSiteIDs(t.Context(), tailnet); err != nil {
@@ -363,8 +366,8 @@ func TestOlderSchemaIsUpgradedInPlace(t *testing.T) {
 		if err := rawDB(t, path).QueryRowContext(t.Context(), "PRAGMA user_version").Scan(&version); err != nil {
 			t.Fatal(err)
 		}
-		if version != 2 {
-			t.Errorf("%s: user_version = %d, want 2", operation.name, version)
+		if version != 3 {
+			t.Errorf("%s: user_version = %d, want 3", operation.name, version)
 		}
 	}
 }
@@ -386,7 +389,7 @@ func TestFailedUpgradeChangesNothing(t *testing.T) {
 		"SELECT count(*) FROM sqlite_schema WHERE name = 'later'").Scan(&tables); err != nil {
 		t.Fatal(err)
 	}
-	if version != 1 || tables != 0 {
+	if version != 2 || tables != 0 {
 		t.Errorf("version = %d, later tables = %d; want the upgrade rolled back", version, tables)
 	}
 }
@@ -404,9 +407,9 @@ func TestRangeColumnsCoverBothFamilies(t *testing.T) {
 		{"2001:db8::/32", "2001:db8::", "2001:db8:ffff:ffff:ffff:ffff:ffff:ffff", 6},
 		{"::ffff:192.0.2.0/120", "192.0.2.0", "192.0.2.255", 4},
 	} {
-		if _, _, _, _, err := ledger.ReserveSubnetPool(
-			t.Context(), tailnet, pool.cidr, "hq-vpc", registry.ReservationMetadata{},
-		); err != nil {
+		if _, _, _, _, err := storetest.ReservePool(
+			t.Context(), ledger,
+			tailnet, pool.cidr, "hq-vpc", registry.ReservationMetadata{}); err != nil {
 			t.Fatalf("%s: %v", pool.cidr, err)
 		}
 		var (

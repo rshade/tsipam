@@ -29,7 +29,7 @@ func (m ReservationMetadata) isZero() bool {
 
 // Entry is one resolved registry reservation: the site name every entry
 // carries, plus whatever ReservationMetadata was attached to it. It is the
-// map value type for both Registry.SiteIDs and Registry.SubnetPools.
+// value of a site ID, and of a subnet pool through PoolEntry.
 type Entry struct {
 	ReservationMetadata
 
@@ -54,13 +54,17 @@ func (e Entry) MarshalJSON() ([]byte, error) {
 	if e.ReservationMetadata.isZero() {
 		return json.Marshal(e.Site)
 	}
-	return json.Marshal(entryJSON{
+	return json.Marshal(e.object())
+}
+
+func (e Entry) object() entryJSON {
+	return entryJSON{
 		Site:        e.Site,
 		Owner:       e.Owner,
 		Description: e.Description,
 		Ticket:      e.Ticket,
 		ReservedAt:  e.ReservedAt,
-	})
+	}
 }
 
 // UnmarshalJSON accepts either a bare JSON string (the default shape, and

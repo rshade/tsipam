@@ -84,8 +84,8 @@ func BuildListHistoryPayload(ipamListHistoryTailnet *string, ipamListHistoryKind
 	{
 		if ipamListHistoryKind != nil {
 			kind = ipamListHistoryKind
-			if !(*ipamListHistoryKind == "site_id" || *ipamListHistoryKind == "subnet_pool" || *ipamListHistoryKind == "service_address" || *ipamListHistoryKind == "udp_port") {
-				err = goa.MergeErrors(err, goa.InvalidEnumValueError("kind", *ipamListHistoryKind, []any{"site_id", "subnet_pool", "service_address", "udp_port"}))
+			if !(*ipamListHistoryKind == "site_id" || *ipamListHistoryKind == "subnet_pool" || *ipamListHistoryKind == "service_address" || *ipamListHistoryKind == "udp_port" || *ipamListHistoryKind == "tenant" || *ipamListHistoryKind == "address_space" || *ipamListHistoryKind == "site_mapping") {
+				err = goa.MergeErrors(err, goa.InvalidEnumValueError("kind", *ipamListHistoryKind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping"}))
 			}
 			if err != nil {
 				return nil, err
@@ -129,6 +129,298 @@ func BuildListHistoryPayload(ipamListHistoryTailnet *string, ipamListHistoryKind
 	v.Key = key
 	v.Since = since
 	v.Limit = limit
+
+	return v, nil
+}
+
+// BuildListTenantsPayload builds the payload for the ipam list_tenants
+// endpoint from CLI flags.
+func BuildListTenantsPayload(ipamListTenantsTailnet *string) (*ipam.ListTenantsPayload, error) {
+	var tailnet string
+	{
+		if ipamListTenantsTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamListTenantsTailnet
+	}
+	v := &ipam.ListTenantsPayload{}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildReserveTenantPayload builds the payload for the ipam reserve_tenant
+// endpoint from CLI flags.
+func BuildReserveTenantPayload(ipamReserveTenantBody *string, ipamReserveTenantTailnet *string) (*ipam.ReserveTenantPayload, error) {
+	var err error
+	var body ReserveTenantRequestBody
+	{
+		if ipamReserveTenantBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamReserveTenantBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"description\": \"Recusandae quam ullam sed.\",\n      \"dry_run\": true,\n      \"name\": \"Ad voluptatibus nulla libero hic provident unde.\",\n      \"owner\": \"Nostrum ipsum delectus ducimus.\",\n      \"reserved_at\": \"1986-07-17T06:22:04Z\",\n      \"ticket\": \"Sint nostrum necessitatibus.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamReserveTenantTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamReserveTenantTailnet
+	}
+	v := &ipam.ReserveTenantPayload{
+		Name:        body.Name,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+		DryRun:      body.DryRun,
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildReleaseTenantPayload builds the payload for the ipam release_tenant
+// endpoint from CLI flags.
+func BuildReleaseTenantPayload(ipamReleaseTenantTailnet *string, ipamReleaseTenantName *string, ipamReleaseTenantDryRun string) (*ipam.ReleaseTenantPayload, error) {
+	var err error
+	var tailnet string
+	{
+		if ipamReleaseTenantTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamReleaseTenantTailnet
+	}
+	var name string
+	{
+		if ipamReleaseTenantName == nil {
+			return nil, fmt.Errorf("missing required flag --name")
+		}
+		name = *ipamReleaseTenantName
+	}
+	var dryRun bool
+	{
+		dryRun, err = strconv.ParseBool(ipamReleaseTenantDryRun)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
+		}
+	}
+	v := &ipam.ReleaseTenantPayload{}
+	v.Tailnet = tailnet
+	v.Name = name
+	v.DryRun = dryRun
+
+	return v, nil
+}
+
+// BuildListSpacesPayload builds the payload for the ipam list_spaces endpoint
+// from CLI flags.
+func BuildListSpacesPayload(ipamListSpacesTailnet *string, ipamListSpacesTenant *string) (*ipam.ListSpacesPayload, error) {
+	var tailnet string
+	{
+		if ipamListSpacesTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamListSpacesTailnet
+	}
+	var tenant *string
+	{
+		if ipamListSpacesTenant != nil {
+			tenant = ipamListSpacesTenant
+		}
+	}
+	v := &ipam.ListSpacesPayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+
+	return v, nil
+}
+
+// BuildReserveSpacePayload builds the payload for the ipam reserve_space
+// endpoint from CLI flags.
+func BuildReserveSpacePayload(ipamReserveSpaceBody *string, ipamReserveSpaceTailnet *string) (*ipam.ReserveSpacePayload, error) {
+	var err error
+	var body ReserveSpaceRequestBody
+	{
+		if ipamReserveSpaceBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamReserveSpaceBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"description\": \"Architecto et incidunt exercitationem.\",\n      \"dry_run\": false,\n      \"owner\": \"Accusamus quia ratione et soluta omnis.\",\n      \"reserved_at\": \"2001-10-26T01:14:48Z\",\n      \"space\": \"Consequatur sint eos ut minus.\",\n      \"tenant\": \"Sapiente dicta.\",\n      \"ticket\": \"Praesentium veniam aut quia.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamReserveSpaceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamReserveSpaceTailnet
+	}
+	v := &ipam.ReserveSpacePayload{
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+		DryRun:      body.DryRun,
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildReleaseSpacePayload builds the payload for the ipam release_space
+// endpoint from CLI flags.
+func BuildReleaseSpacePayload(ipamReleaseSpaceTailnet *string, ipamReleaseSpaceTenant *string, ipamReleaseSpaceSpace *string, ipamReleaseSpaceDryRun string) (*ipam.ReleaseSpacePayload, error) {
+	var err error
+	var tailnet string
+	{
+		if ipamReleaseSpaceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamReleaseSpaceTailnet
+	}
+	var tenant *string
+	{
+		if ipamReleaseSpaceTenant != nil {
+			tenant = ipamReleaseSpaceTenant
+		}
+	}
+	var space string
+	{
+		if ipamReleaseSpaceSpace == nil {
+			return nil, fmt.Errorf("missing required flag --space")
+		}
+		space = *ipamReleaseSpaceSpace
+	}
+	var dryRun bool
+	{
+		dryRun, err = strconv.ParseBool(ipamReleaseSpaceDryRun)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
+		}
+	}
+	v := &ipam.ReleaseSpacePayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
+	v.DryRun = dryRun
+
+	return v, nil
+}
+
+// BuildMapSpacePayload builds the payload for the ipam map_space endpoint from
+// CLI flags.
+func BuildMapSpacePayload(ipamMapSpaceBody *string, ipamMapSpaceTailnet *string) (*ipam.MapSpacePayload, error) {
+	var err error
+	var body MapSpaceRequestBody
+	{
+		if ipamMapSpaceBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamMapSpaceBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"dry_run\": true,\n      \"site\": \"Illo sit sunt incidunt ut velit qui.\",\n      \"site_id\": \"Vel amet ea.\",\n      \"space\": \"Veritatis iure.\",\n      \"tenant\": \"Accusamus et et adipisci.\"\n   }'")
+		}
+	}
+	var tailnet string
+	{
+		if ipamMapSpaceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamMapSpaceTailnet
+	}
+	v := &ipam.MapSpacePayload{
+		Tenant: body.Tenant,
+		Space:  body.Space,
+		SiteID: body.SiteID,
+		Site:   body.Site,
+		DryRun: body.DryRun,
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildUnmapSpacePayload builds the payload for the ipam unmap_space endpoint
+// from CLI flags.
+func BuildUnmapSpacePayload(ipamUnmapSpaceTailnet *string, ipamUnmapSpaceTenant *string, ipamUnmapSpaceSpace *string, ipamUnmapSpaceSiteID *string, ipamUnmapSpaceDryRun string) (*ipam.UnmapSpacePayload, error) {
+	var err error
+	var tailnet string
+	{
+		if ipamUnmapSpaceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUnmapSpaceTailnet
+	}
+	var tenant *string
+	{
+		if ipamUnmapSpaceTenant != nil {
+			tenant = ipamUnmapSpaceTenant
+		}
+	}
+	var space string
+	{
+		if ipamUnmapSpaceSpace == nil {
+			return nil, fmt.Errorf("missing required flag --space")
+		}
+		space = *ipamUnmapSpaceSpace
+	}
+	var siteID string
+	{
+		if ipamUnmapSpaceSiteID == nil {
+			return nil, fmt.Errorf("missing required flag --site-id")
+		}
+		siteID = *ipamUnmapSpaceSiteID
+	}
+	var dryRun bool
+	{
+		dryRun, err = strconv.ParseBool(ipamUnmapSpaceDryRun)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
+		}
+	}
+	v := &ipam.UnmapSpacePayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
+	v.SiteID = siteID
+	v.DryRun = dryRun
 
 	return v, nil
 }
@@ -231,7 +523,7 @@ func BuildReleaseSiteIDPayload(ipamReleaseSiteIDTailnet *string, ipamReleaseSite
 
 // BuildListSubnetPoolsPayload builds the payload for the ipam
 // list_subnet_pools endpoint from CLI flags.
-func BuildListSubnetPoolsPayload(ipamListSubnetPoolsTailnet *string) (*ipam.ListSubnetPoolsPayload, error) {
+func BuildListSubnetPoolsPayload(ipamListSubnetPoolsTailnet *string, ipamListSubnetPoolsTenant *string, ipamListSubnetPoolsSpace *string) (*ipam.ListSubnetPoolsPayload, error) {
 	var tailnet string
 	{
 		if ipamListSubnetPoolsTailnet == nil {
@@ -239,8 +531,22 @@ func BuildListSubnetPoolsPayload(ipamListSubnetPoolsTailnet *string) (*ipam.List
 		}
 		tailnet = *ipamListSubnetPoolsTailnet
 	}
+	var tenant *string
+	{
+		if ipamListSubnetPoolsTenant != nil {
+			tenant = ipamListSubnetPoolsTenant
+		}
+	}
+	var space *string
+	{
+		if ipamListSubnetPoolsSpace != nil {
+			space = ipamListSubnetPoolsSpace
+		}
+	}
 	v := &ipam.ListSubnetPoolsPayload{}
 	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
 
 	return v, nil
 }
@@ -256,7 +562,7 @@ func BuildReserveSubnetPoolPayload(ipamReserveSubnetPoolBody *string, ipamReserv
 		}
 		err = json.Unmarshal([]byte(*ipamReserveSubnetPoolBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"cidr\": \"Sint et.\",\n      \"description\": \"Vel quo et aliquam ducimus quia ut.\",\n      \"dry_run\": false,\n      \"owner\": \"Animi nisi totam.\",\n      \"reserved_at\": \"2013-06-13T22:28:00Z\",\n      \"site\": \"Ab aut sequi soluta expedita accusantium.\",\n      \"ticket\": \"Minima accusantium qui ratione quis sunt maiores.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"cidr\": \"Sint et.\",\n      \"description\": \"Vel quo et aliquam ducimus quia ut.\",\n      \"dry_run\": false,\n      \"owner\": \"Animi nisi totam.\",\n      \"reserved_at\": \"2013-06-13T22:28:00Z\",\n      \"site\": \"Ab aut sequi soluta expedita accusantium.\",\n      \"space\": \"A dolor ipsa similique nisi.\",\n      \"tenant\": \"Necessitatibus et harum numquam qui.\",\n      \"ticket\": \"Minima accusantium qui ratione quis sunt maiores.\",\n      \"usage\": \"Velit praesentium rerum dicta minima.\"\n   }'")
 		}
 		if body.ReservedAt != nil {
 			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
@@ -275,6 +581,9 @@ func BuildReserveSubnetPoolPayload(ipamReserveSubnetPoolBody *string, ipamReserv
 	v := &ipam.ReserveSubnetPoolPayload{
 		CIDR:        body.CIDR,
 		Site:        body.Site,
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Usage:       body.Usage,
 		Owner:       body.Owner,
 		Description: body.Description,
 		Ticket:      body.Ticket,
@@ -303,7 +612,7 @@ func BuildAllocateSubnetPoolPayload(ipamAllocateSubnetPoolBody *string, ipamAllo
 		}
 		err = json.Unmarshal([]byte(*ipamAllocateSubnetPoolBody), &body)
 		if err != nil {
-			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"description\": \"Consequatur numquam dolores excepturi ratione.\",\n      \"dry_run\": false,\n      \"live_taken\": [\n         \"Et minus excepturi consectetur vel officiis atque.\",\n         \"Molestiae voluptatem quaerat magni alias.\",\n         \"Explicabo natus expedita praesentium enim rerum.\",\n         \"Quibusdam consectetur.\"\n      ],\n      \"owner\": \"Qui totam.\",\n      \"pool\": \"Qui quasi molestiae molestiae.\",\n      \"reserved_at\": \"2001-04-05T06:12:25Z\",\n      \"site\": \"Officia doloribus est eius quas sunt optio.\",\n      \"size\": 3038387140018466755,\n      \"ticket\": \"Sunt cumque.\"\n   }'")
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"description\": \"Consequatur numquam dolores excepturi ratione.\",\n      \"dry_run\": false,\n      \"live_read\": false,\n      \"live_taken\": [\n         \"Et minus excepturi consectetur vel officiis atque.\",\n         \"Molestiae voluptatem quaerat magni alias.\",\n         \"Explicabo natus expedita praesentium enim rerum.\",\n         \"Quibusdam consectetur.\"\n      ],\n      \"owner\": \"Qui totam.\",\n      \"pool\": \"Qui quasi molestiae molestiae.\",\n      \"reserved_at\": \"2001-04-05T06:12:25Z\",\n      \"site\": \"Officia doloribus est eius quas sunt optio.\",\n      \"size\": 3038387140018466755,\n      \"space\": \"Tempora dolorum qui et vel.\",\n      \"tenant\": \"Ullam aut et in quisquam.\",\n      \"ticket\": \"Sunt cumque.\",\n      \"usage\": \"Iusto sint facilis et adipisci eaque qui.\"\n   }'")
 		}
 		if body.ReservedAt != nil {
 			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
@@ -323,6 +632,10 @@ func BuildAllocateSubnetPoolPayload(ipamAllocateSubnetPoolBody *string, ipamAllo
 		Pool:        body.Pool,
 		Size:        body.Size,
 		Site:        body.Site,
+		LiveRead:    body.LiveRead,
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Usage:       body.Usage,
 		Owner:       body.Owner,
 		Description: body.Description,
 		Ticket:      body.Ticket,
@@ -333,6 +646,12 @@ func BuildAllocateSubnetPoolPayload(ipamAllocateSubnetPoolBody *string, ipamAllo
 		v.LiveTaken = make([]string, len(body.LiveTaken))
 		for i, val := range body.LiveTaken {
 			v.LiveTaken[i] = val
+		}
+	}
+	{
+		var zero bool
+		if v.LiveRead == zero {
+			v.LiveRead = false
 		}
 	}
 	{
@@ -348,7 +667,7 @@ func BuildAllocateSubnetPoolPayload(ipamAllocateSubnetPoolBody *string, ipamAllo
 
 // BuildReleaseSubnetPoolPayload builds the payload for the ipam
 // release_subnet_pool endpoint from CLI flags.
-func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamReleaseSubnetPoolCidr *string, ipamReleaseSubnetPoolDryRun string) (*ipam.ReleaseSubnetPoolPayload, error) {
+func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamReleaseSubnetPoolCidr *string, ipamReleaseSubnetPoolTenant *string, ipamReleaseSubnetPoolSpace *string, ipamReleaseSubnetPoolDryRun string) (*ipam.ReleaseSubnetPoolPayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -364,6 +683,18 @@ func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamRel
 		}
 		cidr = *ipamReleaseSubnetPoolCidr
 	}
+	var tenant *string
+	{
+		if ipamReleaseSubnetPoolTenant != nil {
+			tenant = ipamReleaseSubnetPoolTenant
+		}
+	}
+	var space *string
+	{
+		if ipamReleaseSubnetPoolSpace != nil {
+			space = ipamReleaseSubnetPoolSpace
+		}
+	}
 	var dryRun bool
 	{
 		dryRun, err = strconv.ParseBool(ipamReleaseSubnetPoolDryRun)
@@ -374,6 +705,8 @@ func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamRel
 	v := &ipam.ReleaseSubnetPoolPayload{}
 	v.Tailnet = tailnet
 	v.CIDR = cidr
+	v.Tenant = tenant
+	v.Space = space
 	v.DryRun = dryRun
 
 	return v, nil

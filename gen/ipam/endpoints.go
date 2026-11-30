@@ -18,6 +18,14 @@ type Endpoints struct {
 	Plan                  goa.Endpoint
 	CheckPolicy           goa.Endpoint
 	ListHistory           goa.Endpoint
+	ListTenants           goa.Endpoint
+	ReserveTenant         goa.Endpoint
+	ReleaseTenant         goa.Endpoint
+	ListSpaces            goa.Endpoint
+	ReserveSpace          goa.Endpoint
+	ReleaseSpace          goa.Endpoint
+	MapSpace              goa.Endpoint
+	UnmapSpace            goa.Endpoint
 	ListSiteIds           goa.Endpoint
 	ReserveSiteID         goa.Endpoint
 	ReleaseSiteID         goa.Endpoint
@@ -39,6 +47,14 @@ func NewEndpoints(s Service) *Endpoints {
 		Plan:                  NewPlanEndpoint(s),
 		CheckPolicy:           NewCheckPolicyEndpoint(s),
 		ListHistory:           NewListHistoryEndpoint(s),
+		ListTenants:           NewListTenantsEndpoint(s),
+		ReserveTenant:         NewReserveTenantEndpoint(s),
+		ReleaseTenant:         NewReleaseTenantEndpoint(s),
+		ListSpaces:            NewListSpacesEndpoint(s),
+		ReserveSpace:          NewReserveSpaceEndpoint(s),
+		ReleaseSpace:          NewReleaseSpaceEndpoint(s),
+		MapSpace:              NewMapSpaceEndpoint(s),
+		UnmapSpace:            NewUnmapSpaceEndpoint(s),
 		ListSiteIds:           NewListSiteIdsEndpoint(s),
 		ReserveSiteID:         NewReserveSiteIDEndpoint(s),
 		ReleaseSiteID:         NewReleaseSiteIDEndpoint(s),
@@ -60,6 +76,14 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.Plan = m(e.Plan)
 	e.CheckPolicy = m(e.CheckPolicy)
 	e.ListHistory = m(e.ListHistory)
+	e.ListTenants = m(e.ListTenants)
+	e.ReserveTenant = m(e.ReserveTenant)
+	e.ReleaseTenant = m(e.ReleaseTenant)
+	e.ListSpaces = m(e.ListSpaces)
+	e.ReserveSpace = m(e.ReserveSpace)
+	e.ReleaseSpace = m(e.ReleaseSpace)
+	e.MapSpace = m(e.MapSpace)
+	e.UnmapSpace = m(e.UnmapSpace)
 	e.ListSiteIds = m(e.ListSiteIds)
 	e.ReserveSiteID = m(e.ReserveSiteID)
 	e.ReleaseSiteID = m(e.ReleaseSiteID)
@@ -99,6 +123,78 @@ func NewListHistoryEndpoint(s Service) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
 		p := req.(*ListHistoryPayload)
 		return s.ListHistory(ctx, p)
+	}
+}
+
+// NewListTenantsEndpoint returns an endpoint function that calls the method
+// "list_tenants" of service "ipam".
+func NewListTenantsEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListTenantsPayload)
+		return s.ListTenants(ctx, p)
+	}
+}
+
+// NewReserveTenantEndpoint returns an endpoint function that calls the method
+// "reserve_tenant" of service "ipam".
+func NewReserveTenantEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ReserveTenantPayload)
+		return s.ReserveTenant(ctx, p)
+	}
+}
+
+// NewReleaseTenantEndpoint returns an endpoint function that calls the method
+// "release_tenant" of service "ipam".
+func NewReleaseTenantEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ReleaseTenantPayload)
+		return s.ReleaseTenant(ctx, p)
+	}
+}
+
+// NewListSpacesEndpoint returns an endpoint function that calls the method
+// "list_spaces" of service "ipam".
+func NewListSpacesEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListSpacesPayload)
+		return s.ListSpaces(ctx, p)
+	}
+}
+
+// NewReserveSpaceEndpoint returns an endpoint function that calls the method
+// "reserve_space" of service "ipam".
+func NewReserveSpaceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ReserveSpacePayload)
+		return s.ReserveSpace(ctx, p)
+	}
+}
+
+// NewReleaseSpaceEndpoint returns an endpoint function that calls the method
+// "release_space" of service "ipam".
+func NewReleaseSpaceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ReleaseSpacePayload)
+		return s.ReleaseSpace(ctx, p)
+	}
+}
+
+// NewMapSpaceEndpoint returns an endpoint function that calls the method
+// "map_space" of service "ipam".
+func NewMapSpaceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*MapSpacePayload)
+		return s.MapSpace(ctx, p)
+	}
+}
+
+// NewUnmapSpaceEndpoint returns an endpoint function that calls the method
+// "unmap_space" of service "ipam".
+func NewUnmapSpaceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UnmapSpacePayload)
+		return s.UnmapSpace(ctx, p)
 	}
 }
 

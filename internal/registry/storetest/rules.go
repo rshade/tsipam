@@ -170,14 +170,15 @@ func runSubnetOverlaps(t *testing.T, newStore NewStore) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
 			ctx := context.Background()
-			if _, _, _, _, err := led.ReserveSubnetPool(
-				ctx, contractTailnet, tc.existingCIDR, "hq-vpc", registry.ReservationMetadata{},
-			); err != nil {
+			if _, _, _, _, err := ReservePool(
+				ctx, led,
+				contractTailnet, tc.existingCIDR, "hq-vpc", registry.ReservationMetadata{}); err != nil {
 				t.Fatal(err)
 			}
-			_, _, _, changed, err := led.ReserveSubnetPool(
-				ctx, contractTailnet, tc.candidateCIDR, tc.candidateSite, registry.ReservationMetadata{},
-			)
+			_, _, _, changed, err := ReservePool(
+				ctx, led,
+				contractTailnet, tc.candidateCIDR, tc.candidateSite, registry.ReservationMetadata{})
+
 			if tc.wantCollision {
 				collision, ok := errors.AsType[*registry.SubnetPoolCollisionError](err)
 				if !ok {
@@ -231,18 +232,20 @@ func runIdempotentRepeats(t *testing.T, newStore NewStore) {
 		t.Run("subnet pool", func(t *testing.T) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
-			cidr, site, _, changed, err := led.ReserveSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/24", "  hq-vpc  ", registry.ReservationMetadata{},
-			)
+			cidr, site, _, changed, err := ReservePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/24", "  hq-vpc  ", registry.ReservationMetadata{})
+
 			if err != nil {
 				t.Fatal(err)
 			}
 			if cidr != "10.0.0.0/24" || site != "hq-vpc" || !changed {
 				t.Fatalf("reserve = (%q, %q, %t), want (10.0.0.0/24, hq-vpc, true)", cidr, site, changed)
 			}
-			_, _, _, changed, err = led.ReserveSubnetPool(
-				ctx, contractTailnet, cidr, site, registry.ReservationMetadata{},
-			)
+			_, _, _, changed, err = ReservePool(
+				ctx, led,
+				contractTailnet, cidr, site, registry.ReservationMetadata{})
+
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -388,16 +391,18 @@ func runTicketReplay(t *testing.T, newStore NewStore) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
 			meta := registry.ReservationMetadata{Ticket: "OPS-1", Owner: "alice"}
-			first, _, firstMeta, changed, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, meta,
-			)
+			first, _, firstMeta, changed, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, meta)
+
 			if err != nil || !changed {
 				t.Fatalf("first = (%q, changed=%t, err=%v), want a fresh block", first, changed, err)
 			}
-			second, site, secondMeta, changed, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil,
-				registry.ReservationMetadata{Ticket: "OPS-1", Description: "retry"},
-			)
+			second, site, secondMeta, changed, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil,
+				registry.ReservationMetadata{Ticket: "OPS-1", Description: "retry"})
+
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -409,15 +414,17 @@ func runTicketReplay(t *testing.T, newStore NewStore) {
 		t.Run("without a ticket allocates again", func(t *testing.T) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
-			first, _, _, _, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, registry.ReservationMetadata{},
-			)
+			first, _, _, _, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, registry.ReservationMetadata{})
+
 			if err != nil {
 				t.Fatal(err)
 			}
-			second, _, _, changed, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, registry.ReservationMetadata{},
-			)
+			second, _, _, changed, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, "hq-vpc", nil, registry.ReservationMetadata{})
+
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -425,61 +432,71 @@ func runTicketReplay(t *testing.T, newStore NewStore) {
 				t.Errorf("second = (%q, changed=%t), want a block other than %q", second, changed, first)
 			}
 		})
-		cases := []struct {
-			name string
-			seed []struct{ cidr, site, ticket string }
-			site string
-			want string
-		}{
-			{
-				name: "same ticket under another site is not a replay",
-				seed: []struct{ cidr, site, ticket string }{{"10.0.1.0/24", "hq-vpc", "OPS-1"}},
-				site: "branch", want: "10.0.0.0/24",
+		runTicketMatching(t, newStore)
+	})
+}
+
+// runTicketMatching covers which stored reservations a ticket replays.
+//
+//nolint:goconst,mnd // reservation fixtures repeat identities and prefix lengths
+func runTicketMatching(t *testing.T, newStore NewStore) {
+	t.Helper()
+	ctx := context.Background()
+	cases := []struct {
+		name string
+		seed []struct{ cidr, site, ticket string }
+		site string
+		want string
+	}{
+		{
+			name: "same ticket under another site is not a replay",
+			seed: []struct{ cidr, site, ticket string }{{"10.0.1.0/24", "hq-vpc", "OPS-1"}},
+			site: "branch", want: "10.0.0.0/24",
+		},
+		{
+			name: "same ticket outside the pool is not a replay",
+			seed: []struct{ cidr, site, ticket string }{{"192.168.0.0/24", "hq-vpc", "OPS-1"}},
+			site: "hq-vpc", want: "10.0.0.0/24",
+		},
+		{
+			name: "lowest matching block wins",
+			seed: []struct{ cidr, site, ticket string }{
+				{"10.0.9.0/24", "hq-vpc", "OPS-1"},
+				{"10.0.3.0/24", "hq-vpc", "OPS-1"},
 			},
-			{
-				name: "same ticket outside the pool is not a replay",
-				seed: []struct{ cidr, site, ticket string }{{"192.168.0.0/24", "hq-vpc", "OPS-1"}},
-				site: "hq-vpc", want: "10.0.0.0/24",
-			},
-			{
-				name: "lowest matching block wins",
-				seed: []struct{ cidr, site, ticket string }{
-					{"10.0.9.0/24", "hq-vpc", "OPS-1"},
-					{"10.0.3.0/24", "hq-vpc", "OPS-1"},
-				},
-				site: "hq-vpc", want: "10.0.3.0/24",
-			},
-			{
-				name: "an IPv4-mapped spelling is inside an IPv4 pool",
-				seed: []struct{ cidr, site, ticket string }{{"::ffff:10.0.3.0/120", "hq-vpc", "OPS-1"}},
-				site: "hq-vpc", want: "::ffff:10.0.3.0/120",
-			},
-		}
-		for _, tc := range cases {
-			t.Run(tc.name, func(t *testing.T) {
-				t.Parallel()
-				led := ledgerFor(t, newStore)
-				for _, seed := range tc.seed {
-					if _, _, _, _, err := led.ReserveSubnetPool(
-						ctx, contractTailnet, seed.cidr, seed.site,
-						registry.ReservationMetadata{Ticket: seed.ticket},
-					); err != nil {
-						t.Fatal(err)
-					}
-				}
-				got, _, _, _, err := led.AllocateSubnetPool(
-					ctx, contractTailnet, "10.0.0.0/16", 24, tc.site, nil,
-					registry.ReservationMetadata{Ticket: "OPS-1"},
-				)
-				if err != nil {
+			site: "hq-vpc", want: "10.0.3.0/24",
+		},
+		{
+			name: "an IPv4-mapped spelling is inside an IPv4 pool",
+			seed: []struct{ cidr, site, ticket string }{{"::ffff:10.0.3.0/120", "hq-vpc", "OPS-1"}},
+			site: "hq-vpc", want: "::ffff:10.0.3.0/120",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			led := ledgerFor(t, newStore)
+			for _, seed := range tc.seed {
+				if _, _, _, _, err := ReservePool(
+					ctx, led,
+					contractTailnet, seed.cidr, seed.site,
+					registry.ReservationMetadata{Ticket: seed.ticket}); err != nil {
 					t.Fatal(err)
 				}
-				if got != tc.want {
-					t.Errorf("allocated %s, want %s", got, tc.want)
-				}
-			})
-		}
-	})
+			}
+			got, _, _, _, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, tc.site, nil,
+				registry.ReservationMetadata{Ticket: "OPS-1"})
+
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Errorf("allocated %s, want %s", got, tc.want)
+			}
+		})
+	}
 }
 
 //nolint:gocognit,goconst,mnd // reservation fixtures repeat identities and prefix lengths
@@ -490,9 +507,10 @@ func runNextFree(t *testing.T, newStore NewStore) {
 		t.Run("first child", func(t *testing.T) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
-			cidr, site, _, changed, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/16", 24, "  hq-vpc  ", nil, registry.ReservationMetadata{},
-			)
+			cidr, site, _, changed, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, "  hq-vpc  ", nil, registry.ReservationMetadata{})
+
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -513,9 +531,10 @@ func runNextFree(t *testing.T, newStore NewStore) {
 		for _, tc := range normalize {
 			t.Run(tc.name, func(t *testing.T) {
 				t.Parallel()
-				got, _, _, _, err := ledgerFor(t, newStore).AllocateSubnetPool(
-					ctx, contractTailnet, tc.pool, tc.size, "hq-vpc", nil, registry.ReservationMetadata{},
-				)
+				got, _, _, _, err := AllocatePool(
+					ctx, ledgerFor(t, newStore),
+					contractTailnet, tc.pool, tc.size, "hq-vpc", nil, registry.ReservationMetadata{})
+
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -527,15 +546,16 @@ func runNextFree(t *testing.T, newStore NewStore) {
 		t.Run("skips registry and live exclusions", func(t *testing.T) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
-			if _, _, _, _, err := led.ReserveSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/24", "branch", registry.ReservationMetadata{},
-			); err != nil {
+			if _, _, _, _, err := ReservePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/24", "branch", registry.ReservationMetadata{}); err != nil {
 				t.Fatal(err)
 			}
-			cidr, _, _, _, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/16", 24, "hq-vpc",
-				[]string{"10.0.1.0/24"}, registry.ReservationMetadata{},
-			)
+			cidr, _, _, _, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/16", 24, "hq-vpc",
+				[]string{"10.0.1.0/24"}, registry.ReservationMetadata{})
+
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -546,15 +566,16 @@ func runNextFree(t *testing.T, newStore NewStore) {
 		t.Run("exhaustion", func(t *testing.T) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
-			if _, _, _, _, err := led.ReserveSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/25", "hq-vpc", registry.ReservationMetadata{},
-			); err != nil {
+			if _, _, _, _, err := ReservePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/25", "hq-vpc", registry.ReservationMetadata{}); err != nil {
 				t.Fatal(err)
 			}
-			_, _, _, _, err := led.AllocateSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/24", 25, "branch",
-				[]string{"10.0.0.128/25"}, registry.ReservationMetadata{},
-			)
+			_, _, _, _, err := AllocatePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/24", 25, "branch",
+				[]string{"10.0.0.128/25"}, registry.ReservationMetadata{})
+
 			exhausted, ok := errors.AsType[*registry.SubnetPoolExhaustedError](err)
 			if !ok {
 				t.Fatalf("error = %v, want *SubnetPoolExhaustedError", err)
@@ -565,7 +586,7 @@ func runNextFree(t *testing.T, newStore NewStore) {
 			if got, want := err.Error(), "no free /25 block in 10.0.0.0/24"; got != want {
 				t.Errorf("Error() = %q, want %q", got, want)
 			}
-			entries, listErr := led.ListSubnetPools(ctx, contractTailnet)
+			entries, listErr := led.ListSubnetPools(ctx, contractTailnet, registry.SpaceRef{})
 			if listErr != nil {
 				t.Fatal(listErr)
 			}
@@ -621,14 +642,14 @@ func runMappedExclusions(t *testing.T, newStore NewStore) {
 				t.Parallel()
 				led := ledgerFor(t, newStore)
 				for _, cidr := range tc.reserved {
-					if _, _, _, _, err := led.ReserveSubnetPool(
-						t.Context(), contractTailnet, cidr, "hq-vpc", registry.ReservationMetadata{},
+					if _, _, _, _, err := ReservePool(
+						t.Context(), led, contractTailnet, cidr, "hq-vpc", registry.ReservationMetadata{},
 					); err != nil {
 						t.Fatal(err)
 					}
 				}
-				got, _, _, _, err := led.AllocateSubnetPool(
-					t.Context(), contractTailnet, tc.pool, tc.size, site, tc.live, registry.ReservationMetadata{},
+				got, _, _, _, err := AllocatePool(
+					t.Context(), led, contractTailnet, tc.pool, tc.size, site, tc.live, registry.ReservationMetadata{},
 				)
 				if tc.want == "" {
 					if _, exhausted := errors.AsType[*registry.SubnetPoolExhaustedError](err); !exhausted {
@@ -677,13 +698,13 @@ func runListOrdering(t *testing.T, newStore NewStore) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
 			for _, cidr := range []string{"192.168.0.0/16", "10.0.2.0/24", "10.0.1.0/24", "2001:db8::/48"} {
-				if _, _, _, _, err := led.ReserveSubnetPool(
-					ctx, contractTailnet, cidr, "hq-vpc", registry.ReservationMetadata{},
-				); err != nil {
+				if _, _, _, _, err := ReservePool(
+					ctx, led,
+					contractTailnet, cidr, "hq-vpc", registry.ReservationMetadata{}); err != nil {
 					t.Fatal(err)
 				}
 			}
-			entries, err := led.ListSubnetPools(ctx, contractTailnet)
+			entries, err := led.ListSubnetPools(ctx, contractTailnet, registry.SpaceRef{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -815,19 +836,19 @@ func runReleases(t *testing.T, newStore NewStore) {
 		t.Run("subnet pool removes an entry and an absent CIDR is a no-op", func(t *testing.T) {
 			t.Parallel()
 			led := ledgerFor(t, newStore)
-			if _, _, _, _, err := led.ReserveSubnetPool(
-				ctx, contractTailnet, "10.0.0.0/24", "hq-vpc", registry.ReservationMetadata{},
-			); err != nil {
+			if _, _, _, _, err := ReservePool(
+				ctx, led,
+				contractTailnet, "10.0.0.0/24", "hq-vpc", registry.ReservationMetadata{}); err != nil {
 				t.Fatal(err)
 			}
-			cidr, changed, err := led.ReleaseSubnetPool(ctx, contractTailnet, "10.0.0.0/24")
+			cidr, changed, err := led.ReleaseSubnetPool(ctx, contractTailnet, registry.SpaceRef{}, "10.0.0.0/24")
 			if err != nil {
 				t.Fatal(err)
 			}
 			if cidr != "10.0.0.0/24" || !changed {
 				t.Errorf("release = (%q, %t), want (10.0.0.0/24, true)", cidr, changed)
 			}
-			_, changed, err = led.ReleaseSubnetPool(ctx, contractTailnet, "10.0.0.0/24")
+			_, changed, err = led.ReleaseSubnetPool(ctx, contractTailnet, registry.SpaceRef{}, "10.0.0.0/24")
 			if err != nil {
 				t.Fatal(err)
 			}

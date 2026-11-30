@@ -26,6 +26,7 @@ const (
 func packageRoles() map[string]string {
 	return map[string]string{
 		"gen/ipam":             roleShared,
+		"internal/addrplan":    roleShared,
 		"internal/diagnostics": roleShared,
 		"internal/registry":    roleShared,
 

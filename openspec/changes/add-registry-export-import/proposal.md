@@ -9,13 +9,15 @@ Teams that run `check-policy` offline in CI also need a canonical registry
 document they can commit, wherever the reservations actually live.
 
 **Prerequisites:** `refactor-registry-store`, for its `Store` contract (atomic
-`Update`, read-your-writes) and `Ledger` rules, and `add-sqlite-store`, for
+`Update`, read-your-writes) and `Ledger` rules, `add-sqlite-store`, for
 the `registry` command group, the `--registry` selector, and the audit events
-an import records.
+an import records, and `add-address-spaces`, for tenants, address spaces, site
+mappings, and pool usage, which the document carries.
 
 ## What Changes
 
-- Add `tsipam registry export`: writes the selected tailnet's reservations as
+- Add `tsipam registry export`: writes the selected tailnet's reservations,
+  including tenants, their address spaces, site mappings, and pool usage, as
   canonical, deterministic HuJSON to stdout or `--output <file>`. The output
   loads with the existing registry loader and round-trips byte for byte.
 - Add `tsipam registry import <file|->`: applies a HuJSON registry document
@@ -29,14 +31,16 @@ an import records.
   would be refused.
 - Import reports the HuJSON-only content it does not carry over: comments
   and non-canonical key spellings are reported and dropped. Unknown
-  top-level keys refuse the import unless `--drop-unknown` is given.
+  top-level keys refuse the import unless `--drop-unknown` is given. Case
+  variants of tenant or space names, and site IDs mapped elsewhere, are
+  conflicts.
 - Both commands use the existing `--registry`, `--registry-dir`, and
   `--tailnet` selection, the JSON envelope, exit codes, and sanitization, and
   go through the goa service like every registry command. The service
   exchanges structured reservations, and the CLI renders and parses HuJSON, so
   the commands work the same against every backend.
 - An import into a SQLite registry records one `import` audit event per
-  changed reservation.
+  changed entry, of any kind.
 - Document moving an existing HuJSON registry into SQLite and back.
 - Extend `tsipam -schema` and the reference docs to cover both commands.
 

@@ -65,7 +65,7 @@
       `/cap/` segment, not the `tailscale.com` domain or a subdomain),
       decode each value of the configured capability on its own with
       `tailcfg.UnmarshalCapJSON` and count the ones that fail, then evaluate
-      actions, `admin`, implied `read`, and `tailnets`/`sites`/`services`
+      actions, `admin`, implied `read`, and `tailnets`/`tenants`/`sites`/`services`
       globs; verify with table-driven tests covering every scenario in
       `specs/authorization/spec.md`, including a malformed value granting
       nothing while a valid value beside it still grants, and name

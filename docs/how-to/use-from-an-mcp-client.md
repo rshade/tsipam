@@ -9,8 +9,8 @@ Protocol client on the same machine, over stdin and stdout.
 The server gives the client the authority you already have in a shell:
 
 - It can read any registry directory and policy file your user can read.
-- It can write registries. Reserve and allocate need no approval; a release
-  needs `yes` in that call.
+- It can write registries. Reserve, map, and allocate need no approval; a release
+  or unmap needs `yes` in that call.
 - It can read devices and Services when `TAILSCALE_TAILNET` and credentials are
   in its environment. Leave them out to keep it offline.
 
@@ -49,22 +49,28 @@ tsipam __schema --as=mcp | jq -r '.tools[].name'
 ```
 
 Every leaf command except `check` is a tool, named by its path with hyphens:
-`tsipam-site-id-reserve`, `tsipam-calc-split`, `tsipam-plan`, and so on. Each
+`tsipam-site-id-reserve`, `tsipam-calc-split`, `tsipam-plan`, and so on. The
+tenant and space commands are tools too, as in `tsipam-tenant-reserve`,
+`tsipam-space-list`, and `tsipam-space-map`. Each
 tool's arguments are the command's flags, so a value you would type by position
 has a name: `id`, `site`, `cidr`, `pool`, `address`, `service`, `port`, `device`,
-or `policy-file`. See
+`policy-file`, `name` (for a tenant), `space`, or `site-id` (for a space
+mapping). See
 [inputs by position or by flag](../../README.md#inputs-by-position-or-by-flag).
 
 Pass `registry-dir`, or `registry` for a
 [SQLite registry](../reference/registry-backends.md), and `tailnet` in each call
 that uses the registry. Without one of the first two the server uses its own
 `TSIPAM_REGISTRY`, then the directory the client started it in, which is rarely
-the one you want.
+the one you want. Name a tenant with `tenant` and a space with `space`. A named
+tenant needs a `space`, as on the command line.
 
-The tools carry the standard hints. The lists, `plan`, `check-policy`,
-`registry history`, and the calculations are read-only. Reserve and release are marked destructive: a repeat
-reserve can replace a reservation's metadata. Allocate is not, because it only
-adds.
+The tools carry the standard hints, which follow each command's side-effect
+class. The lists, `plan`, `check-policy`, `registry history`, and the
+calculations are read-only. `tenant reserve`, `space reserve`, `space map`,
+`tenant release`, `space release`, and `space unmap` are destructive, because
+each may change or remove state. A repeat reserve can replace a reservation's
+metadata. `subnet allocate` is not destructive, because it only adds.
 
 ### Why `check` is absent
 
@@ -101,7 +107,7 @@ beside `yes`:
 { "id": "1", "registry-dir": "/etc/tsipam", "tailnet": "production", "dry-run": true }
 ```
 
-A release without `yes: true` fails with `confirmation_required`. The server
+A release or unmap without `yes: true` fails with `confirmation_required`. The server
 never prompts and never supplies approval, and approval does not carry over: each
 release needs its own `yes`. Configure the client to ask you before it calls a
 tool marked destructive, because the client is what decides whether you see the

@@ -32,6 +32,9 @@ Redacted, on stdout and stderr alike:
 
 - Tailnet names and registry aliases
 - Site labels, service identities, reservation owners
+- Tenant and space names. The default tenant's name, `default`, stays visible.
+- The site and CIDR in a 4via6 label, and its via route. The label keeps its
+  `4via6:<site-id>:` prefix, so a reader can still see which site ID it is.
 - Device names, addresses, advertised routes, enabled routes, users, and hostnames
 - Reserved subnet CIDRs, reserved service addresses
 - Registry URLs, directories, and database paths in error messages
@@ -45,7 +48,9 @@ OS, `authorized`, and `ephemeral` stay visible at both levels.
 
 Left as they are:
 
-- Numeric site IDs and UDP port numbers
+- Numeric site IDs and UDP port numbers, including the decimal ID in a space
+  mapping
+- Usage values such as `external`, and the state of each row
 - `description`, `ticket`, and `reserved_at`
 - States, counts, exit codes, and field names
 - Output from `calc info`, `calc split`, and positional `calc aggregate`,

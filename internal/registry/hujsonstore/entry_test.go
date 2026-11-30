@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/registry/storetest"
 )
 
 // TestLoadRejectsControlCharactersInStoredMetadata is the regression test for
@@ -36,7 +37,7 @@ func TestLoadRejectsControlCharactersInStoredMetadata(t *testing.T) {
 			name:    "subnet pool description",
 			content: `{"subnetPools":{"10.0.0.0/24":{"site":"hq","description":"bad\u0007desc"}}}` + "\n",
 			list: func(path string) error {
-				_, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+				_, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 				return err
 			},
 		},
@@ -272,11 +273,13 @@ func TestReserveSubnetPoolWithMetadataListsAndPreservesComment(t *testing.T) {
 		t.Fatalf("seeding fixture: %v", err)
 	}
 
-	_, _, metadata, changed, err := ledgerAt(
-		path,
-	).ReserveSubnetPool(regCtx(), registryTailnet, "10.0.1.0/24", "branch-office",
-		registry.ReservationMetadata{Owner: "carol", Ticket: "OPS-3"},
-	)
+	_, _, metadata, changed, err := storetest.ReservePool(
+
+		regCtx(), ledgerAt(
+			path,
+		), registryTailnet, "10.0.1.0/24", "branch-office",
+		registry.ReservationMetadata{Owner: "carol", Ticket: "OPS-3"})
+
 	if err != nil {
 		t.Fatalf("ReserveSubnetPool: %v", err)
 	}
@@ -296,7 +299,7 @@ func TestReserveSubnetPoolWithMetadataListsAndPreservesComment(t *testing.T) {
 		t.Errorf("registry after a metadata reserve = %q, want the hand-written comment preserved", got)
 	}
 
-	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet)
+	entries, err := ledgerAt(path).ListSubnetPools(regCtx(), registryTailnet, registry.SpaceRef{})
 	if err != nil {
 		t.Fatalf("ListSubnetPools: %v", err)
 	}

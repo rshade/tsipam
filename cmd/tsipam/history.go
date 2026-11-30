@@ -28,6 +28,8 @@ const (
 // eventOutput is one audit event. Before, After, and Actor are null rather
 // than omitted when absent, so a reader can tell "no value" from "not given".
 type eventOutput struct {
+	scopeOutput
+
 	At     string            `json:"at"`
 	Action string            `json:"action"`
 	Kind   string            `json:"kind"`
@@ -42,6 +44,7 @@ type eventValueOutput struct {
 	reservationMetadataOutput
 
 	Target string `json:"target"`
+	Usage  string `json:"usage,omitempty"`
 }
 
 type historyFlags struct {
@@ -72,7 +75,8 @@ func newRegistryHistoryCommand(state *commandState) *cobra.Command {
 			"recorded with its value before and after. Events are never edited or deleted.\n" +
 			"A file registry keeps no history here; its history lives in version control.\n" +
 			"Human output is one tab-separated line per event: time, action, kind, key, site,\n" +
-			"before, after, actor. A column with no value is \"-\"; a local command has no actor.",
+			"before, after, actor, then tenant=<name> and space=<name> only when the event has\n" +
+			"them. A column with no value is \"-\"; a local command has no actor.",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -82,7 +86,7 @@ func newRegistryHistoryCommand(state *commandState) *cobra.Command {
 	bindInputs(cmd)
 	flags := cmd.Flags()
 	flags.StringVar(&filter.kind, "kind", "",
-		"keep only one kind: site_id, subnet_pool, service_address, or udp_port")
+		"keep only one kind: site_id, subnet_pool, service_address, udp_port, tenant, address_space, or site_mapping")
 	flags.StringVar(&filter.key, "key", "", "keep only events of this canonical key")
 	flags.StringVar(&filter.since, "since", "", "keep only events at or after this RFC 3339 time")
 	flags.IntVar(&filter.limit, "limit", registry.DefaultHistoryLimit, "most events to list, at least 1")
@@ -99,6 +103,7 @@ func executeHistory(cmd *cobra.Command, state *commandState, filter historyFlags
 	if networkKey(filter.key) {
 		registerSweepValue(outputSanitizer, networkKind(filter.key), filter.key)
 	}
+	registerScopeKey(outputSanitizer, filter.kind, filter.key)
 	payload, err := filter.payload(tailnet)
 	if err != nil {
 		return err
@@ -144,7 +149,8 @@ func historyEnvelope(tailnet string, events []*ipam.RegistryEvent) *outputEnvelo
 	entries := make([]eventOutput, len(events))
 	for i, event := range events {
 		entries[i] = eventOutput{
-			At: event.At, Action: event.Action, Kind: event.Kind, Key: event.Key,
+			scopeOutput: scopeFrom(event.Tenant, event.Space),
+			At:          event.At, Action: event.Action, Kind: event.Kind, Key: event.Key,
 			Site: stringValue(event.Site), Actor: event.Actor,
 			Before: eventValueFrom(event.Before), After: eventValueFrom(event.After),
 		}
@@ -162,6 +168,7 @@ func eventValueFrom(value *ipam.RegistryEventValue) *eventValueOutput {
 	}
 	return &eventValueOutput{
 		Target: value.Target,
+		Usage:  stringValue(value.Usage),
 		reservationMetadataOutput: metadataOutputFrom(
 			value.Owner, value.Description, value.Ticket, value.ReservedAt,
 		),
@@ -186,6 +193,7 @@ func renderEvents(writer io.Writer, events []eventOutput) error {
 				columns[i] = absentColumn
 			}
 		}
+		columns = append(columns, scopeColumns(event.scopeOutput)...)
 		if _, err := fmt.Fprintln(writer, strings.Join(columns, "\t")); err != nil {
 			return err
 		}
@@ -193,19 +201,55 @@ func renderEvents(writer io.Writer, events []eventOutput) error {
 	return nil
 }
 
+// human joins the value's non-empty parts. A tenant or space has no target,
+// so its value is its metadata alone, and "" (rendered as "-") when it has none.
 func (v *eventValueOutput) human() string {
 	if v == nil {
 		return ""
 	}
-	if !v.hasMetadata() {
-		return v.Target
+	var parts []string
+	if v.Target != "" {
+		parts = append(parts, v.Target)
 	}
-	return v.Target + " " + v.formatMetadata()
+	if v.Usage != "" {
+		parts = append(parts, "usage="+v.Usage)
+	}
+	if v.hasMetadata() {
+		parts = append(parts, v.formatMetadata())
+	}
+	return strings.Join(parts, " ")
+}
+
+// scopeColumns are the tenant and space columns of an event inside a named
+// tenant or space. They are absent otherwise, so an event in the default
+// tenant's tailnet space keeps its line.
+func scopeColumns(scope scopeOutput) []string {
+	var columns []string
+	if scope.Tenant != "" {
+		columns = append(columns, "tenant="+scope.Tenant)
+	}
+	if scope.Space != "" {
+		columns = append(columns, "space="+scope.Space)
+	}
+	return columns
+}
+
+// registerScopeKey registers a --key that --kind says names a tenant or space.
+// Without --kind the name could be either, and registering it as the wrong one
+// would give it a placeholder that no other output uses.
+func registerScopeKey(output *sanitize.Sanitizer, kind, key string) {
+	switch kind {
+	case registry.MapTenants.String():
+		scopeFlags{tenant: key}.register(output)
+	case registry.MapAddressSpaces.String():
+		scopeFlags{space: key}.register(output)
+	}
 }
 
 // eventKinds returns the sanitizer kinds of an event's key and target. An
 // empty key kind leaves the key visible: site IDs and port numbers are not
-// identity in any list output either.
+// identity in any list output either. A site mapping's key is a site ID, and
+// its target is the bound site.
 func eventKinds(kind string) (string, string) {
 	switch kind {
 	case registry.MapSubnetPools.String():
@@ -214,6 +258,10 @@ func eventKinds(kind string) (string, string) {
 		return kindIP, kindService
 	case registry.MapUDPPorts.String():
 		return "", kindHostname
+	case registry.MapTenants.String():
+		return kindTenant, ""
+	case registry.MapAddressSpaces.String():
+		return kindSpace, ""
 	default:
 		return "", kindSite
 	}
@@ -241,9 +289,13 @@ func sanitizeEvents(events *[]eventOutput, output *sanitize.Sanitizer) *[]eventO
 
 func sanitizeEvent(event eventOutput, output *sanitize.Sanitizer) eventOutput {
 	keyKind, targetKind := eventKinds(event.Kind)
-	if keyKind != "" {
+	switch {
+	case event.Kind == registry.MapTenants.String():
+		event.Key = sanitizeTenant(event.Key, output)
+	case keyKind != "":
 		event.Key = output.Value(keyKind, event.Key)
 	}
+	event.scopeOutput = event.scopeOutput.sanitized(output)
 	event.Site = output.Value(kindSite, event.Site)
 	event.Before = sanitizeEventValue(event.Before, targetKind, output)
 	event.After = sanitizeEventValue(event.After, targetKind, output)
@@ -260,6 +312,7 @@ func sanitizeEventValue(value *eventValueOutput, targetKind string, output *sani
 	}
 	return &eventValueOutput{
 		Target:                    output.Value(targetKind, value.Target),
+		Usage:                     value.Usage,
 		reservationMetadataOutput: sanitizeMetadata(value.reservationMetadataOutput, output),
 	}
 }

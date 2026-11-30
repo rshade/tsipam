@@ -149,6 +149,31 @@ func classifyCases() []classifyCase {
 	}
 }
 
+// A refusal by a tenant, space, or mapping command has its own remedy; the
+// reserve-style hint would send the caller to release the wrong thing.
+func TestCollisionFixNamesTheRemedy(t *testing.T) {
+	t.Parallel()
+	for path, want := range map[string]string{
+		commandSiteIDReserve: "release the site ID first",
+		commandSiteIDRelease: "unmap the site ID from every space",
+		commandTenantReserve: "use the existing tenant name",
+		commandTenantRelease: "release the tenant's spaces first",
+		commandSpaceReserve:  "use the existing space name",
+		commandSpaceRelease:  "release the space's pools and unmap its site IDs first",
+		commandSpaceMap:      "unmap the site ID from the space that maps it",
+	} {
+		group, leaf, _ := strings.Cut(path, " ")
+		root := &cobra.Command{Use: toolName}
+		parent := &cobra.Command{Use: group}
+		command := &cobra.Command{Use: leaf}
+		parent.AddCommand(command)
+		root.AddCommand(parent)
+		if got := collisionFix(command); !strings.Contains(got, want) {
+			t.Errorf("%s: fix = %q, want it to contain %q", path, got, want)
+		}
+	}
+}
+
 // boundaryCommand is "tsipam site-id reserve", enough tree for toAxError.
 func boundaryCommand(ctx context.Context) *cobra.Command {
 	root := &cobra.Command{Use: toolName}

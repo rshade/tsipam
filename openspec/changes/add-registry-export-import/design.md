@@ -3,8 +3,8 @@
 ## Context
 
 See `proposal.md` for motivation and `specs/registry-transfer/spec.md` for
-the behavior. This change assumes `refactor-registry-store` and
-`add-sqlite-store` have landed:
+the behavior. This change assumes `refactor-registry-store`,
+`add-sqlite-store`, and `add-address-spaces` have landed:
 
 - `registry.Store` runs `View` and `Update` transactions. `Update` is
   serialized per tailnet, atomic when `fn` fails, and gives read-your-writes.
@@ -50,9 +50,12 @@ the behavior. This change assumes `refactor-registry-store` and
 Two new goa methods:
 
 - `export_registry(tailnet)` returns `RegistryContents`: arrays of the
-  existing `SiteIDReservation`, `SubnetPoolReservation`,
-  `ServiceAddressReservation`, and `UDPPortReservation` types, in list
-  order. `GET /tailnet/{tailnet}/ipam/export`.
+  existing `SiteIDReservation`, `ServiceAddressReservation`, and
+  `UDPPortReservation` types, and of the new `TenantReservation`,
+  `AddressSpaceReservation`, and `SiteMappingReservation` types, in list
+  order. `SubnetPoolReservation` gains `tenant`, `space`, and `usage`, which
+  are absent for the default space and for `routed`. `GET
+  /tailnet/{tailnet}/ipam/export`.
 - `import_registry(tailnet, contents, merge, plan)` returns `ImportReport`.
   `POST /tailnet/{tailnet}/ipam/import`. Errors: `invalid_input` (400) and a
   new `import_refused` (409).
@@ -71,10 +74,16 @@ source.
 `hujsonstore.RenderDocument(contents)` starts from `{}\n` and applies one
 `hujsonedit.PatchAdd` per entry, in list order, through `PatchBytes`.
 Entries without metadata use the bare string form, and empty maps are never
-created. The output is therefore exactly what the file store would write if
-the same reservations were made one by one into a fresh file: same tab
-indentation and trailing commas. It also loads with the existing loader by
-construction.
+created. Default-space pools go to the top-level `subnetPools`. Named spaces
+go under `tenants`, which the writer orders as D1 lays them out: tenant, then
+its `addressSpaces`, then each space's `sites` and `subnetPools`. The output is
+therefore exactly what the file store would write if the same reservations
+were made one by one into a fresh file: same tab indentation and trailing
+commas. It also loads with the existing loader by construction.
+
+A tenant with neither metadata nor spaces is written as `{}`. The loader accepts
+that form (`PutTenant` in `hujsonstore` writes it, and `loadTenant` reads it), so
+the tenant survives a round trip.
 
 A task verifies that `hujson` appends added object members in insertion
 order. If it does not, rendering builds the `hujson.Value` tree directly and
@@ -82,14 +91,18 @@ formats it once.
 
 ### Parsing the source reports what it drops
 
-`hujsonstore.ParseSourceDocument(bytes)` applies the full loader with all
-four maps required. It returns `RegistryContents` plus a `Dropped` value:
+`hujsonstore.ParseSourceDocument(bytes)` applies the full loader. Every top-level
+map is optional, `tenants` included, and each map that is present is validated,
+with each tenant checked by the loader's own rules. It returns `RegistryContents`
+plus a `Dropped` value:
 
 - `Comments`: whether any comment appears in the parsed tree's whitespace
   segments.
 - `RawKeys`: each `{kind, raw, canonical}` where the on-file key differs
-  from its canonical form, read from the loader's raw-key maps.
-- `UnknownKeys`: top-level member names other than the four known keys.
+  from its canonical form, read from the loader's raw-key maps, including
+  tenant, space, and mapping keys.
+- `UnknownKeys`: top-level member names other than the five known keys,
+  `siteIDs`, `subnetPools`, `tenants`, `serviceAddresses`, and `udpPorts`.
 
 The CLI decides the `unknown_keys` refusal before calling the service, so
 no source with unknown keys ever reaches a store without `--drop-unknown`.
@@ -99,25 +112,39 @@ then sets `refusal` to `unknown_keys`.
 ### One planning function, run inside the transaction
 
 `registry.planImport(current Snapshot, source RegistryContents, merge bool)
-(ImportReport, error)` is pure. It walks source entries in kind order (site
-IDs, subnet pools, service addresses, UDP ports), then list order. It
-classifies each entry with the same checks `reserve` uses (collision, and
-`validateSubnetPoolOverlap` for pools) against the current state plus the
-entries already accepted earlier in the walk. That catches a source pool
-overlapping a target pool held by another site, even though the source
-itself validated.
+(ImportReport, error)` is pure. It walks source entries in this order: site
+IDs, tenants, address spaces, site mappings, subnet pools, service addresses,
+UDP ports, each in list order. Containers come before their contents: a space
+after its tenant, a mapping after its site ID and space, and a pool after its
+space. Each entry is classified against the current state plus the entries
+already accepted earlier in the walk, so a pool sees the space accepted just
+before it. The checks are the ones `reserve` uses, scoped to the entry's tenant
+and space: collision, and `validateSubnetPoolOverlap` for pools. That catches a
+source pool overlapping a target pool held by another site, even though the
+source itself validated.
 
-- `Ledger.PlanImport` runs it in a `View`. A missing registry is treated as
-  empty rather than as `ErrNotFound`.
-- `Ledger.Import` runs it in an `Update` with `CreateIfMissing`, all four
-  maps required, `Action` `import`, and `Now` from the ledger's clock. If the
-  report has any refusal, the ledger returns
-  `*registry.ImportRefusedError` before any `Put`. Otherwise it applies
-  `add` and `update` entries with `Put*`. A commit failure is wrapped as
-  `importing registry: ...`.
+Classification also refuses these as `conflict`, which the reserve commands
+already refuse:
 
-`sqlitestore` records one event per `Put*`, so a changed entry gets exactly
-one `import` event, and an `unchanged` entry, a plan, or a refusal gets none.
+- a tenant or space name that differs from a held name only in case;
+- a site ID mapped to another space or site, in the target or earlier in the
+  walk;
+- a mapping whose site ID is not reserved by the time it is reached.
+
+`Ledger.PlanImport` runs it in a `View`. A missing registry is treated as
+empty rather than as `ErrNotFound`.
+
+`Ledger.Import` runs it in an `Update` with `CreateIfMissing`, every present map
+validated (`MapTenants` included), `Action` `import`, and `Now` from the
+ledger's clock. If the report has any refusal, the ledger returns
+`*registry.ImportRefusedError` before any `Put`. Otherwise it applies `add` and
+`update` entries with `Put*`. A commit failure is wrapped as
+`importing registry: ...`.
+
+`sqlitestore` records one event per `Put*`, so a changed entry of any kind gets
+exactly one `import` event, and an `unchanged` entry, a plan, or a refusal gets
+none. An imported site mapping records `import`; `map` and `unmap` stay with
+`space map` and `space unmap`.
 
 Because the real import re-plans inside its own transaction, a plan is
 advisory: a reservation made between `--plan` and the import can still
@@ -128,9 +155,11 @@ for live state.
 
 Import calls `normalizeMetadata` on each source entry (so `reservedAt` is
 validated and normalized to UTC), but not `resolveReservationEntry`, so no
-`reservedAt` is auto-stamped. For an `update` in merge mode the existing
-`mergeMetadataInto` applies: supplied fields overwrite, absent ones keep
-their stored value, matching the metadata spec.
+`reservedAt` is auto-stamped. This holds for tenants and spaces too. For an
+`update` in merge mode the existing `mergeMetadataInto` applies: supplied
+fields overwrite, absent ones keep their stored value, matching the metadata
+spec. A pool's `usage` is copied the same way, and an external pool keeps
+`usage` `external` through a merge.
 
 ### Exit-code mapping
 
@@ -148,7 +177,9 @@ their stored value, matching the metadata spec.
 ### Export output handling
 
 - Human mode without `--output` writes the rendered document as the result.
-- JSON mode wraps it in the envelope with `document` and `counts`.
+- JSON mode wraps it in the envelope with `document` and `counts`. `counts`
+  adds `tenants`, `address_spaces`, and `site_mappings` to the four existing
+  keys.
 - A pipe or a redirect selects JSON, so a shell that wants the bare document
   passes `--format human`, or `--output` for a file. The examples and the
   `export | import -` scenario say so.
@@ -163,10 +194,14 @@ sweep values, like `check-policy`'s policy path.
 
 Export renders the document from sanitized `RegistryContents`. Identity
 fields are replaced with placeholders after ordering is fixed, so the order
-of entries does not reveal the original values. Import pre-registers the
-source document's values through `hujsonstore.RawEntriesFromBytes` (a bytes
-variant of `RawEntries`) before validation, so loader errors that echo
-source values are swept. The import report reuses the list commands' field
+of entries does not reveal the original values. Tenant and space names are
+identities, as D1 and the tenants spec make them, so they are replaced too.
+The placeholders for one kind must stay distinct within their scope: two
+tenants must not share one, or the document would merge them. Import
+pre-registers the source document's values through
+`hujsonstore.RawEntriesFromBytes` (a bytes variant of `RawEntries`) before
+validation, so loader errors that echo source values are swept, including
+tenant and space names. The import report reuses the list commands' field
 kinds.
 
 A sanitized export is intended for sharing, not for restoring. The
@@ -201,6 +236,11 @@ existing stderr notice that sanitization is active makes that visible.
 - [Trade-off] Refusing unknown top-level keys adds a flag most users never
   need. It prevents silently losing data written by a newer `tsipam`
   version, which the format explicitly allows.
+- [Risk] An older `tsipam` reads a document with `tenants` and treats the key
+  as unknown. It refuses the import, or with `--drop-unknown` it drops every
+  tenant and space silently. → Mitigation: the refusal names `tenants`, and
+  the how-to says to upgrade every writer before exporting from a registry
+  that holds tenants.
 
 ## Migration Plan
 
@@ -211,6 +251,10 @@ gives existing HuJSON registries their way into SQLite, and back:
 tsipam registry export --registry-dir . --output snapshot.hujson
 tsipam registry import snapshot.hujson --registry sqlite://./tsipam.db
 ```
+
+The first import into a SQLite database upgrades it to schema version 2 (D11
+of `add-address-spaces`). The how-to says to copy the database first, as the
+address-spaces migration does.
 
 No existing output changes, except that the schema catalog and exit-code
 description gain entries. Rollback is a revert.

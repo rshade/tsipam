@@ -46,8 +46,8 @@ selected space of the selected registry tailnet, regardless of owning site or
 usage, or any same-family route advertised by a live device; other-family and outside-pool prefixes
 SHALL be ignored, and IPv4-mapped pools SHALL normalize exactly as
 `calc next-free` normalizes them. In a mapped space the live routes SHALL be
-the IPv4 prefixes decoded from via routes that carry the space's site ID. A
-live device read SHALL be required for the default space and for a mapped
+the IPv4 prefixes decoded from via routes that carry any site ID the space maps.
+A live device read SHALL be required for the default space and for a mapped
 space; the command SHALL refuse to allocate there without one. A space that is
 compared with no live state SHALL need no live read. The reservation SHALL carry
 the same optional metadata (`--owner`, `--description`, `--ticket`,
@@ -91,8 +91,8 @@ sanitization as `subnet reserve`.
 
 #### Scenario: A via route blocks only its own space
 
-- **WHEN** site ID 3 maps `Boston`, a live device advertises the via route for
-  site ID 3 and `10.0.0.0/24`, and an operator allocates a `/24` from
+- **WHEN** site ID 3 is mapped in `Boston`, a live device advertises the via route
+  for site ID 3 and `10.0.0.0/24`, and an operator allocates a `/24` from
   `10.0.0.0/16` in `Boston`, then in an unmapped space `Lab`
 - **THEN** `Boston` receives `10.0.1.0/24` and `Lab` receives `10.0.0.0/24`
 
@@ -170,9 +170,9 @@ versioned envelope, with an empty registry map represented as an empty array.
 
 ### Requirement: Spaces do not conflict
 
-Collision and overlap rules SHALL apply within the space selected by `--space`
-(default `tailnet`). Pools in different spaces SHALL NOT conflict, whether their
-CIDRs are equal or overlapping.
+Collision and overlap rules SHALL apply within the space selected by `--tenant`
+(default `default`) and `--space` (default `tailnet`). Pools in different spaces
+SHALL NOT conflict, whether their CIDRs are equal or overlapping.
 
 #### Scenario: The same CIDR in two spaces
 
@@ -221,12 +221,18 @@ its space exactly as a routed pool does.
 
 ### Requirement: Subnet commands select a space
 
-`subnet reserve`, `allocate`, `release`, and `list` SHALL accept `--space`.
-Results for a named space SHALL carry its name in JSON output; results for the
-default space SHALL NOT carry the field.
+`subnet reserve`, `allocate`, `release`, and `list` SHALL accept `--tenant` and
+`--space`. Results for a named space SHALL carry its name in JSON output; results
+for the default space SHALL NOT carry the field.
 
 #### Scenario: Release touches one space
 
 - **WHEN** `10.0.0.0/24` exists in `Boston` and `Chicago` and
   `subnet release 10.0.0.0/24 --space Boston --yes` runs
 - **THEN** only the `Boston` reservation is removed
+
+#### Scenario: Release touches one tenant
+
+- **WHEN** `10.0.0.0/24` exists in `corp` of `acme` and of `globex` and
+  `subnet release 10.0.0.0/24 --tenant acme --space corp --yes` runs
+- **THEN** only the `acme` reservation is removed

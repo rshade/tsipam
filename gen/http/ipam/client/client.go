@@ -28,6 +28,38 @@ type Client struct {
 	// list_history endpoint.
 	ListHistoryDoer goahttp.Doer
 
+	// ListTenants Doer is the HTTP client used to make requests to the
+	// list_tenants endpoint.
+	ListTenantsDoer goahttp.Doer
+
+	// ReserveTenant Doer is the HTTP client used to make requests to the
+	// reserve_tenant endpoint.
+	ReserveTenantDoer goahttp.Doer
+
+	// ReleaseTenant Doer is the HTTP client used to make requests to the
+	// release_tenant endpoint.
+	ReleaseTenantDoer goahttp.Doer
+
+	// ListSpaces Doer is the HTTP client used to make requests to the list_spaces
+	// endpoint.
+	ListSpacesDoer goahttp.Doer
+
+	// ReserveSpace Doer is the HTTP client used to make requests to the
+	// reserve_space endpoint.
+	ReserveSpaceDoer goahttp.Doer
+
+	// ReleaseSpace Doer is the HTTP client used to make requests to the
+	// release_space endpoint.
+	ReleaseSpaceDoer goahttp.Doer
+
+	// MapSpace Doer is the HTTP client used to make requests to the map_space
+	// endpoint.
+	MapSpaceDoer goahttp.Doer
+
+	// UnmapSpace Doer is the HTTP client used to make requests to the unmap_space
+	// endpoint.
+	UnmapSpaceDoer goahttp.Doer
+
 	// ListSiteIds Doer is the HTTP client used to make requests to the
 	// list_site_ids endpoint.
 	ListSiteIdsDoer goahttp.Doer
@@ -103,6 +135,14 @@ func NewClient(
 		PlanDoer:                  doer,
 		CheckPolicyDoer:           doer,
 		ListHistoryDoer:           doer,
+		ListTenantsDoer:           doer,
+		ReserveTenantDoer:         doer,
+		ReleaseTenantDoer:         doer,
+		ListSpacesDoer:            doer,
+		ReserveSpaceDoer:          doer,
+		ReleaseSpaceDoer:          doer,
+		MapSpaceDoer:              doer,
+		UnmapSpaceDoer:            doer,
 		ListSiteIdsDoer:           doer,
 		ReserveSiteIDDoer:         doer,
 		ReleaseSiteIDDoer:         doer,
@@ -196,6 +236,193 @@ func (c *Client) ListHistory() goa.Endpoint {
 	}
 }
 
+// ListTenants returns an endpoint that makes HTTP requests to the ipam service
+// list_tenants server.
+func (c *Client) ListTenants() goa.Endpoint {
+	var (
+		decodeResponse = DecodeListTenantsResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListTenantsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListTenantsDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "list_tenants", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ReserveTenant returns an endpoint that makes HTTP requests to the ipam
+// service reserve_tenant server.
+func (c *Client) ReserveTenant() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeReserveTenantRequest(c.encoder)
+		decodeResponse = DecodeReserveTenantResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildReserveTenantRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ReserveTenantDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "reserve_tenant", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ReleaseTenant returns an endpoint that makes HTTP requests to the ipam
+// service release_tenant server.
+func (c *Client) ReleaseTenant() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeReleaseTenantRequest(c.encoder)
+		decodeResponse = DecodeReleaseTenantResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildReleaseTenantRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ReleaseTenantDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "release_tenant", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ListSpaces returns an endpoint that makes HTTP requests to the ipam service
+// list_spaces server.
+func (c *Client) ListSpaces() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeListSpacesRequest(c.encoder)
+		decodeResponse = DecodeListSpacesResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListSpacesRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListSpacesDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "list_spaces", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ReserveSpace returns an endpoint that makes HTTP requests to the ipam
+// service reserve_space server.
+func (c *Client) ReserveSpace() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeReserveSpaceRequest(c.encoder)
+		decodeResponse = DecodeReserveSpaceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildReserveSpaceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ReserveSpaceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "reserve_space", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ReleaseSpace returns an endpoint that makes HTTP requests to the ipam
+// service release_space server.
+func (c *Client) ReleaseSpace() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeReleaseSpaceRequest(c.encoder)
+		decodeResponse = DecodeReleaseSpaceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildReleaseSpaceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ReleaseSpaceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "release_space", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// MapSpace returns an endpoint that makes HTTP requests to the ipam service
+// map_space server.
+func (c *Client) MapSpace() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeMapSpaceRequest(c.encoder)
+		decodeResponse = DecodeMapSpaceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildMapSpaceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.MapSpaceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "map_space", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UnmapSpace returns an endpoint that makes HTTP requests to the ipam service
+// unmap_space server.
+func (c *Client) UnmapSpace() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUnmapSpaceRequest(c.encoder)
+		decodeResponse = DecodeUnmapSpaceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUnmapSpaceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UnmapSpaceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "unmap_space", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
 // ListSiteIds returns an endpoint that makes HTTP requests to the ipam service
 // list_site_ids server.
 func (c *Client) ListSiteIds() goa.Endpoint {
@@ -267,10 +494,15 @@ func (c *Client) ReleaseSiteID() goa.Endpoint {
 // service list_subnet_pools server.
 func (c *Client) ListSubnetPools() goa.Endpoint {
 	var (
+		encodeRequest  = EncodeListSubnetPoolsRequest(c.encoder)
 		decodeResponse = DecodeListSubnetPoolsResponse(c.decoder, c.RestoreResponseBody)
 	)
 	return func(ctx context.Context, v any) (any, error) {
 		req, err := c.BuildListSubnetPoolsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
 		if err != nil {
 			return nil, err
 		}

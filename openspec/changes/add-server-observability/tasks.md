@@ -3,13 +3,13 @@
 ## 1. Shared foundations
 
 - [ ] 1.1 Create `internal/redact`, with the shared role in
-      `cmd/tsipam/boundary_test.go`, holding the sanitizer kind constants and
-      the reservation-field-to-kind mapping now private to
-      `cmd/tsipam/main.go`, and switch the CLI to it; verify
+      `cmd/tsipam/boundary_test.go`, holding the sanitizer kind constants,
+      including `tenant` and `space`, and the reservation-field-to-kind mapping
+      now private to `cmd/tsipam/main.go`, and switch the CLI to it; verify
       `go test ./cmd/...` passes with no golden edits and no test edits other
       than the new role
 - [ ] 1.2 Create `internal/usage` (pure), with the shared role in the boundary
-      test, so it imports no server package: root-pool detection, utilization
+      test, so it imports no server package: root-pool detection per space, utilization
       via `netipx.IPSet`, free aligned blocks per size counted by range
       arithmetic as `float64`, and the taken-set builder moved out of
       `cmd/tsipam/calc.go:nextFreeTaken`; verify table tests (nested pools,
@@ -80,27 +80,29 @@
 ## 4. Metrics
 
 - [ ] 4.1 Mount `/metrics` on the `svc:tsipam` mux, `GET`/`HEAD` only,
-      requiring `read` with alias scope `*` (extract scope evaluation from
-      the `add-serve-tsnet` middleware into a callable function if it is not
-      one yet); verify tests for granted, ungranted, and scoped callers (403
-      with no samples)
+      requiring `read` with alias scope `*` and tenant scope `*` (extract
+      scope evaluation from the `add-serve-tsnet` middleware into a callable
+      function if it is not one yet); verify tests for granted, ungranted, and
+      scoped callers, including a tenant-scoped one (403 with no samples)
 - [ ] 4.2 Implement the scrape-time collector in `internal/metrics` for the
       ten families in design.md, with server-side sanitization of identity
       labels and per-pool series dropped (one startup warning) when
-      sanitization is on without a key;
-      verify the boundary tests pass, and with
-      `client_golang/prometheus/testutil` comparisons against a fixture
+      sanitization is on without a key; verify the boundary tests pass, and
+      with `client_golang/prometheus/testutil` comparisons against a fixture
       registry for off, keyed identity, and keyless identity, including stable
-      placeholders across two collector instances
+      placeholders across two collector instances, and the same CIDR in two
+      spaces exporting two series under their own `tenant` and `space`
 - [ ] 4.3 Add `--metrics-block-size` (repeatable, default `24` and `64`) and
       free-block series only for aliases with a completed run; verify a test
       where a non-target alias exports utilization but no free blocks, and a
-      `/26` pool exports nothing at size 24
+      `/26` pool exports nothing at size 24; verify also that drift rows carry
+      `tenant` and `space`, with empty values on site ID, service, and UDP rows
 - [ ] 4.4 Write `docs/how-to/monitor-the-server.md` (grant for
       `tag:prometheus`, scrape config against
       `https://tsipam.example.ts.net/metrics`, alert rules for drift
       persisting at least two intervals, few free blocks, and a stale last
-      success, plus a cardinality note) and link it from `docs/README.md`;
+      success, plus a cardinality note that covers tenants and spaces) and link
+      it from `docs/README.md`;
       verify `mise run lint-md` passes
 
 ## 5. Web UI
@@ -108,22 +110,26 @@
 - [ ] 5.1 Create `internal/webui`, with the server role in the boundary test,
       with embedded templates and CSS, routes `/`, `/ui/{tailnet}/...`, and
       `/static/`, the security headers from design.md, `GET`/`HEAD` only, and
-      per-alias `read` checks; verify the boundary tests pass, and tests for
-      the CSP containing `script-src 'none'`, frame refusal, 405 on `POST`,
-      and 403 for ungranted callers
+      per-alias and per-tenant `read` checks; verify the boundary tests pass,
+      and tests for the CSP containing `script-src 'none'`, frame refusal, 405 on
+      `POST`, and 403 for ungranted callers
 - [ ] 5.2 Implement the overview and the reservations page (filters `kind`,
-      `site`, `service`, `owner`, `ticket`, `q`, list-command ordering, and
-      address-in-pool search) with scoped readers seeing only covered
-      aliases, sites, and services; verify handler tests for each filter, a
-      search for `10.20.5.0`, and a scoped reader
-- [ ] 5.3 Implement the pools page on `internal/usage`; verify a test where
-      a 0.5 utilization renders a 50% bar and matches the metric's value
-- [ ] 5.4 Implement the drift page (with a stale notice after a failed run)
-      and the history page (newest first, keyset paging on event ID); verify
-      handler tests for the stale notice and for paging across two pages
+      `tenant`, `space`, `site`, `service`, `owner`, `ticket`, `q`, list-command
+      ordering, and address-in-pool search) with scoped readers seeing only covered
+      aliases, tenants, sites, and services; verify handler tests for each filter,
+      a search for `10.20.5.0`, and a tenant-scoped reader
+- [ ] 5.3 Implement the pools page on `internal/usage`, grouped by tenant and
+      space; verify a test where a 0.5 utilization renders a 50% bar and matches
+      the metric's value
+- [ ] 5.4 Implement the drift page (with a stale notice after a failed run, rows
+      carrying `tenant` and `space`, and 403 unless the caller's tenant scope
+      covers every tenant) and the history page (newest first, keyset paging on
+      event ID); verify handler tests for the stale notice, the 403 for a partial
+      tenant scope, and paging across two pages
 - [ ] 5.5 Apply server-side sanitization to every page through
       `internal/redact`; verify a test that sanitized pages contain no real
-      CIDR, site, or owner while tickets, descriptions, and site IDs remain
+      CIDR, site, owner, tenant, or space name while tickets, descriptions, and
+      site IDs remain
 - [ ] 5.6 Add a "Browse the registry" section to the monitoring how-to
       describing the pages, scoped visibility, and sanitization; verify
       `mise run lint-md` passes

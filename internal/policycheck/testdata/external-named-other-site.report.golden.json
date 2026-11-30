@@ -1,0 +1,21 @@
+{
+  "drift_count": 2,
+  "authored": [
+    {
+      "ipset": "ipset:chicago",
+      "cidr": "fd7a:115c:a1e0:b1a:0:4:a09:0/120",
+      "state": "authored_but_unreserved",
+      "pools": []
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "10.9.0.0/24",
+      "site": "Boston",
+      "state": "reserved_but_unreferenced",
+      "ipsets": [],
+      "tenant": "acme",
+      "space": "corp"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ fails.
   scheduled report in the existing comparison envelope, plus a `run` object
   with timestamps and outcome.
 - **Prometheus metrics.** `/metrics` on the `svc:tsipam` listener, behind the
-  `read` capability. It exposes drift rows by kind and state, run health,
+  `read` capability. It exposes drift rows by tenant, space, kind and state, run health,
   reservation counts, free site IDs, and per-root-pool utilization and free
   blocks.
 - **Read-only web UI.** Pages under `/`, rendered on the server: an

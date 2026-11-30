@@ -52,6 +52,15 @@ works, because the database uses write-ahead logging.
 Keep backups as private as the database: they hold the same identities, and
 their history.
 
+## Upgrade it
+
+A newer `tsipam` may upgrade the database the first time it opens it, and an older
+one then refuses it. Version 2 of the schema adds tenants and address spaces.
+
+1. Upgrade `tsipam` everywhere that uses the database.
+2. Back up the database, so that you can go back.
+3. Run any command that is not a dry run, such as `tsipam subnet list`.
+
 ## See what changed
 
 ```bash

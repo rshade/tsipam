@@ -10,5 +10,5 @@ prefixes and SHALL exit 2 with empty stdout when any of them cannot be read.
 #### Scenario: The suggestion matches the allocation
 
 - **WHEN** `calc next-free` and then `subnet allocate` run with the same pool,
-  size, and space, and nothing else changes
+  size, tenant, and space, and nothing else changes
 - **THEN** both name the same block

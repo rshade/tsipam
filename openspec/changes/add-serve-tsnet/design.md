@@ -181,16 +181,17 @@ caller can see why. `tsipam whoami` calls it and needs `--server` or
 ### Authorization is a pure function plus a transaction guard
 
 `internal/server/authz` decodes the capability values into
-`[]Grant{Actions, Tailnets, Sites, Services}` and evaluates them with
+`[]Grant{Actions, Tailnets, Tenants, Sites, Services}` and evaluates them with
 `path.Match` globs. Each value is decoded on its own, as tail-watch's
 `roleFromCaps` does, so one malformed value is ignored without discarding
 the valid values beside it. Two checkpoints apply them:
 
 1. **At method entry** (a goa endpoint middleware, passed to
-   `ipamhttp.NewHandler` through a new parameter), the method's action and
-   the registry alias are checked. A caller with no action on the alias is
-   denied here, before any registry read, which gives the non-disclosure
-   requirement.
+   `ipamhttp.NewHandler` through a new parameter), the method's action, the
+   registry alias, and the tenant the request names are checked. The tenant is
+   `default` when the request names none. A caller with no action on the alias,
+   or no `tenants` match for the tenant, is denied here, before any registry
+   read, which gives the non-disclosure requirement.
 2. **Inside the Ledger transaction**, the site or service scope is checked
    by a guard the Ledger calls with the resolved subject: the requested
    site for reserves and allocations, and the stored entry's site or
@@ -201,9 +202,29 @@ the valid values beside it. Two checkpoints apply them:
    one transaction.
 
 `admin` grants every action. `reserve`, `release`, and `allocate` imply
-`read` for the same `tailnets` scope; site and service scopes do not narrow
-it. The reason: a collision message already names the other site, so
-pretending a mutating caller cannot see stored state would be hollow.
+`read` for the same `tailnets` and `tenants` scopes; site and service scopes do
+not narrow it. The reason: a collision message already names the other site, so
+pretending a mutating caller cannot see stored state would be hollow. A tenant
+scope does narrow it, because a tenant's pools and spaces are readable only by
+callers scoped to that tenant.
+
+Reads that cover the whole registry (`plan`, `check`, `check-policy`, `registry
+export`, `list_identities`, and `registry history`, which covers every tenant)
+need the `tenants` scope of every tenant they read. A caller scoped to part of the
+registry is denied, rather than served a partial result. `list_tenants` is the
+exception: it returns only the tenants the caller is scoped to.
+
+Refusals and collisions that name a tenant or space are withheld from a caller
+without that tenant's `tenants` scope. The affected responses are:
+
+- `space map` collisions, which name the tenant, space, and site holding the site ID;
+- `site-id release` of a mapped ID, refused with `registry.InUseError`, which names
+  the tenant and space that map it;
+- `tenant reserve` of a case variant, which names the existing tenant.
+
+Each keeps its code and names neither the tenant nor the space. A caller scoped to
+the tenant keeps the full message. `tenant release` of a tenant in use names only the
+tenant the caller named, and the spaces inside it, so it reveals nothing new.
 
 *Alternative:* one check in `ipamsvc` after a separate `View`. That leaves a
 time-of-check/time-of-use gap on release and needs an extra transaction.

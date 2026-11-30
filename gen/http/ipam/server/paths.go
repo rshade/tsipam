@@ -24,6 +24,46 @@ func ListHistoryIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/history", tailnet)
 }
 
+// ListTenantsIpamPath returns the URL path to the ipam service list_tenants HTTP endpoint.
+func ListTenantsIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/tenants", tailnet)
+}
+
+// ReserveTenantIpamPath returns the URL path to the ipam service reserve_tenant HTTP endpoint.
+func ReserveTenantIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/tenants", tailnet)
+}
+
+// ReleaseTenantIpamPath returns the URL path to the ipam service release_tenant HTTP endpoint.
+func ReleaseTenantIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/tenants", tailnet)
+}
+
+// ListSpacesIpamPath returns the URL path to the ipam service list_spaces HTTP endpoint.
+func ListSpacesIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces", tailnet)
+}
+
+// ReserveSpaceIpamPath returns the URL path to the ipam service reserve_space HTTP endpoint.
+func ReserveSpaceIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces", tailnet)
+}
+
+// ReleaseSpaceIpamPath returns the URL path to the ipam service release_space HTTP endpoint.
+func ReleaseSpaceIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces", tailnet)
+}
+
+// MapSpaceIpamPath returns the URL path to the ipam service map_space HTTP endpoint.
+func MapSpaceIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces/mappings", tailnet)
+}
+
+// UnmapSpaceIpamPath returns the URL path to the ipam service unmap_space HTTP endpoint.
+func UnmapSpaceIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces/mappings", tailnet)
+}
+
 // ListSiteIdsIpamPath returns the URL path to the ipam service list_site_ids HTTP endpoint.
 func ListSiteIdsIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/site-ids", tailnet)

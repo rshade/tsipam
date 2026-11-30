@@ -1,0 +1,4 @@
+10.0.0.0/24	Boston	4via6:3:Boston:10.0.0.0/24 via=fd7a:115c:a1e0:b1a:0:3:a00:0/120 owner=ops reserved=2026-01-15T09:00:00Z
+10.2.0.0/16	Chicago	owner=ops reserved=2026-01-15T09:00:00Z
+10.60.0.0/16	Boston	usage=external 4via6:3:Boston:10.60.0.0/16 via=fd7a:115c:a1e0:b1a:0:3:a3c:0/112 owner=ops reserved=2026-01-15T09:00:00Z
+2001:db8::/48	Boston	owner=ops reserved=2026-01-15T09:00:00Z

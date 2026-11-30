@@ -271,12 +271,12 @@ func TestPolicyComparisonSanitizationFieldDecisions(t *testing.T) {
 		t.Fatalf("unhandled report fields: %v", fields)
 	}
 	if fields := sanitize.UnhandledFields[policyAuthoredOutput](
-		"IPSet", "CIDR", "State", "Pools",
+		"IPSet", "CIDR", "State", "Pools", "Mappings",
 	); len(fields) > 0 {
 		t.Fatalf("unhandled authored fields: %v", fields)
 	}
 	if fields := sanitize.UnhandledFields[policyReservedOutput](
-		"CIDR", "Site", "State", "IPSets",
+		"CIDR", "Site", "State", "IPSets", "Mappings",
 	); len(fields) > 0 {
 		t.Fatalf("unhandled reserved fields: %v", fields)
 	}

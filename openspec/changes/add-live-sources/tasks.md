@@ -4,13 +4,15 @@
 
 - [ ] 1.1 Add source declarations to `registry.SpaceEntry`, the `Store` contract, and
       the in-memory store, with `storetest` cases (round trip, rollback, rehearsal,
-      release of a space in use); verify the suite passes with `-race`
-- [ ] 1.2 Add the settings table and implement the `sources` map in `hujsonstore` with
-      that validation and comment preservation, and register names and setting values with the
-      sanitizer; verify file tests and `error_sanitize_test.go` cases pass
-- [ ] 1.3 Add `Ledger` methods to add, remove, and list sources, and extend the
-      space-release refusal; verify table tests for idempotency, collision, and
-      rehearsal
+      release of a space in use, and two tenants that each declare a source named
+      alike); verify the suite passes with `-race`
+- [ ] 1.2 Add the settings table and implement the `sources` map in `hujsonstore`, under
+      each space of each tenant, with that validation and comment preservation, and
+      register names and setting values with the sanitizer; verify file tests and
+      `error_sanitize_test.go` cases pass
+- [ ] 1.3 Add `Ledger` methods to add, remove, and list sources, taking the tenant
+      and space, and extend the space-release refusal; verify table tests for
+      idempotency, collision, and rehearsal
 
 ## 2. Source seam
 
@@ -20,7 +22,8 @@
       either order, timeout, cancellation by the caller, and an empty result, and that
       the settings table and the implementations name the same types
 - [ ] 2.2 Add D7 to `design/` and run `mise run gen`; verify `mise run gen-check`
-      passes, and existing methods gain only optional attributes and the two D7 errors
+      passes, and existing methods gain only optional attributes (`tenant` included)
+      and the two D7 errors
 - [ ] 2.3 Implement the methods in `ipamsvc` with `CollectSources` injected from
       `target.go`; verify loopback tests for each method, and that `add_source` with a
       bad setting contacts nothing and echoes no value
@@ -28,10 +31,11 @@
 ## 3. Comparison
 
 - [ ] 3.1 Compare per origin in `planner` per D4; verify golden reports for two
-      regions, an unplanned network, an external conflict, and a space that is both
-      mapped and sourced
+      regions, an unplanned network, an external conflict, a space that is both
+      mapped and sourced, a mapped space with two site IDs whose tailnet origin
+      uses both, and the same space name in two tenants
 - [ ] 3.2 Add `only` selection and `excluded` disclosure; verify no request reaches an
-      unselected origin, and `--only prod` runs without Tailscale variables
+      unselected origin, and `--only acme/prod` runs without Tailscale variables
 - [ ] 3.3 Render and sanitize `origin` and source evidence; verify golden output at
       every sanitize level, and existing goldens unchanged
 
@@ -64,8 +68,9 @@
 ## 6. Commands and documentation
 
 - [ ] 6.1 Add the `source` commands and `--only`: a `leafContracts` row, `bindInputs`
-      flags, and a `pinnedTools` decision each; verify the spec scenarios in `cmd/tsipam` tests and an
-      updated `schema.golden.json` whose diff only adds entries
+      flags (`--tenant` included), and a `pinnedTools` decision each; verify the spec
+      scenarios in `cmd/tsipam` tests and an updated `schema.golden.json` whose diff
+      only adds entries
 - [ ] 6.2 Add `docs/how-to/check-aws-vpcs.md` with the two-permission IAM policy, and
       update the registry-format, JSON envelope, exit-code, and redaction pages;
       verify `mise run lint-md` passes and the guide's offline commands run as written

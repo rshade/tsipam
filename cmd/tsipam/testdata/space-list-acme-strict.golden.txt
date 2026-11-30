@@ -1,0 +1,2 @@
+space-f2axlg5yvngwxxx6ensq5opyt4	pools=1	maps=3:site-kaushypkmilskiknxexz7cfmiy(1)	owner=owner-imi5h6wkaxmmgooq427uvxck6a ticket=OPS-7 reserved=2026-03-01T00:00:00Z
+space-gmwizc4d6rtvo327uo7sisps34	pools=0	maps=-

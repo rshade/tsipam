@@ -51,6 +51,9 @@ var SubnetPoolReservation = Type("SubnetPoolReservation", func() {
 		Meta("struct:field:name", "CIDR")
 	})
 	Attribute("site", String, "Site name reserved for this subnet pool.")
+	spaceAttributes()
+	usageAttribute()
+	mappingsAttribute()
 	reservationMetadataAttributes()
 	Required("cidr", "site")
 })
@@ -86,6 +89,8 @@ var _ = Service("ipam", func() {
 	planningMethod()
 	policyCheckMethod()
 	historyMethod()
+	tenantMethods()
+	spaceMethods()
 
 	Method("list_site_ids", func() {
 		Payload(func() {
@@ -143,6 +148,9 @@ var _ = Service("ipam", func() {
 			Attribute("changed", Boolean, "False when id was not reserved.")
 			Required("id", "changed")
 		})
+		Error("collision", func() {
+			Description("An address space maps id.")
+		})
 		Error("invalid_input", func() {
 			Description("id is not a valid 4via6 site ID.")
 		})
@@ -151,6 +159,7 @@ var _ = Service("ipam", func() {
 			Param("dry_run")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("collision", StatusConflict)
 		})
 	})
 
@@ -159,12 +168,19 @@ var _ = Service("ipam", func() {
 			Attribute("tailnet", String,
 				"Routing/storage key for the registry. May be a synthetic alias, not "+
 					"necessarily the live Tailscale tailnet name.")
+			spaceAttributes()
 			Required("tailnet")
 		})
 		Result(ArrayOf(SubnetPoolReservation))
+		Error("invalid_input", func() {
+			Description("The tenant or space does not exist or its name is invalid.")
+		})
 		HTTP(func() {
 			GET("/tailnet/{tailnet}/ipam/subnet-pools")
+			Param("tenant")
+			Param("space")
 			Response(StatusOK)
+			Response("invalid_input", StatusBadRequest)
 		})
 	})
 
@@ -175,6 +191,8 @@ var _ = Service("ipam", func() {
 				Meta("struct:field:name", "CIDR")
 			})
 			Attribute("site", String, "Site name to reserve it for.")
+			spaceAttributes()
+			usageInputAttribute()
 			reservationMetadataAttributes()
 			dryRunAttribute()
 			Required("tailnet", "cidr", "site")
@@ -184,15 +202,18 @@ var _ = Service("ipam", func() {
 				Meta("struct:field:name", "CIDR")
 			})
 			Attribute("site", String, "Canonical site name actually written.")
-			Attribute("changed", Boolean, "False when the exact CIDR, site, and metadata were already reserved.")
+			Attribute("changed", Boolean, "False when the exact CIDR, site, usage, and metadata were already reserved.")
+			spaceAttributes()
+			usageAttribute()
+			mappingsAttribute()
 			reservationMetadataAttributes()
 			Required("cidr", "site", "changed")
 		})
 		Error("collision", func() {
-			Description("cidr overlaps a subnet pool reserved for a different site.")
+			Description("cidr overlaps a subnet pool of the space reserved for a different site.")
 		})
 		Error("invalid_input", func() {
-			Description("cidr, site, or reservation metadata is invalid.")
+			Description("The tenant or space does not exist, or cidr, site, usage, or metadata is invalid.")
 		})
 		HTTP(func() {
 			POST("/tailnet/{tailnet}/ipam/subnet-pools")
@@ -213,7 +234,15 @@ var _ = Service("ipam", func() {
 				"Prefix length of the child to allocate, between the pool's length and the address width.")
 			Attribute("site", String, "Site name to reserve the child for.")
 			Attribute("live_taken", ArrayOf(String),
-				"CIDR prefixes advertised by live devices, counted as taken alongside registry reservations.")
+				"CIDR prefixes advertised by live devices, counted as taken alongside registry reservations. "+
+					"In a named space only via prefixes of its mapped site IDs count, as the IPv4 prefix they carry.")
+			Attribute("live_read", Boolean,
+				"True when live_taken is a complete live read. A space that maps a site ID refuses to allocate "+
+					"without one.", func() {
+					Default(false)
+				})
+			spaceAttributes()
+			usageInputAttribute()
 			reservationMetadataAttributes()
 			dryRunAttribute()
 			Required("tailnet", "pool", "size", "site")
@@ -226,6 +255,9 @@ var _ = Service("ipam", func() {
 			Attribute("changed", Boolean,
 				"False when ticket named an existing reservation for the site inside the pool, "+
 					"which was returned unchanged.")
+			spaceAttributes()
+			usageAttribute()
+			mappingsAttribute()
 			reservationMetadataAttributes()
 			Required("cidr", "site", "changed")
 		})
@@ -233,7 +265,7 @@ var _ = Service("ipam", func() {
 			Description("No child of the requested size is free inside the pool.")
 		})
 		Error("invalid_input", func() {
-			Description("pool, size, site, a live route, or reservation metadata is invalid.")
+			Description("The tenant or space does not exist, a live read is needed, or a value is invalid.")
 		})
 		HTTP(func() {
 			POST("/tailnet/{tailnet}/ipam/subnet-pools/allocate")
@@ -249,6 +281,7 @@ var _ = Service("ipam", func() {
 			Attribute("cidr", String, "Canonical IPv4 or IPv6 CIDR prefix to release.", func() {
 				Meta("struct:field:name", "CIDR")
 			})
+			spaceAttributes()
 			dryRunAttribute()
 			Required("tailnet", "cidr")
 		})
@@ -257,16 +290,19 @@ var _ = Service("ipam", func() {
 				Meta("struct:field:name", "CIDR")
 			})
 			Attribute("changed", Boolean, "False when cidr was not reserved.")
+			spaceAttributes()
 			Required("cidr", "changed")
 		})
 		Error("invalid_input", func() {
-			Description("cidr is not a valid IPv4 or IPv6 CIDR prefix.")
+			Description("The tenant or space does not exist, or cidr is not a valid IPv4 or IPv6 CIDR prefix.")
 		})
 		HTTP(func() {
 			// cidr is a query parameter, not a path segment: a CIDR contains "/"
 			// and would split across path segments if it were one.
 			DELETE("/tailnet/{tailnet}/ipam/subnet-pools")
 			Param("cidr")
+			Param("tenant")
+			Param("space")
 			Param("dry_run")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)

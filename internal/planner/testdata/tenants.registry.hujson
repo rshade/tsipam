@@ -1,0 +1,34 @@
+{
+  "siteIDs": {
+    "3": "Boston",
+    "4": "Chicago",
+    "5": "Boston",
+    "9": "Boston"
+  },
+  "tenants": {
+    "acme": {
+      "addressSpaces": {
+        "corp": {
+          "sites": {"5": "Boston"},
+          "subnetPools": {"10.1.0.0/16": "Boston"}
+        },
+        "east": {
+          "sites": {"3": "Boston"},
+          "subnetPools": {"10.0.0.0/24": "Boston"}
+        },
+        "west": {
+          "sites": {"4": "Chicago"},
+          "subnetPools": {"10.0.0.0/24": "Chicago"}
+        }
+      }
+    },
+    "globex": {
+      "addressSpaces": {
+        "corp": {
+          "sites": {"9": "Boston"},
+          "subnetPools": {"10.1.0.0/16": "Boston"}
+        }
+      }
+    }
+  }
+}

@@ -66,8 +66,6 @@ func newSiteIDCommand(state *commandState) *cobra.Command {
 // newSiteIDReserveCommand structurally mirrors newSubnetReserveCommand
 // (subnet.go) by design: each reserves its own registry entry shape through
 // the shared leaf-command plumbing.
-//
-//nolint:dupl // mirrors newSubnetReserveCommand (subnet.go) by design; unifying needs a generic beyond this file's scope
 func newSiteIDReserveCommand(state *commandState) *cobra.Command {
 	var metadataFlags reservationMetadataFlags
 	cmd := newSiteIDLeafCommand(
@@ -102,7 +100,6 @@ func newSiteIDReserveCommand(state *commandState) *cobra.Command {
 	return cmd
 }
 
-//nolint:dupl // mirrors newSubnetReleaseCommand (subnet.go) by design; unifying needs a generic beyond this file's scope
 func newSiteIDReleaseCommand(state *commandState) *cobra.Command {
 	return newSiteIDLeafCommand(
 		state, "release <id>", "Release a reserved 4via6 site ID.", []inputSpec{idInput()}, 0, -1, nil,

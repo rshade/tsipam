@@ -1,0 +1,111 @@
+{
+  "schema_version": "2",
+  "tool": "tsipam",
+  "sanitization": {
+    "level": "identity",
+    "scheme": "hmac-sha256-v1",
+    "scope": "tailnet",
+    "key_id": "sk1_no67li5dhj2da3z6o244tkhrpq"
+  },
+  "command": "check-policy",
+  "status": "drift",
+  "message": "found 1 policy drift(s)",
+  "tailnet": "tailnet-72padakxy6dm62vqcuooc2su2i",
+  "policy_comparison": {
+    "drift_count": 1,
+    "authored": [
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "ipset": "ipset-j7s6vpofyznydsgztub2pymame",
+        "cidr": "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu",
+        "state": "matched",
+        "pools": [
+          "cidr-npfv5m4dverdztkkvs6ujq55hi",
+          "cidr-ht2ias65hkppqfdscwmtehea5a"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "site_id": "2",
+            "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+            "cidr": "cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "route": "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+          }
+        ]
+      },
+      {
+        "ipset": "ipset-fs7trslzzvcmhbbfqgk5mx4ouu",
+        "cidr": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "state": "matched",
+        "pools": [
+          "cidr-npfv5m4dverdztkkvs6ujq55hi"
+        ]
+      }
+    ],
+    "reserved": [
+      {
+        "cidr": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "site": "site-cay5x3daxd5nghofrnbqxwulna",
+        "state": "matched",
+        "ipsets": [
+          "ipset-fs7trslzzvcmhbbfqgk5mx4ouu"
+        ]
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "cidr": "cidr-ht2ias65hkppqfdscwmtehea5a",
+        "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+        "state": "matched",
+        "ipsets": [
+          "ipset-j7s6vpofyznydsgztub2pymame"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "site_id": "2",
+            "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+            "cidr": "cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "route": "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+          }
+        ]
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "cidr": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+        "state": "matched",
+        "ipsets": [
+          "ipset-j7s6vpofyznydsgztub2pymame"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "site_id": "2",
+            "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+            "cidr": "cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "route": "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+          }
+        ]
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "cidr": "cidr-powss6uygqtsiye6gja5e67aam",
+        "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+        "state": "external",
+        "ipsets": []
+      },
+      {
+        "tenant": "tenant-sfv4qewfq6to4gt626gx7f4fxq",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "cidr": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "site": "site-uvfnqatijcr5xgksuzdqxyi2pe",
+        "state": "reserved_but_unreferenced",
+        "ipsets": []
+      }
+    ]
+  }
+}

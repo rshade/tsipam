@@ -108,14 +108,20 @@ func (s *Service) ListSubnetPools(
 	ctx context.Context,
 	p *ipam.ListSubnetPoolsPayload,
 ) ([]*ipam.SubnetPoolReservation, error) {
-	entries, err := s.Ledger.ListSubnetPools(ctx, p.Tailnet)
+	space, err := spaceRef(p.Tenant, p.Space)
 	if err != nil {
 		return nil, err
+	}
+	entries, err := s.Ledger.ListSubnetPools(ctx, p.Tailnet, space)
+	if err != nil {
+		return nil, translateSubnetPoolError(err)
 	}
 	out := make([]*ipam.SubnetPoolReservation, len(entries))
 	for i, entry := range entries {
 		out[i] = &ipam.SubnetPoolReservation{
 			CIDR: entry.CIDR, Site: entry.Site,
+			Tenant: tenantPtr(entry.Space), Space: nonEmptyPtr(entry.Space.Name),
+			Usage: nonEmptyPtr(entry.Usage), Mappings: viaMappings(entry.Mappings),
 			Owner: nonEmptyPtr(entry.Owner), Description: nonEmptyPtr(entry.Description),
 			Ticket: nonEmptyPtr(entry.Ticket), ReservedAt: nonEmptyPtr(entry.ReservedAt),
 		}
@@ -128,17 +134,23 @@ func (s *Service) ReserveSubnetPool(
 	ctx context.Context,
 	p *ipam.ReserveSubnetPoolPayload,
 ) (*ipam.ReserveSubnetPoolResult, error) {
-	cidr, site, metadata, changed, err := s.ledger(p.DryRun).ReserveSubnetPool(
-		ctx, p.Tailnet, p.CIDR, p.Site,
-		metadataFromPayload(p.Owner, p.Description, p.Ticket, p.ReservedAt),
-	)
+	space, err := spaceRef(p.Tenant, p.Space)
+	if err != nil {
+		return nil, err
+	}
+	result, err := s.ledger(p.DryRun).ReserveSubnetPool(ctx, p.Tailnet, registry.PoolRequest{
+		Space: space, CIDR: p.CIDR, Site: p.Site, Usage: stringOrEmpty(p.Usage),
+		ReservationMetadata: metadataFromPayload(p.Owner, p.Description, p.Ticket, p.ReservedAt),
+	})
 	if err != nil {
 		return nil, translateSubnetPoolError(err)
 	}
 	return &ipam.ReserveSubnetPoolResult{
-		CIDR: cidr, Site: site, Changed: changed,
-		Owner: nonEmptyPtr(metadata.Owner), Description: nonEmptyPtr(metadata.Description),
-		Ticket: nonEmptyPtr(metadata.Ticket), ReservedAt: nonEmptyPtr(metadata.ReservedAt),
+		CIDR: result.CIDR, Site: result.Site, Changed: result.Changed,
+		Tenant: tenantPtr(result.Space), Space: nonEmptyPtr(result.Space.Name),
+		Usage: nonEmptyPtr(result.Usage), Mappings: viaMappings(result.Mappings),
+		Owner: nonEmptyPtr(result.Owner), Description: nonEmptyPtr(result.Description),
+		Ticket: nonEmptyPtr(result.Ticket), ReservedAt: nonEmptyPtr(result.ReservedAt),
 	}, nil
 }
 
@@ -147,17 +159,24 @@ func (s *Service) AllocateSubnetPool(
 	ctx context.Context,
 	p *ipam.AllocateSubnetPoolPayload,
 ) (*ipam.AllocateSubnetPoolResult, error) {
-	cidr, site, metadata, changed, err := s.ledger(p.DryRun).AllocateSubnetPool(
-		ctx, p.Tailnet, p.Pool, p.Size, p.Site, p.LiveTaken,
-		metadataFromPayload(p.Owner, p.Description, p.Ticket, p.ReservedAt),
-	)
+	space, err := spaceRef(p.Tenant, p.Space)
+	if err != nil {
+		return nil, err
+	}
+	result, err := s.ledger(p.DryRun).AllocateSubnetPool(ctx, p.Tailnet, registry.AllocationRequest{
+		Space: space, Pool: p.Pool, Size: p.Size, Site: p.Site, Usage: stringOrEmpty(p.Usage),
+		LiveTaken: p.LiveTaken, LiveRead: p.LiveRead,
+		ReservationMetadata: metadataFromPayload(p.Owner, p.Description, p.Ticket, p.ReservedAt),
+	})
 	if err != nil {
 		return nil, translateSubnetPoolError(err)
 	}
 	return &ipam.AllocateSubnetPoolResult{
-		CIDR: cidr, Site: site, Changed: changed,
-		Owner: nonEmptyPtr(metadata.Owner), Description: nonEmptyPtr(metadata.Description),
-		Ticket: nonEmptyPtr(metadata.Ticket), ReservedAt: nonEmptyPtr(metadata.ReservedAt),
+		CIDR: result.CIDR, Site: result.Site, Changed: result.Changed,
+		Tenant: tenantPtr(result.Space), Space: nonEmptyPtr(result.Space.Name),
+		Usage: nonEmptyPtr(result.Usage), Mappings: viaMappings(result.Mappings),
+		Owner: nonEmptyPtr(result.Owner), Description: nonEmptyPtr(result.Description),
+		Ticket: nonEmptyPtr(result.Ticket), ReservedAt: nonEmptyPtr(result.ReservedAt),
 	}, nil
 }
 
@@ -166,11 +185,17 @@ func (s *Service) ReleaseSubnetPool(
 	ctx context.Context,
 	p *ipam.ReleaseSubnetPoolPayload,
 ) (*ipam.ReleaseSubnetPoolResult, error) {
-	cidr, changed, err := s.ledger(p.DryRun).ReleaseSubnetPool(ctx, p.Tailnet, p.CIDR)
+	space, err := spaceRef(p.Tenant, p.Space)
+	if err != nil {
+		return nil, err
+	}
+	cidr, changed, err := s.ledger(p.DryRun).ReleaseSubnetPool(ctx, p.Tailnet, space, p.CIDR)
 	if err != nil {
 		return nil, translateSubnetPoolError(err)
 	}
-	return &ipam.ReleaseSubnetPoolResult{CIDR: cidr, Changed: changed}, nil
+	return &ipam.ReleaseSubnetPoolResult{
+		CIDR: cidr, Changed: changed, Tenant: tenantPtr(space), Space: nonEmptyPtr(space.Name),
+	}, nil
 }
 
 // ListServiceAddresses implements ipam.Service.
@@ -306,6 +331,9 @@ func translateServiceAddressError(err error) error {
 func translateSiteIDError(err error) error {
 	if collision, ok := errors.AsType[*registry.SiteIDCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
+	}
+	if inUse, ok := errors.AsType[*registry.InUseError](err); ok {
+		return ipam.MakeCollision(inUse)
 	}
 	if _, ok := errors.AsType[*registry.InvalidInputError](err); ok {
 		return ipam.MakeInvalidInput(err)

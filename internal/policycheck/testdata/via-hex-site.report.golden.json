@@ -1,0 +1,53 @@
+{
+  "drift_count": 1,
+  "authored": [
+    {
+      "ipset": "ipset:boston",
+      "cidr": "fd7a:115c:a1e0:b1a:0:14:a00:0/120",
+      "state": "matched",
+      "pools": [
+        "10.0.0.0/24"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:20:Boston:10.0.0.0/24",
+          "site_id": "20",
+          "site": "Boston",
+          "cidr": "10.0.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:14:a00:0/120"
+        }
+      ]
+    }
+  ],
+  "reserved": [
+    {
+      "cidr": "10.0.0.0/24",
+      "site": "Boston",
+      "state": "matched",
+      "ipsets": [
+        "ipset:boston"
+      ],
+      "tenant": "acme",
+      "space": "east",
+      "mappings": [
+        {
+          "label": "4via6:20:Boston:10.0.0.0/24",
+          "site_id": "20",
+          "site": "Boston",
+          "cidr": "10.0.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:14:a00:0/120"
+        }
+      ]
+    },
+    {
+      "cidr": "10.0.0.0/24",
+      "site": "Chicago",
+      "state": "reserved_but_unreferenced",
+      "ipsets": [],
+      "tenant": "acme",
+      "space": "west"
+    }
+  ]
+}

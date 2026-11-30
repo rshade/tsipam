@@ -56,12 +56,15 @@ existing database are never changed. The companions are removed when the last
 command using the database exits.
 
 The database refuses a site ID outside `0`–`65535`, a UDP port outside
-`1024`–`65535`, a duplicate key, and a pool that overlaps another site's pool,
-whichever program writes it. A stored value that is invalid in some other
-way blocks the commands for its map, and no others.
+`1024`–`65535`, a duplicate key, an invalid tenant or space name, a site ID mapped
+twice, and a pool that overlaps another site's pool in the same space, whichever
+program writes it. A stored value that is invalid in some other way blocks the
+commands for its map, or for its tenant, and no others.
 
-The schema is versioned. An older database is upgraded in place by the first
-command that opens it and is not a dry run. A database written by a newer `tsipam`, or by another
+The schema is versioned, and this is version 2. An older database is upgraded in
+place by the first command that opens it and is not a dry run. The upgrade keeps
+every reservation and event, and cannot be undone: an older `tsipam` refuses the
+database afterwards. A database written by a newer `tsipam`, or by another
 program, is refused and left unchanged.
 
 ## History
@@ -72,7 +75,8 @@ nothing, or fails, records none. Events are never edited or deleted, and they
 outlive the reservations they describe.
 
 An event holds the time, the action, the kind and key of the reservation, its
-value before and after, and an actor. A local command has no actor: `tsipam` does
+value before and after, its tenant and space when they are not the defaults, and an
+actor. A local command has no actor: `tsipam` does
 not trust the operating-system user name or the environment for it.
 
 ```bash

@@ -1,0 +1,1 @@
+{"data":{"schema_version":"2","tool":"tsipam","command":"space list","status":"ok","message":"listed 1 space(s)","tailnet":"example.ts.net","spaces":[{"name":"shared","pool_count":0,"mappings":[]}]},"meta":{"trace_id":"masked","span_id":"masked","idempotency_key":"masked"}}

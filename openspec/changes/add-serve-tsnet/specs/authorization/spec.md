@@ -44,7 +44,7 @@ The server SHALL authorize from the values of the peer capability named by
 `--capability` (default `github.com/rshade/tsipam/cap/ipam`) granted to the
 caller for the Service. Each value is an object with `actions` (required:
 `read`, `reserve`, `release`, `allocate`, `admin`) and optional `tailnets`,
-`sites`, and `services` glob lists. Values are combined as a union.
+`tenants`, `sites`, and `services` glob lists. Values are combined as a union.
 
 #### Scenario: A grant to the Service is honored
 
@@ -112,6 +112,48 @@ service a service-address change affects.
   and lists with `--tailnet production`
 - **THEN** the request is denied
 
+### Requirement: Tenant and space methods have actions
+
+Tenant and space lists SHALL need `read`. Tenant and space reserves, and site
+mappings, SHALL need `reserve`. Tenant and space releases, and unmappings, SHALL
+need `release`.
+
+#### Scenario: A space map needs reserve
+
+- **WHEN** a caller holds `{"actions": ["read"], "tenants": ["acme"]}` and runs
+  `space map corp 3 --tenant acme`
+- **THEN** the request is denied and the registry is unchanged
+
+### Requirement: Tenant scope limits named tenants
+
+`tenants` SHALL match the tenant that a request names, with `default` for the
+default tenant. It SHALL apply to every method that names a tenant or a space, and
+to every whole-registry read, which needs the scope of each tenant it reads.
+
+#### Scenario: Tenant scope limits reads
+
+- **WHEN** a caller holds `{"actions": ["read"], "tenants": ["acme"]}` and runs
+  `space list --tenant globex`
+- **THEN** the request is denied before the registry is read
+
+#### Scenario: A tenant list shows only permitted tenants
+
+- **WHEN** a caller holds `{"actions": ["read"], "tenants": ["acme"]}` and runs
+  `tenant list`
+- **THEN** the result holds `acme` alone, with no other tenant and no count of them
+
+#### Scenario: The default tenant needs its own name
+
+- **WHEN** a caller holds `{"actions": ["read"], "tenants": ["acme"]}` and runs
+  `subnet list` without `--tenant`
+- **THEN** the request is denied, because the default tenant is `default`
+
+#### Scenario: A whole-registry read needs every tenant
+
+- **WHEN** a caller holds `{"actions": ["read"], "tenants": ["acme"]}` and runs
+  `plan` against a registry that also holds `globex`
+- **THEN** the request is denied and no comparison is returned
+
 ### Requirement: Releases are authorized against the stored reservation
 
 A release SHALL be authorized against the site or service of the
@@ -128,8 +170,8 @@ only the `release` action and the matching alias scope.
 ### Requirement: Mutating actions imply read
 
 `reserve`, `release`, and `allocate` SHALL each also grant `read` within the
-same `tailnets` scope, because their collision, replay, and no-op results
-already reveal stored reservations. `sites` and `services` scopes SHALL NOT
+same `tailnets` and `tenants` scopes, because their collision, replay, and no-op
+results already reveal stored reservations. `sites` and `services` scopes SHALL NOT
 narrow that implied `read`.
 
 #### Scenario: An allocate-only CI caller can list
@@ -138,19 +180,71 @@ narrow that implied `read`.
   and runs `subnet list`
 - **THEN** the list succeeds and includes pools of every site
 
+#### Scenario: An implied read stops at its tenant
+
+- **WHEN** a caller holds only `{"actions": ["allocate"], "tenants": ["acme"]}` and
+  runs `subnet list --tenant globex --space corp`
+- **THEN** the request is denied and no pool of `globex` is returned
+
 ### Requirement: Denied requests change nothing and reveal nothing
 
 A denied request SHALL return the API error `forbidden` and SHALL NOT
-modify the registry. A caller holding no action on the registry alias SHALL
-be denied before the registry is read, so the response is the same whether
-or not the requested key exists. The message SHALL name only the missing
-action and the scope kind, not the caller or the stored reservation.
+modify the registry. A caller holding no action on the registry alias, or no
+`tenants` match for the tenant the request names, SHALL be denied before the
+registry is read, so the response is the same whether or not the requested key,
+tenant, or space exists. The message SHALL name only the missing action and the
+scope kind, not the caller or the stored reservation.
 
 #### Scenario: Denial does not disclose state
 
 - **WHEN** a caller with no tsipam action on alias `production` releases a
   site ID there
 - **THEN** the error is identical whether or not that site ID is reserved
+
+#### Scenario: Denial does not disclose a tenant
+
+- **WHEN** a caller scoped only to `globex` runs `space reserve corp --tenant acme`
+  and `acme` does not exist, and again when it does
+- **THEN** both errors are identical
+
+### Requirement: Collisions withhold other tenants' names
+
+A refusal or collision that names a tenant or space SHALL withhold those names from
+a caller without a `tenants` match for that tenant. The response SHALL keep its
+error code and SHALL name neither the tenant nor the space.
+
+#### Scenario: A space map collision does not name another tenant
+
+- **WHEN** tenant `acme` maps site ID `3`, and a caller scoped only to `globex`
+  maps site ID `3` in its own space `corp`
+- **THEN** the request fails with the collision code, and the message names neither
+  `acme` nor `corp`
+
+#### Scenario: A scoped caller sees the holder in a collision
+
+- **WHEN** tenant `acme` maps site ID `3`, and a caller scoped to `acme` and `globex`
+  maps site ID `3` in space `corp` of `globex`
+- **THEN** the collision message names `acme`
+
+#### Scenario: A release of a mapped site ID does not name its tenant
+
+- **WHEN** tenant `acme` maps site ID `3` in space `corp`, and a caller scoped only
+  to `globex` releases site ID `3`
+- **THEN** the request is refused with the in-use code, and the message names neither
+  `acme` nor `corp`
+
+#### Scenario: A case variant of a tenant does not name the holder
+
+- **WHEN** tenant `acme` exists, and a caller scoped only to `Acme` runs
+  `tenant reserve Acme`
+- **THEN** the request fails with the collision code, and the message does not
+  name `acme`
+
+#### Scenario: Releasing a tenant in use names only that tenant
+
+- **WHEN** a caller scoped to `acme` runs `tenant release acme --yes` while `acme`
+  holds space `corp`
+- **THEN** the refusal names `acme` and `corp`, and no other tenant
 
 ### Requirement: Changes record the caller as actor
 

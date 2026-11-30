@@ -230,8 +230,22 @@ func isInvalidInput(err error) bool {
 	return ok
 }
 
-// collisionFix names what the caller of cmd can do about a collision.
+// collisionFix names what the caller of cmd can do about a collision. A release
+// is refused while something depends on what it removes, a map while the site ID
+// is mapped elsewhere, and a tenant or space reserve by a name that differs only
+// in case; every other collision is a reserve of a held key.
 func collisionFix(cmd *cobra.Command) string {
+	if fix, ok := map[string]string{
+		commandSiteIDRelease: "unmap the site ID from every space that maps it, then release it",
+		commandTenantReserve: "use the existing tenant name exactly, or choose another name",
+		commandTenantRelease: "release the tenant's spaces first",
+		commandSpaceReserve:  "use the existing space name exactly, or choose another name",
+		commandSpaceRelease:  "release the space's pools and unmap its site IDs first",
+		commandSpaceMap: "unmap the site ID from the space that maps it, map it to the site it is " +
+			"bound to, or choose another site ID",
+	}[groupName(cmd)+" "+cmd.Name()]; ok {
+		return fix
+	}
 	noun := map[string]string{
 		commandSiteID: "site ID", commandSubnet: "subnet CIDR",
 		commandService: "service address", commandPort: "UDP port",

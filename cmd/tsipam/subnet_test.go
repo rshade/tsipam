@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -129,7 +130,7 @@ func TestSubnetJSONEnvelopes(t *testing.T) {
 		t.Fatalf("decode list JSON: %v", err)
 	}
 	if listed.Command != commandSubnetList || listed.SubnetPools == nil || len(*listed.SubnetPools) != 1 ||
-		(*listed.SubnetPools)[0] != (subnetPoolOutput{CIDR: "10.0.0.0/24", Site: "hq-vpc"}) {
+		!reflect.DeepEqual((*listed.SubnetPools)[0], subnetPoolOutput{CIDR: "10.0.0.0/24", Site: "hq-vpc"}) {
 		t.Errorf("list envelope = %+v, want one subnet-pool reservation", listed)
 	}
 }

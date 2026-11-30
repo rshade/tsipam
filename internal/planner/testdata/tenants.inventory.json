@@ -1,0 +1,18 @@
+{
+  "Devices": [
+    {
+      "Name": "router-b",
+      "AdvertisedRoutes": [
+        "fd7a:115c:a1e0:b1a:0:5:a01:0/120"
+      ]
+    },
+    {
+      "Name": "router-a",
+      "AdvertisedRoutes": [
+        "fd7a:115c:a1e0:b1a:0:3:a00:0/120",
+        "fd7a:115c:a1e0:b1a:0:5:a01:0/120"
+      ]
+    }
+  ],
+  "Services": []
+}

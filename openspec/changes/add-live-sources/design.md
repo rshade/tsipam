@@ -50,7 +50,7 @@ type Observation struct {
 ```
 
 The tailnet produces routes, site IDs, and Service identities, feeds three kinds of
-row, and attributes via routes to spaces. Forcing it through `Observation` would
+row, and attributes via routes to tenants, spaces, and sites. Forcing it through `Observation` would
 widen the interface for one implementation. It keeps `devices.Snapshot`. Sources
 produce prefixes and nothing else.
 
@@ -77,29 +77,46 @@ read the space map fail closed until it is upgraded.
 Host-level evidence works, because a pool matches any contained prefix. A DHCP
 source with many leases may want aggregation first. That is its own concern.
 
-### D3. Declarations live on the space
+### D3. Declarations live on the space, in its tenant
 
 ```hujson
-"prod": {
-  "sources": {
-    "use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}},
+"tenants": {
+  "acme": {
+    "addressSpaces": {
+      "prod": {
+        "sources": {
+          "use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}},
+        },
+      },
+    },
   },
 },
 ```
+
+A space is identified by its tenant and name, as in `add-address-spaces` D1, so
+`source` commands and `subnet allocate` and `calc next-free` take `--tenant`, as
+`add-address-spaces` defines it. `plan` and `check` take no `--tenant`, because
+`add-address-spaces` rules out a tenant filter there; `--only` names the space
+instead. The default tenant's `tailnet` space declares no sources in this draft
+(open decision d).
 
 *Alternative:* select sources by flag on each run. CI would have to repeat them, and
 a forgotten flag would look like a clean check. Declaring them makes omission
 visible: `--only` discloses in `excluded`.
 
 `--only` selects a space, not one source. With part of a space's sources read, a
-missing prefix proves nothing, so `reserved_but_unadvertised` would be wrong.
+missing prefix proves nothing, so `reserved_but_unadvertised` would be wrong. A
+space is named by its tenant and name, so two tenants' spaces named `prod` never
+select each other.
 
 ### D4. Rows are per origin, and sources within a space are a union
 
 Pools in one space are usually split among its sources (a region each), so
 comparing pool by source would always drift. Within a space the sources form one
 origin. The tailnet is a separate origin, because "in use in AWS" and "routed on the
-tailnet" are separate facts: a union would hide a subnet that nobody routes.
+tailnet" are separate facts: a union would hide a subnet that nobody routes. A
+space that maps several site IDs has one tailnet origin, made of the decoded via
+routes of all of them.
 
 The state names are unchanged. `reserved_but_unadvertised` on a `sources` row means
 no source reports it. A new name would be more exact, but consumers already switch on
@@ -109,16 +126,17 @@ these four, and `origin` says which kind of evidence is missing.
 
 `Service.CollectSources` is injected next to `CollectLive`. For allocation the
 service reads the declarations in a `View`, collects with no lock held, then opens
-the `Update` and refuses if the declarations or the mapping differ from what it
-read. `calc next-free` uses a new read-only method, `list_space_observations`.
+the `Update` and refuses if the declarations or the mapping of the space, in its
+tenant, differ from what it read. `calc next-free` uses a new read-only method,
+`list_space_observations`.
 
 Putting collection in the service, not the CLI, means `add-serve-tsnet` needs no
 second path. It also means a shared server reads with its own credentials, so that
 change must gate `add_source` and `remove_source` behind `admin`.
 
 Sources are collected concurrently, at most four at a time. A failure does not cancel
-the others, because the reported failure is the first by space and name, which is
-known only when all have finished. Each is bounded by its own timeout.
+the others, because the reported failure is the first by tenant, space, and name,
+which is known only when all have finished. Each is bounded by its own timeout.
 
 ### D6. `aws-vpc` uses the AWS SDK
 
@@ -147,6 +165,10 @@ block makes the whole range taken, so allocating inside one needs
 | `remove_source` | `DELETE .../ipam/spaces/{space}/sources/{name}` | `invalid_input` |
 | `list_space_observations` | `GET .../ipam/spaces/{space}/observations` | `invalid_input`, `source_credentials`, `source_failed` |
 
+Each method takes `tenant` as an optional attribute, as `add-address-spaces` D9
+does for the subnet methods. `list_sources` lists every tenant's sources when it is
+omitted.
+
 Go types do not cross the loopback, so each failure the CLI must tell apart is a goa
 error. `plan` and `allocate_subnet_pool` also gain `source_credentials`, and
 `allocate_subnet_pool` gains `source_failed`; for `plan` any other source failure is
@@ -154,7 +176,8 @@ the existing `comparison_failed`. The CLI maps `source_credentials` to
 `credentials_missing` and `source_failed` to `collection_failed`, so no new
 `error_code` is needed.
 
-`plan` gains an optional `only` array. `ComparisonEntry` gains optional `origin`.
+`plan` gains an optional `only` array. `ComparisonEntry` gains optional `origin`,
+and optional `tenant` beside `space`.
 
 ## Risks / Trade-offs
 

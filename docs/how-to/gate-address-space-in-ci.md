@@ -14,12 +14,14 @@ tsipam check-policy policy.hujson --registry-dir . --tailnet production
 ```
 
 It exits `0` when every authored ipset CIDR sits inside a reserved pool and
-every pool is referenced, `1` when either direction drifts, and `2` when the
-policy or registry cannot be read or resolved. Fail the job on anything but
-`0`; an exit `2` is not a pass.
+every pool is referenced, except external pools, which are not drift. It exits
+`1` when either direction drifts, and `2` when the policy or registry cannot be
+read or resolved. Fail the job on anything but `0`; an exit `2` is not a pass.
 
-The check compares `ipsets` only. Grants, ACLs, site IDs, service addresses,
-and UDP ports are out of its scope.
+The check compares `ipsets` only. Grants, ACLs, service addresses, and UDP
+ports are out of its scope. An authored 4via6 prefix is decoded to its site ID
+and matched in the space that maps that ID, in every tenant. A malformed tenant
+exits `2`.
 
 ## Check the registry against the tailnet
 
@@ -31,8 +33,10 @@ export TAILSCALE_API_KEY="${TAILSCALE_API_KEY_FROM_SECRET_STORE}"
 tsipam check --registry-dir . --tailnet production
 ```
 
-`check` exits `1` when a reservation has no live counterpart or a live route,
-site ID, or service has no reservation. Exit `2` means the comparison did not
+`check` exits `1` when any row is drift: a reservation with no live counterpart,
+a live route, site ID, or service with no reservation, or a route that conflicts
+with external space. An `external` row is not drift, so a reserved off-tailnet
+pool alone does not fail the job. Exit `2` means the comparison did not
 complete (credentials, API, or registry), with no report on stdout. Each API
 request has a 30-second timeout.
 
@@ -62,7 +66,8 @@ tsipam check --registry-dir . --tailnet production --format json \
 ```
 
 `data.comparison.entries` lists every row with its state and evidence, and
-`data.comparison.drift_count` is the number of non-matching rows. The error
+`data.comparison.drift_count` is the number of drift rows: those that are neither
+`matched` nor `external`. The error
 object repeats the count as `context.drift_count`. The field names
 are a compatibility surface; see
 [JSON envelope](../reference/json-envelope.md).

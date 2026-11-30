@@ -12,6 +12,7 @@ import (
 
 	ipamclient "github.com/rshade/tsipam/gen/http/ipam/client"
 	ipam "github.com/rshade/tsipam/gen/ipam"
+	"github.com/rshade/tsipam/internal/addrplan"
 	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/registry"
 )
@@ -36,10 +37,25 @@ func newCalcCommand(state *commandState, listDevices devicesListFunc) *cobra.Com
 	return cmd
 }
 
+// nextFreeFlags is calc next-free's parsed command line.
+type nextFreeFlags struct {
+	tailnet      string
+	size, count  int
+	all          bool
+	countChanged bool
+	scope        scopeFlags
+}
+
+// nextFreeSearch is the request calc next-free answers: the pool and the
+// shape of the blocks it wants from it.
+type nextFreeSearch struct {
+	pool        netip.Prefix
+	size, count int
+	all         bool
+}
+
 func newCalcNextFreeCommand(state *commandState, listDevices devicesListFunc) *cobra.Command {
-	var tailnetFlag string
-	var size, count int
-	var all bool
+	var flags nextFreeFlags
 	var bound inputs
 
 	cmd := &cobra.Command{
@@ -52,18 +68,17 @@ func newCalcNextFreeCommand(state *commandState, listDevices devicesListFunc) *c
 			if err != nil {
 				return err
 			}
-			return executeCalcNextFree(
-				cmd, state, listDevices, args[0], tailnetFlag, size, count, all,
-				cmd.Flags().Changed("count"),
-			)
+			flags.countChanged = cmd.Flags().Changed("count")
+			return executeCalcNextFree(cmd, state, listDevices, args[0], flags)
 		},
 	}
 
 	bound = bindInputs(cmd, poolInput())
-	cmd.Flags().IntVar(&size, "size", 0, "target prefix length (number of bits in each suggested child subnet)")
-	cmd.Flags().IntVarP(&count, "count", "n", 1, "number of suggestions to return")
-	cmd.Flags().BoolVar(&all, "all", false, "return every available child subnet")
-	addRegistryFlags(cmd, &tailnetFlag)
+	cmd.Flags().IntVar(&flags.size, "size", 0, "target prefix length (number of bits in each suggested child subnet)")
+	cmd.Flags().IntVarP(&flags.count, "count", "n", 1, "number of suggestions to return")
+	cmd.Flags().BoolVar(&flags.all, "all", false, "return every available child subnet")
+	addRegistryFlags(cmd, &flags.tailnet)
+	addScopeFlags(cmd, &flags.scope)
 	_ = cmd.MarkFlagRequired("size")
 
 	return cmd
@@ -73,22 +88,24 @@ func executeCalcNextFree(
 	cmd *cobra.Command,
 	state *commandState,
 	listDevices devicesListFunc,
-	poolArg, tailnetFlag string,
-	size, count int,
-	all, countChanged bool,
+	poolArg string,
+	flags nextFreeFlags,
 ) error {
 	pool, err := nextFreePool(poolArg)
 	if err != nil {
 		return err
 	}
-	if validationErr := validateNextFreeOptions(
-		pool, size, count, all, countChanged, listDevices,
-	); validationErr != nil {
+	search := nextFreeSearch{pool: pool, size: flags.size, count: flags.count, all: flags.all}
+	if validationErr := validateNextFreeOptions(search, flags.countChanged); validationErr != nil {
 		return validationErr
 	}
 
-	tailnet := resolveTailnetWithEnv(tailnetFlag, state.getenv)
+	tailnet := resolveTailnetWithEnv(flags.tailnet, state.getenv)
 	outputSanitizer, err := state.outputSanitizer(tailnet)
+	if err != nil {
+		return err
+	}
+	space, err := flags.scope.resolve(outputSanitizer)
 	if err != nil {
 		return err
 	}
@@ -103,7 +120,9 @@ func executeCalcNextFree(
 	var result *outputEnvelope
 	err = target.run(cmd.Context(),
 		func(ctx context.Context, client *ipamclient.Client) error {
-			output, outputErr := nextFreeOutput(ctx, client, tailnet, listDevices, state.logger, pool, size, count, all)
+			output, outputErr := nextFreeOutput(
+				ctx, client, tailnet, space, search, listDevices, state.logger,
+			)
 			if outputErr != nil {
 				return outputErr
 			}
@@ -133,25 +152,17 @@ func nextFreePool(arg string) (netip.Prefix, error) {
 	return pool.Masked(), nil
 }
 
-func validateNextFreeOptions(
-	pool netip.Prefix,
-	size, count int,
-	all, countChanged bool,
-	listDevices devicesListFunc,
-) error {
-	if size < pool.Bits() || size > pool.Addr().BitLen() {
+func validateNextFreeOptions(search nextFreeSearch, countChanged bool) error {
+	if search.size < search.pool.Bits() || search.size > search.pool.Addr().BitLen() {
 		return invalidInput(fmt.Errorf(
 			"target prefix length /%d must be between pool /%d and address length /%d",
-			size, pool.Bits(), pool.Addr().BitLen()))
+			search.size, search.pool.Bits(), search.pool.Addr().BitLen()))
 	}
-	if count < 1 {
-		return invalidInput(fmt.Errorf("count must be positive, got %d", count))
+	if search.count < 1 {
+		return invalidInput(fmt.Errorf("count must be positive, got %d", search.count))
 	}
-	if all && countChanged {
+	if search.all && countChanged {
 		return invalidInput(errors.New("--all and --count cannot be used together"))
-	}
-	if listDevices == nil {
-		return errNoDeviceCollector
 	}
 	return nil
 }
@@ -161,32 +172,105 @@ func validateNextFreeOptions(
 // pick could hand out space a router already advertises.
 var errNoDeviceCollector = errors.New("device collector is not configured")
 
+// liveScope says how a space reads live routes. The default space reads every
+// advertised route, so its sites are nil. A named space reads only the routes
+// its mapped site IDs carry, and reads devices only when it maps one.
+type liveScope struct {
+	read  bool
+	sites map[string]string
+}
+
+// liveScopeOf resolves space's live scope. A named space is looked up in its
+// tenant's list first, so an unknown tenant or space is refused before any
+// device is read.
+func liveScopeOf(
+	ctx context.Context,
+	client *ipamclient.Client,
+	tailnet string,
+	space registry.SpaceRef,
+) (liveScope, error) {
+	if space.IsDefault() {
+		return liveScope{read: true}, nil
+	}
+	res, err := client.ListSpaces()(ctx, &ipam.ListSpacesPayload{Tailnet: tailnet, Tenant: tenantPointer(space)})
+	if err != nil {
+		return liveScope{}, err
+	}
+	spaces, ok := res.([]*ipam.SpaceRecord)
+	if !ok {
+		return liveScope{}, fmt.Errorf("unexpected list_spaces result type %T", res)
+	}
+	for _, listed := range spaces {
+		if listed.Name != space.Name {
+			continue
+		}
+		sites := make(map[string]string, len(listed.Mappings))
+		for _, mapping := range listed.Mappings {
+			sites[mapping.SiteID] = mapping.Site
+		}
+		return liveScope{read: len(sites) > 0, sites: sites}, nil
+	}
+	return liveScope{}, invalidInput(fmt.Errorf("space %q does not exist in tenant %q", space.Name, space.Tenant))
+}
+
+// taken returns the advertised prefixes that block a space's allocations.
+func (s liveScope) taken(devices []deviceRecord) []netip.Prefix {
+	routes := deviceRoutes(devices)
+	if s.sites == nil {
+		return routes
+	}
+	return addrplan.Taken(s.sites, routes)
+}
+
+// readLiveDevices collects devices, refusing when no collector is configured.
+func readLiveDevices(
+	ctx context.Context,
+	listDevices devicesListFunc,
+	logger diagnostics.Logger,
+) ([]deviceRecord, error) {
+	if listDevices == nil {
+		return nil, errNoDeviceCollector
+	}
+	return listDevices(ctx, logger)
+}
+
 func nextFreeOutput(
 	ctx context.Context,
 	client *ipamclient.Client,
 	tailnet string,
+	space registry.SpaceRef,
+	search nextFreeSearch,
 	listDevices devicesListFunc,
 	logger diagnostics.Logger,
-	pool netip.Prefix,
-	size, count int,
-	all bool,
 ) (*outputEnvelope, error) {
-	reservations, err := listSubnetPoolReservations(ctx, client, tailnet)
+	live, err := liveScopeOf(ctx, client, tailnet, space)
 	if err != nil {
 		return nil, err
 	}
-	devices, err := listDevices(ctx, logger)
+	reservations, err := listSubnetPoolReservations(ctx, client, tailnet, space)
 	if err != nil {
 		return nil, err
 	}
-	blocks := nextFreeBlocks(pool, size, nextFreeTaken(reservations, devices), count, all)
+	var liveTaken []netip.Prefix
+	if live.read {
+		devices, readErr := readLiveDevices(ctx, listDevices, logger)
+		if readErr != nil {
+			return nil, readErr
+		}
+		liveTaken = live.taken(devices)
+	}
+	blocks := nextFreeBlocks(
+		search.pool, search.size, nextFreeTaken(reservations, liveTaken), search.count, search.all,
+	)
+	scope := scopeOf(space)
 	message := fmt.Sprintf("suggested %d free block(s)", len(blocks))
 	status := statusOK
 	if len(blocks) == 0 {
-		message = fmt.Sprintf("no free /%d block in %s", size, pool)
+		message = fmt.Sprintf("no free /%d block in %s", search.size, search.pool)
 		status = statusExhausted
 	}
-	result := newOutput(commandCalcNextFree, status, message, tailnet)
+	result := newOutput(commandCalcNextFree, status, message+scope.phrase(), tailnet)
+	result.scopeOutput = scope
 	result.FreeBlocks = &blocks
 	return result, nil
 }
@@ -195,8 +279,11 @@ func listSubnetPoolReservations(
 	ctx context.Context,
 	client *ipamclient.Client,
 	tailnet string,
+	space registry.SpaceRef,
 ) ([]*ipam.SubnetPoolReservation, error) {
-	result, err := client.ListSubnetPools()(ctx, &ipam.ListSubnetPoolsPayload{Tailnet: tailnet})
+	result, err := client.ListSubnetPools()(ctx, &ipam.ListSubnetPoolsPayload{
+		Tailnet: tailnet, Tenant: tenantPointer(space), Space: spacePointer(space),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -207,21 +294,30 @@ func listSubnetPoolReservations(
 	return reservations, nil
 }
 
-func nextFreeTaken(reservations []*ipam.SubnetPoolReservation, devices []deviceRecord) []netip.Prefix {
-	taken := make([]netip.Prefix, 0, len(reservations))
+// deviceRoutes parses every advertised route, dropping any that do not parse.
+func deviceRoutes(devices []deviceRecord) []netip.Prefix {
+	var routes []netip.Prefix
+	for _, device := range devices {
+		for _, route := range device.AdvertisedRoutes {
+			prefix, err := netip.ParsePrefix(route)
+			if err == nil {
+				routes = append(routes, prefix)
+			}
+		}
+	}
+	return routes
+}
+
+func nextFreeTaken(reservations []*ipam.SubnetPoolReservation, live []netip.Prefix) []netip.Prefix {
+	taken := make([]netip.Prefix, 0, len(reservations)+len(live))
 	for _, reservation := range reservations {
 		prefix, err := netip.ParsePrefix(reservation.CIDR)
 		if err == nil {
 			taken = registry.AppendTaken(taken, prefix)
 		}
 	}
-	for _, device := range devices {
-		for _, route := range device.AdvertisedRoutes {
-			prefix, err := netip.ParsePrefix(route)
-			if err == nil {
-				taken = registry.AppendTaken(taken, prefix)
-			}
-		}
+	for _, prefix := range live {
+		taken = registry.AppendTaken(taken, prefix)
 	}
 	return taken
 }

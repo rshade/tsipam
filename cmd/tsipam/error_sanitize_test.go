@@ -1239,3 +1239,50 @@ func testDoubleEscapeDeviceName(t *testing.T, dir, deviceName string) {
 	stderrText := failureText(t, stderr.String())
 	assertNoLeak(t, stderrText, deviceName)
 }
+
+// malformedTenants are registries whose tenants map breaks one rule each. The
+// names, sites, CIDRs, and owners in them are identities the listing errors
+// must not show, whichever sanitize level runs.
+func malformedTenants() map[string]string {
+	return map[string]string{
+		"bad tenant entry": `{"tenants": {"acme-secret": "Boston-secret"}}`,
+		"bad pool key": `{"tenants": {"acme-secret": {"owner": "owner-secret", "addressSpaces": {
+		"corp-secret": {"sites": {"3": "Boston-secret"}, "subnetPools": {"10.44.0.1/16": "Boston-secret"}}}}}}`,
+		"site ID mapped twice": `{"siteIDs": {"3": "Boston-secret"}, "tenants": {
+		"acme-secret": {"addressSpaces": {"corp-secret": {"sites": {"3": "Boston-secret"}}}},
+		"globex-secret": {"addressSpaces": {"lab-secret": {"sites": {"3": "Chicago-secret"}}}}}}`,
+		"invalid tenant name": `{"tenants": {"bad:acme-secret": {"owner": "owner-secret", "addressSpaces": {
+		"corp-secret": {"subnetPools": {"10.44.0.0/16": "Boston-secret"}}}}}}`,
+	}
+}
+
+// TestMalformedTenantsLeakNothingOnListing fails space list and tenant list on
+// each malformed tenants map, and asserts the failure shows no identity.
+func TestMalformedTenantsLeakNothingOnListing(t *testing.T) {
+	t.Parallel()
+	secrets := []string{
+		"acme-secret", "globex-secret", "corp-secret", "lab-secret", "bad:acme-secret",
+		"Boston-secret", "Chicago-secret", "10.44.0.1", "10.44.0.0/16", "owner-secret",
+	}
+	for name, content := range malformedTenants() {
+		for _, command := range []string{commandSpaceList + " --tenant acme-secret", commandTenantList} {
+			for _, level := range []string{"identity", "strict"} {
+				t.Run(name+"/"+command+"/"+level, func(t *testing.T) {
+					t.Parallel()
+					dir := t.TempDir()
+					writeAggregateRegistry(t, dir, localTailnet, content)
+					var stdout, stderr bytes.Buffer
+					args := append(strings.Fields(command), "--registry-dir", dir, "--sanitize", level)
+					code := runCLI(context.Background(), args, fixedKeyGetenv, &stdout, &stderr, nil)
+					stderrText := failureText(t, stderr.String())
+					if code != exitUsage || stdout.Len() != 0 {
+						t.Fatalf("exit = %d, stdout = %q; stderr: %s", code, stdout.String(), stderrText)
+					}
+					for _, secret := range secrets {
+						assertNoLeak(t, stderrText, secret)
+					}
+				})
+			}
+		}
+	}
+}

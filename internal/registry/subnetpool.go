@@ -9,6 +9,8 @@ import (
 
 	"github.com/rshade/tsacl/pkg/ipcalc"
 	"github.com/rshade/tsacl/pkg/policycore/addrspace"
+
+	"github.com/rshade/tsipam/internal/addrplan"
 )
 
 // SubnetPoolEntry is one resolved subnet-pool reservation, returned by
@@ -16,8 +18,13 @@ import (
 type SubnetPoolEntry struct {
 	ReservationMetadata
 
-	CIDR string
-	Site string
+	Space SpaceRef
+	CIDR  string
+	Site  string
+	// Usage is UsageExternal, or "" for a routed pool.
+	Usage string
+	// Mappings are the 4via6 identities of an IPv4 pool whose site is mapped.
+	Mappings []addrplan.Mapping
 }
 
 // SubnetPoolCollisionError reports that a requested CIDR is already reserved
@@ -85,7 +92,7 @@ func NormalizeSubnetCIDR(cidr string) (string, error) {
 // re-stamped -- a CI retry with a tweaked description must not churn the
 // file. The scan runs in subnet list's order so the lowest matching block
 // wins deterministically when several share the ticket.
-func findTicketReplay(pools map[string]Entry, pool netip.Prefix, site, ticket string) (SubnetPoolEntry, bool) {
+func findTicketReplay(pools map[string]PoolEntry, pool netip.Prefix, site, ticket string) (SubnetPoolEntry, bool) {
 	if ticket == "" {
 		return SubnetPoolEntry{}, false
 	}
@@ -165,7 +172,9 @@ func parseLiveTaken(liveTaken []string) ([]netip.Prefix, error) {
 // against every other pool (see validateSubnetPoolOverlap). An existing entry
 // for cidr already establishes ownership, so it is not re-checked for overlap
 // against itself or anything else.
-func checkSubnetPoolConflict(existingEntry Entry, exists bool, pools map[string]Entry, cidr, site string) error {
+func checkSubnetPoolConflict(
+	existingEntry PoolEntry, exists bool, pools map[string]PoolEntry, cidr, site string,
+) error {
 	if exists {
 		if existingEntry.Site != site {
 			return &SubnetPoolCollisionError{
@@ -183,7 +192,7 @@ func checkSubnetPoolConflict(existingEntry Entry, exists bool, pools map[string]
 // -- not worth sortedSubnetPoolEntries's ordering cost (used where display
 // order matters, e.g. ListSubnetPoolsWithLogger) on this membership scan.
 func validateSubnetPoolOverlap(
-	pools map[string]Entry,
+	pools map[string]PoolEntry,
 	cidr, site string,
 ) error {
 	for existingCIDR, existingEntry := range pools {
@@ -200,7 +209,7 @@ func validateSubnetPoolOverlap(
 	return nil
 }
 
-func sortedSubnetPoolEntries(pools map[string]Entry) []SubnetPoolEntry {
+func sortedSubnetPoolEntries(pools map[string]PoolEntry) []SubnetPoolEntry {
 	entries := make([]SubnetPoolEntry, 0, len(pools))
 	for cidr, entry := range pools {
 		entries = append(

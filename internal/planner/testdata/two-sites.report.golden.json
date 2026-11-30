@@ -1,0 +1,88 @@
+{
+  "Entries": [
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "3",
+      "Expected": "Boston",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:3:a07:0/120"
+      ]
+    },
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "4",
+      "Expected": "Chicago",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:4:a01:0/120"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "reserved_but_unadvertised",
+      "Key": "10.1.0.0/16",
+      "Expected": "Boston",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "corp"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "10.1.0.0/24",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:4:a01:0/120"
+      ],
+      "Tenant": "acme",
+      "Space": "corp",
+      "Mappings": [
+        {
+          "label": "4via6:4:Chicago:10.1.0.0/24",
+          "site_id": "4",
+          "site": "Chicago",
+          "cidr": "10.1.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:4:a01:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "10.7.0.0/24",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:3:a07:0/120"
+      ],
+      "Tenant": "acme",
+      "Space": "corp",
+      "Mappings": [
+        {
+          "label": "4via6:3:Boston:10.7.0.0/24",
+          "site_id": "3",
+          "site": "Boston",
+          "cidr": "10.7.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:3:a07:0/120"
+        }
+      ]
+    }
+  ],
+  "DriftCount": 3,
+  "Excluded": [
+    "udp_port"
+  ]
+}

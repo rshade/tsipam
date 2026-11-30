@@ -1,0 +1,141 @@
+{
+  "schema_version": "2",
+  "tool": "tsipam",
+  "sanitization": {
+    "level": "identity",
+    "scheme": "hmac-sha256-v1",
+    "scope": "tailnet",
+    "key_id": "sk1_no67li5dhj2da3z6o244tkhrpq"
+  },
+  "command": "plan",
+  "status": "drift",
+  "message": "found 5 allocation drift(s)",
+  "tailnet": "tailnet-72padakxy6dm62vqcuooc2su2i",
+  "comparison": {
+    "live_tailnet": "tailnet-wg5cddwqvk3xzj2vsrwhuzom34",
+    "drift_count": 5,
+    "entries": [
+      {
+        "kind": "site_id",
+        "state": "matched",
+        "key": "2",
+        "expected": "site-cay5x3daxd5nghofrnbqxwulna",
+        "observed": [
+          "hostname-bdwbyosp4xmpco5fdzqv4ld5qe"
+        ],
+        "routes": [
+          "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+        ]
+      },
+      {
+        "kind": "site_id",
+        "state": "reserved_but_unadvertised",
+        "key": "3",
+        "expected": "site-sp6sia454vhqkjgvm7e2dqumaa",
+        "observed": [],
+        "routes": []
+      },
+      {
+        "kind": "subnet_pool",
+        "state": "matched",
+        "key": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "expected": "site-cay5x3daxd5nghofrnbqxwulna",
+        "observed": [
+          "hostname-bdwbyosp4xmpco5fdzqv4ld5qe"
+        ],
+        "routes": [
+          "cidr-rne4zql2yybn4huswl2ks466gm"
+        ]
+      },
+      {
+        "kind": "subnet_pool",
+        "state": "unreserved_but_live",
+        "key": "cidr-7ux4opwvxxj7hmivqp3aj6tvgu",
+        "observed": [
+          "hostname-bdwbyosp4xmpco5fdzqv4ld5qe"
+        ],
+        "routes": [
+          "cidr-7ux4opwvxxj7hmivqp3aj6tvgu"
+        ]
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "kind": "subnet_pool",
+        "state": "conflict",
+        "key": "cidr-ht2ias65hkppqfdscwmtehea5a",
+        "expected": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+        "observed": [
+          "hostname-bdwbyosp4xmpco5fdzqv4ld5qe"
+        ],
+        "routes": [
+          "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "site_id": "2",
+            "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+            "cidr": "cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "route": "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+          }
+        ]
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "kind": "subnet_pool",
+        "state": "matched",
+        "key": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "expected": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+        "observed": [
+          "hostname-bdwbyosp4xmpco5fdzqv4ld5qe"
+        ],
+        "routes": [
+          "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+        ],
+        "mappings": [
+          {
+            "label": "4via6:2:site-5lnrapfhh2ur23ndk5n2mrum4i:cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "site_id": "2",
+            "site": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+            "cidr": "cidr-crfdeadie5zadi4fau3hdqkj5e",
+            "route": "cidr-vjrpr3mbzi4ti2xw7mwrnaxjdu"
+          }
+        ]
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "kind": "subnet_pool",
+        "state": "external",
+        "key": "cidr-powss6uygqtsiye6gja5e67aam",
+        "expected": "site-5lnrapfhh2ur23ndk5n2mrum4i",
+        "observed": [],
+        "routes": []
+      },
+      {
+        "tenant": "tenant-sfv4qewfq6to4gt626gx7f4fxq",
+        "space": "space-suwdovyjp7ojgkdzuefjgd3ky4",
+        "kind": "subnet_pool",
+        "state": "reserved_but_unadvertised",
+        "key": "cidr-npfv5m4dverdztkkvs6ujq55hi",
+        "expected": "site-uvfnqatijcr5xgksuzdqxyi2pe",
+        "observed": [],
+        "routes": []
+      },
+      {
+        "kind": "service_address",
+        "state": "unreserved_but_live",
+        "key": "ip-idqoezyvn5nwwpppiearcnd2bi",
+        "observed": [
+          "service-dbjjvdti462hozcefcjb6pbcpa"
+        ],
+        "routes": []
+      }
+    ],
+    "excluded": [
+      "udp_port"
+    ]
+  }
+}

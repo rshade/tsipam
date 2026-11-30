@@ -32,6 +32,7 @@ func newPlanningCommand(state *commandState, name string, collect liveSnapshotFu
 			"Requires TAILSCALE_TAILNET and API-key or OAuth credentials, including Services read access.\n" +
 			"--tailnet selects the registry alias; TAILSCALE_TAILNET selects the live source.\n" +
 			"A pool matches contained advertised routes. Site labels do not identify physical routers.\n" +
+			"Every tenant and address space is compared. Pools with usage external are not drift.\n" +
 			"UDP listen ports are excluded: the control plane does not expose their live configuration.\n" +
 			"Plan exits 0 after comparison; check exits 1 on drift. Incomplete collection exits 2.\n" +
 			"Comparison identities are redacted by --sanitize identity or strict.",

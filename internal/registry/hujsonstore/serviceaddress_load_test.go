@@ -433,7 +433,9 @@ func releaseSiteIDChanged(id string) func(path string) (bool, error) {
 
 func releaseSubnetPoolChanged(cidr string) func(path string) (bool, error) {
 	return func(path string) (bool, error) {
-		_, changed, err := ledgerFor(path).ReleaseSubnetPool(context.Background(), registryTailnet, cidr)
+		_, changed, err := ledgerFor(
+			path,
+		).ReleaseSubnetPool(context.Background(), registryTailnet, registry.SpaceRef{}, cidr)
 		return changed, err
 	}
 }

@@ -24,6 +24,22 @@ type Service interface {
 	CheckPolicy(context.Context, *CheckPolicyPayload) (res *PolicyComparison, err error)
 	// List the audit events of one tailnet's registry, newest first.
 	ListHistory(context.Context, *ListHistoryPayload) (res []*RegistryEvent, err error)
+	// List the default tenant, then the others by name.
+	ListTenants(context.Context, *ListTenantsPayload) (res []*TenantRecord, err error)
+	// ReserveTenant implements reserve_tenant.
+	ReserveTenant(context.Context, *ReserveTenantPayload) (res *ReserveTenantResult, err error)
+	// ReleaseTenant implements release_tenant.
+	ReleaseTenant(context.Context, *ReleaseTenantPayload) (res *ReleaseTenantResult, err error)
+	// List the named address spaces of one tenant by name.
+	ListSpaces(context.Context, *ListSpacesPayload) (res []*SpaceRecord, err error)
+	// ReserveSpace implements reserve_space.
+	ReserveSpace(context.Context, *ReserveSpacePayload) (res *ReserveSpaceResult, err error)
+	// ReleaseSpace implements release_space.
+	ReleaseSpace(context.Context, *ReleaseSpacePayload) (res *ReleaseSpaceResult, err error)
+	// Bind a reserved site ID to one site of a space.
+	MapSpace(context.Context, *MapSpacePayload) (res *MapSpaceResult, err error)
+	// Remove a site ID's mapping, keeping its reservation and the space's pools.
+	UnmapSpace(context.Context, *UnmapSpacePayload) (res *UnmapSpaceResult, err error)
 	// ListSiteIds implements list_site_ids.
 	ListSiteIds(context.Context, *ListSiteIdsPayload) (res []*SiteIDReservation, err error)
 	// ReserveSiteID implements reserve_site_id.
@@ -68,7 +84,7 @@ const ServiceName = "ipam"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [16]string{"plan", "check_policy", "list_history", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
+var MethodNames = [24]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
 
 // AllocateSubnetPoolPayload is the payload type of the ipam service
 // allocate_subnet_pool method.
@@ -83,8 +99,18 @@ type AllocateSubnetPoolPayload struct {
 	// Site name to reserve the child for.
 	Site string
 	// CIDR prefixes advertised by live devices, counted as taken alongside
-	// registry reservations.
+	// registry reservations. In a named space only via prefixes of its mapped site
+	// IDs count, as the IPv4 prefix they carry.
 	LiveTaken []string
+	// True when live_taken is a complete live read. A space that maps a site ID
+	// refuses to allocate without one.
+	LiveRead bool
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// routed or external; an absent usage keeps the stored one.
+	Usage *string
 	// Operator or team that owns this reservation.
 	Owner *string
 	// Free-text description of why this address space is reserved.
@@ -107,6 +133,14 @@ type AllocateSubnetPoolResult struct {
 	// False when ticket named an existing reservation for the site inside the
 	// pool, which was returned unchanged.
 	Changed bool
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// Set to external when no tailnet route may use the pool.
+	Usage *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
 	// Operator or team that owns this reservation.
 	Owner *string
 	// Free-text description of why this address space is reserved.
@@ -140,13 +174,19 @@ type ComparisonEntry struct {
 	Observed []string
 	// Sorted unique advertised routes supporting the comparison.
 	Routes []string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
 }
 
 // ComparisonReport is the result type of the ipam service plan method.
 type ComparisonReport struct {
 	// Live control-plane tailnet, independent of the registry alias.
 	LiveTailnet string
-	// Number of non-matched entries.
+	// Number of entries that are neither matched nor external.
 	DriftCount int
 	// Deterministically ordered comparison entries.
 	Entries []*ComparisonEntry
@@ -185,11 +225,30 @@ type ListSiteIdsPayload struct {
 	Tailnet string
 }
 
+// ListSpacesPayload is the payload type of the ipam service list_spaces method.
+type ListSpacesPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+}
+
 // ListSubnetPoolsPayload is the payload type of the ipam service
 // list_subnet_pools method.
 type ListSubnetPoolsPayload struct {
 	// Routing/storage key for the registry. May be a synthetic alias, not
 	// necessarily the live Tailscale tailnet name.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+}
+
+// ListTenantsPayload is the payload type of the ipam service list_tenants
+// method.
+type ListTenantsPayload struct {
+	// Routing/storage key for the registry.
 	Tailnet string
 }
 
@@ -202,6 +261,36 @@ type ListUDPPortsPayload struct {
 	// Optional site/firewall-boundary label to filter. An absent or empty site
 	// parameter means no filter: returns reservations from all sites.
 	Site *string
+}
+
+// MapSpacePayload is the payload type of the ipam service map_space method.
+type MapSpacePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Address space to map the site ID in.
+	Space string
+	// Decimal site ID, or a 4via6 prefix that encodes one.
+	SiteID string
+	// Site to bind; the site the ID is reserved for when absent.
+	Site *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// MapSpaceResult is the result type of the ipam service map_space method.
+type MapSpaceResult struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space string
+	// Decimal site ID.
+	SiteID string
+	// Site the ID is bound to.
+	Site string
+	// False when the ID was already bound to the site in the space.
+	Changed bool
 }
 
 // PlanPayload is the payload type of the ipam service plan method.
@@ -222,15 +311,21 @@ type PolicyAuthored struct {
 	State string
 	// Sorted containing reservation CIDRs.
 	Pools []string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
 }
 
 // PolicyComparison is the result type of the ipam service check_policy method.
 type PolicyComparison struct {
-	// Number of unmatched rows in both directions.
+	// Number of rows in both directions that are neither matched nor external.
 	DriftCount int
 	// Rows sorted by ipset name, then CIDR address and length.
 	Authored []*PolicyAuthored
-	// Rows sorted by CIDR address and length.
+	// Rows sorted by tenant and space, then CIDR address and length.
 	Reserved []*PolicyReserved
 }
 
@@ -244,6 +339,12 @@ type PolicyReserved struct {
 	State string
 	// Sorted ipsets with overlapping effective address space.
 	IPSets []string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
 }
 
 // One append-only audit record of a registry change.
@@ -258,6 +359,10 @@ type RegistryEvent struct {
 	Key string
 	// Site that scopes a UDP-port key; absent for other kinds.
 	Site *string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
 	// Stored value before the change; absent when the key was not reserved.
 	Before *RegistryEventValue
 	// Stored value after the change; absent when the key was released.
@@ -268,9 +373,11 @@ type RegistryEvent struct {
 
 // A reservation's stored value before or after a change.
 type RegistryEventValue struct {
-	// Site of a site ID or subnet pool, service of an address, or device of a UDP
-	// port.
+	// Site of a site ID, subnet pool, or site mapping, service of an address, or
+	// device of a UDP port; empty for a tenant or space.
 	Target string
+	// Set to external when no tailnet route may use the pool.
+	Usage *string
 	// Operator or team that owns this reservation.
 	Owner *string
 	// Free-text description of why this address space is reserved.
@@ -321,6 +428,30 @@ type ReleaseSiteIDResult struct {
 	Changed bool
 }
 
+// ReleaseSpacePayload is the payload type of the ipam service release_space
+// method.
+type ReleaseSpacePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Address space to remove.
+	Space string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// ReleaseSpaceResult is the result type of the ipam service release_space
+// method.
+type ReleaseSpaceResult struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space string
+	// False when the space was not present.
+	Changed bool
+}
+
 // ReleaseSubnetPoolPayload is the payload type of the ipam service
 // release_subnet_pool method.
 type ReleaseSubnetPoolPayload struct {
@@ -328,6 +459,10 @@ type ReleaseSubnetPoolPayload struct {
 	Tailnet string
 	// Canonical IPv4 or IPv6 CIDR prefix to release.
 	CIDR string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -338,6 +473,30 @@ type ReleaseSubnetPoolResult struct {
 	// Canonical subnet CIDR released.
 	CIDR string
 	// False when cidr was not reserved.
+	Changed bool
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+}
+
+// ReleaseTenantPayload is the payload type of the ipam service release_tenant
+// method.
+type ReleaseTenantPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant to remove.
+	Name string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// ReleaseTenantResult is the result type of the ipam service release_tenant
+// method.
+type ReleaseTenantResult struct {
+	// Tenant name.
+	Name string
+	// False when the tenant was not present.
 	Changed bool
 }
 
@@ -445,6 +604,46 @@ type ReserveSiteIDResult struct {
 	ReservedAt *string
 }
 
+// ReserveSpacePayload is the payload type of the ipam service reserve_space
+// method.
+type ReserveSpacePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Address space to add.
+	Space string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// ReserveSpaceResult is the result type of the ipam service reserve_space
+// method.
+type ReserveSpaceResult struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space string
+	// False when the space and its metadata were already present.
+	Changed bool
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
 // ReserveSubnetPoolPayload is the payload type of the ipam service
 // reserve_subnet_pool method.
 type ReserveSubnetPoolPayload struct {
@@ -454,6 +653,12 @@ type ReserveSubnetPoolPayload struct {
 	CIDR string
 	// Site name to reserve it for.
 	Site string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// routed or external; an absent usage keeps the stored one.
+	Usage *string
 	// Operator or team that owns this reservation.
 	Owner *string
 	// Free-text description of why this address space is reserved.
@@ -473,7 +678,51 @@ type ReserveSubnetPoolResult struct {
 	CIDR string
 	// Canonical site name actually written.
 	Site string
-	// False when the exact CIDR, site, and metadata were already reserved.
+	// False when the exact CIDR, site, usage, and metadata were already reserved.
+	Changed bool
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// Set to external when no tailnet route may use the pool.
+	Usage *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// ReserveTenantPayload is the payload type of the ipam service reserve_tenant
+// method.
+type ReserveTenantPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant to add.
+	Name string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// ReserveTenantResult is the result type of the ipam service reserve_tenant
+// method.
+type ReserveTenantResult struct {
+	// Tenant name.
+	Name string
+	// False when the tenant and its metadata were already present.
 	Changed bool
 	// Operator or team that owns this reservation.
 	Owner *string
@@ -545,12 +794,66 @@ type SiteIDReservation struct {
 	ReservedAt *string
 }
 
+// A site ID a space maps, and the site its routes serve.
+type SpaceMapping struct {
+	// Decimal site ID.
+	SiteID string
+	// Site the ID is bound to.
+	Site string
+	// Number of the site's IPv4 pools in the space.
+	PoolCount int
+}
+
+// A named address space of one tenant.
+type SpaceRecord struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Space name.
+	Name string
+	// Number of subnet pools.
+	PoolCount int
+	// Mapped site IDs in numeric order.
+	Mappings []*SpaceMapping
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
 // A subnet CIDR pool reserved for a site.
 type SubnetPoolReservation struct {
 	// Canonical IPv4 or IPv6 CIDR prefix.
 	CIDR string
 	// Site name reserved for this subnet pool.
 	Site string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// Set to external when no tailnet route may use the pool.
+	Usage *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// A tenant of the registry.
+type TenantRecord struct {
+	// Tenant name.
+	Name string
+	// Number of named address spaces.
+	SpaceCount int
 	// Operator or team that owns this reservation.
 	Owner *string
 	// Free-text description of why this address space is reserved.
@@ -569,6 +872,47 @@ type UDPPortReservation struct {
 	Port string
 	// Canonical device label that owns the port within the site.
 	Device string
+}
+
+// UnmapSpacePayload is the payload type of the ipam service unmap_space method.
+type UnmapSpacePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Address space that maps the site ID.
+	Space string
+	// Decimal site ID, or a 4via6 prefix that encodes one.
+	SiteID string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UnmapSpaceResult is the result type of the ipam service unmap_space method.
+type UnmapSpaceResult struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space string
+	// Decimal site ID.
+	SiteID string
+	// False when the space did not map the site ID.
+	Changed bool
+}
+
+// The 4via6 identity of an IPv4 prefix at one site. It is derived, never
+// stored.
+type ViaMapping struct {
+	// 4via6:<site ID>:<site>:<CIDR>.
+	Label string
+	// Decimal site ID.
+	SiteID string
+	// Site the ID is bound to.
+	Site string
+	// IPv4 prefix.
+	CIDR string
+	// Via prefix that encodes the site ID and CIDR.
+	Route string
 }
 
 // MakeComparisonFailed builds a goa.ServiceError from an error.

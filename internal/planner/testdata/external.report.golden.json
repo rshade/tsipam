@@ -1,0 +1,214 @@
+{
+  "Entries": [
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "5",
+      "Expected": "Lab",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:5:a5a:100/120",
+        "fd7a:115c:a1e0:b1a:0:5:a5b:0/120"
+      ]
+    },
+    {
+      "Kind": "site_id",
+      "State": "matched",
+      "Key": "6",
+      "Expected": "Shop",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:6::/96"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "0.0.0.0/0",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "0.0.0.0/0"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.20.0.0/16",
+      "Expected": "branch",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "10.20.5.0/24"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "conflict",
+      "Key": "10.50.0.0/16",
+      "Expected": "plant",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "10.50.3.0/24"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "10.70.0.0/16",
+      "Expected": "plant",
+      "Observed": [],
+      "Routes": []
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "conflict",
+      "Key": "172.16.0.0/16",
+      "Expected": "plant",
+      "Observed": [
+        "router-b"
+      ],
+      "Routes": [
+        "172.0.0.0/8"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "::/0",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "::/0"
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "2001:db8:70::/48",
+      "Expected": "plant",
+      "Observed": [],
+      "Routes": []
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "fd7a:115c:a1e0:b1a:0:6::/96",
+      "Expected": "plant",
+      "Observed": [],
+      "Routes": []
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "0.0.0.0/0",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:6::/96"
+      ],
+      "Space": "shop",
+      "Mappings": [
+        {
+          "label": "4via6:6:Shop:0.0.0.0/0",
+          "site_id": "6",
+          "site": "Shop",
+          "cidr": "0.0.0.0/0",
+          "route": "fd7a:115c:a1e0:b1a:0:6::/96"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "reserved_but_unadvertised",
+      "Key": "10.6.0.0/16",
+      "Expected": "Shop",
+      "Observed": [],
+      "Routes": [],
+      "Space": "shop"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "conflict",
+      "Key": "10.90.0.0/16",
+      "Expected": "Lab",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:5:a5a:100/120"
+      ],
+      "Tenant": "acme",
+      "Space": "lab",
+      "Mappings": [
+        {
+          "label": "4via6:5:Lab:10.90.1.0/24",
+          "site_id": "5",
+          "site": "Lab",
+          "cidr": "10.90.1.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:5:a5a:100/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "10.91.0.0/16",
+      "Expected": "Plant",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "lab"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "10.91.0.0/24",
+      "Expected": "",
+      "Observed": [
+        "router-a"
+      ],
+      "Routes": [
+        "fd7a:115c:a1e0:b1a:0:5:a5b:0/120"
+      ],
+      "Tenant": "acme",
+      "Space": "lab",
+      "Mappings": [
+        {
+          "label": "4via6:5:Lab:10.91.0.0/24",
+          "site_id": "5",
+          "site": "Lab",
+          "cidr": "10.91.0.0/24",
+          "route": "fd7a:115c:a1e0:b1a:0:5:a5b:0/120"
+        }
+      ]
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "10.95.0.0/16",
+      "Expected": "Plant",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "lab"
+    }
+  ],
+  "DriftCount": 8,
+  "Excluded": [
+    "udp_port"
+  ]
+}

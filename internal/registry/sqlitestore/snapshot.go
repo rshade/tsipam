@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"slices"
 	"strconv"
 
 	"go4.org/netipx"
@@ -37,11 +38,13 @@ func (s *snapshot) require(kinds []registry.MapKind) error {
 		case registry.MapSiteIDs:
 			_, err = s.SiteIDs()
 		case registry.MapSubnetPools:
-			_, err = s.SubnetPools()
+			_, err = s.SubnetPools(registry.SpaceRef{})
 		case registry.MapServiceAddresses:
 			_, err = s.ServiceAddresses()
 		case registry.MapUDPPorts:
 			_, err = s.UDPPorts()
+		case registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings:
+			err = s.allTenants()
 		default:
 			err = errors.New("unknown registry map")
 		}
@@ -81,38 +84,15 @@ func (s *snapshot) SiteIDs() (map[string]registry.Entry, error) {
 	return entries, nil
 }
 
-func (s *snapshot) SubnetPools() (map[string]registry.Entry, error) {
-	entries := map[string]registry.Entry{}
-	err := s.each(`SELECT cidr, family, range_start, range_end, site, owner, description, ticket, reserved_at
-		FROM subnet_pools WHERE tailnet_id = ?`, func(rows *sql.Rows) error {
-		var (
-			key      string
-			stored   poolRange
-			entry    registry.Entry
-			metadata nullMetadata
-		)
-		if err := rows.Scan(append(
-			[]any{&key, &stored.family, &stored.start, &stored.end, &entry.Site}, metadata.targets()...,
-		)...); err != nil {
+func (s *snapshot) SubnetPools(ref registry.SpaceRef) (map[string]registry.PoolEntry, error) {
+	if !ref.IsDefault() {
+		return s.spacePools(ref)
+	}
+	entries := map[string]registry.PoolEntry{}
+	err := s.each(`SELECT `+poolColumns+` FROM subnet_pools WHERE tailnet_id = ?`, func(rows *sql.Rows) error {
+		cidr, entry, err := scanPool(rows)
+		if err != nil {
 			return err
-		}
-		entry.ReservationMetadata = metadata.value()
-		cidr, err := registry.NormalizeSubnetCIDR(key)
-		if err == nil && cidr != key {
-			err = errors.New("key is not canonical")
-		}
-		if err != nil {
-			return invalidKey("subnet pool", key, err)
-		}
-		want, err := rangeOf(cidr)
-		if err != nil {
-			return invalidKey("subnet pool", key, err)
-		}
-		if !stored.equal(want) {
-			return fmt.Errorf("subnet CIDR %s: stored address range does not match the CIDR", cidr)
-		}
-		if err = validateEntry(entry); err != nil {
-			return fmt.Errorf("subnet CIDR %s: %w", cidr, err)
 		}
 		entries[cidr] = entry
 		return nil
@@ -121,6 +101,50 @@ func (s *snapshot) SubnetPools() (map[string]registry.Entry, error) {
 		return nil, err
 	}
 	return entries, nil
+}
+
+// poolColumns are the columns scanPool reads after its leading targets.
+const poolColumns = "cidr, family, range_start, range_end, site, usage, owner, description, ticket, reserved_at"
+
+// scanPool reads and validates one pool row, whose leading columns go to
+// leading.
+func scanPool(rows *sql.Rows, leading ...any) (string, registry.PoolEntry, error) {
+	var (
+		key      string
+		stored   poolRange
+		entry    registry.PoolEntry
+		usage    sql.NullString
+		metadata nullMetadata
+	)
+	targets := slices.Concat(
+		leading, []any{&key, &stored.family, &stored.start, &stored.end, &entry.Site, &usage}, metadata.targets(),
+	)
+	if err := rows.Scan(targets...); err != nil {
+		return "", entry, err
+	}
+	entry.Usage = usage.String
+	entry.ReservationMetadata = metadata.value()
+	cidr, err := registry.NormalizeSubnetCIDR(key)
+	if err == nil && cidr != key {
+		err = errors.New("key is not canonical")
+	}
+	if err != nil {
+		return "", entry, invalidKey("subnet pool", key, err)
+	}
+	want, err := rangeOf(cidr)
+	if err != nil {
+		return "", entry, invalidKey("subnet pool", key, err)
+	}
+	if !stored.equal(want) {
+		return "", entry, fmt.Errorf("subnet CIDR %s: stored address range does not match the CIDR", cidr)
+	}
+	if err = validateLabel(entry.Site, registry.NormalizeSiteName); err == nil {
+		err = registry.ValidateStoredPool(entry)
+	}
+	if err != nil {
+		return "", entry, fmt.Errorf("subnet CIDR %s: %w", cidr, err)
+	}
+	return cidr, entry, nil
 }
 
 func (s *snapshot) ServiceAddresses() (map[string]registry.ServiceEntry, error) {
@@ -203,8 +227,9 @@ func (s *snapshot) Counts() registry.Counts {
 	return counts
 }
 
-func (s *snapshot) each(query string, scan func(*sql.Rows) error) error {
-	rows, err := s.tx.QueryContext(s.ctx, query, s.tailnetID)
+// each scans the rows of a query whose first argument is the tailnet.
+func (s *snapshot) each(query string, scan func(*sql.Rows) error, args ...any) error {
+	rows, err := s.tx.QueryContext(s.ctx, query, append([]any{s.tailnetID}, args...)...)
 	if err != nil {
 		return describe(err)
 	}
