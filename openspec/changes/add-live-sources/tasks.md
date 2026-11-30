@@ -28,15 +28,15 @@
 
 ## 2. Source seam
 
-- [ ] 2.1 Add `internal/sources/collect` (bounded concurrent collection, traced reads)
+- [x] 2.1 Add `internal/sources/collect` (bounded concurrent collection, traced reads)
       and `internal/sources/catalog`, which lists no plugin until 5.2, each with the
       server role in `boundary_test.go`; verify tests with a fake plugin for two
       failures in either order, timeout, cancellation by the caller, and an empty
       result
-- [ ] 2.2 Add D7 to `design/` and run `mise run gen`; verify `mise run gen-check`
+- [x] 2.2 Add D7 to `design/` and run `mise run gen`; verify `mise run gen-check`
       passes, and existing methods gain only optional attributes (`tenant` included,
       and `settings` on the history value) and the two D7 errors
-- [ ] 2.3 Implement the methods in `ipamsvc` with `CollectSources` built in
+- [x] 2.3 Implement the methods in `ipamsvc` with `CollectSources` built in
       `target.go` from `catalog` and `collect`; verify loopback tests for each method, and that `add_source` with a
       bad setting contacts nothing and echoes no value
 

@@ -19,6 +19,10 @@ var ComparisonEntry = Type("ComparisonEntry", func() {
 	Attribute("routes", ArrayOf(String), "Sorted unique advertised routes supporting the comparison.")
 	spaceAttributes()
 	mappingsAttribute()
+	Attribute("origin", String, "Set to sources for a row compared with a space's sources; "+
+		"absent for a row compared with the tailnet.", func() {
+		Enum("sources")
+	})
 	Required("kind", "state", "key", "observed", "routes")
 })
 
@@ -28,7 +32,8 @@ var ComparisonReport = Type("ComparisonReport", func() {
 	Attribute("live_tailnet", String, "Live control-plane tailnet, independent of the registry alias.")
 	Attribute("drift_count", Int, "Number of entries that are neither matched nor external.", func() { Minimum(0) })
 	Attribute("entries", ArrayOf(ComparisonEntry), "Deterministically ordered comparison entries.")
-	Attribute("excluded", ArrayOf(String), "Allocation kinds with no live counterpart: udp_port.")
+	Attribute("excluded", ArrayOf(String), "Allocation kinds with no live counterpart (udp_port), and the "+
+		"origins --only left out: tailnet, or sources:<space> and sources:<tenant>/<space>.")
 	Required("live_tailnet", "drift_count", "entries", "excluded")
 })
 
@@ -37,18 +42,26 @@ func planningMethod() {
 		Description("Compare declared allocations with live control-plane state without modifying either.")
 		Payload(func() {
 			Attribute("tailnet", String, "Routing/storage key for the registry.")
-			Attribute("live_tailnet", String, "Tailscale tailnet whose live allocations are collected.")
-			Required("tailnet", "live_tailnet")
+			Attribute("live_tailnet", String, "Tailscale tailnet whose live allocations are collected; "+
+				"required unless only leaves the tailnet out.")
+			Attribute("only", ArrayOf(String), "Origins to read and report: tailnet, a space of the default "+
+				"tenant by name, or tenant/space. Every origin when absent.")
+			Required("tailnet")
 		})
 		Result(ComparisonReport)
 		Error("comparison_failed", func() {
 			Description("Registry or live inventory could not be compared completely.")
 		})
+		Error("source_credentials", func() {
+			Description("A source to be read has no usable credentials.")
+		})
 		HTTP(func() {
 			GET("/tailnet/{tailnet}/ipam/plan")
 			Param("live_tailnet")
+			Param("only")
 			Response(StatusOK)
 			Response("comparison_failed", StatusBadGateway)
+			Response("source_credentials", StatusFailedDependency)
 		})
 	})
 }

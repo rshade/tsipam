@@ -77,6 +77,7 @@ paths:
                     - tenant
                     - address_space
                     - site_mapping
+                    - source
                 - name: key
                   in: query
                   description: Keep only events of this canonical key.
@@ -143,9 +144,17 @@ paths:
             parameters:
                 - name: live_tailnet
                   in: query
-                  description: Tailscale tailnet whose live allocations are collected.
-                  required: true
+                  description: Tailscale tailnet whose live allocations are collected; required unless only leaves the tailnet out.
+                  required: false
                   type: string
+                - name: only
+                  in: query
+                  description: 'Origins to read and report: tailnet, a space of the default tenant by name, or tenant/space. Every origin when absent.'
+                  required: false
+                  type: array
+                  items:
+                    type: string
+                  collectionFormat: multi
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -161,6 +170,18 @@ paths:
                             - drift_count
                             - entries
                             - excluded
+                "424":
+                    description: 'source_credentials: A source to be read has no usable credentials.'
+                    schema:
+                        $ref: '#/definitions/IpamPlanSourceCredentialsResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: source_credentials
+                            temporary: false
+                            timeout: false
                 "502":
                     description: 'comparison_failed: Registry or live inventory could not be compared completely.'
                     schema:
@@ -426,6 +447,50 @@ paths:
                             timeout: false
             schemes:
                 - http
+    /tailnet/{tailnet}/ipam/sources:
+        get:
+            tags:
+                - ipam
+            summary: list_sources ipam
+            description: List source declarations by tenant (the default first), then space, then name. Reads nothing but the registry.
+            operationId: ipam#list_sources
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Limit the list to one tenant; every tenant when absent.
+                  required: false
+                  type: string
+                - name: space
+                  in: query
+                  description: Limit the list to one space of the tenant.
+                  required: false
+                  type: string
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/SourceRecord'
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamListSourcesInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
     /tailnet/{tailnet}/ipam/spaces:
         get:
             tags:
@@ -574,6 +639,191 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: collision
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+    /tailnet/{tailnet}/ipam/spaces/{space}/observations:
+        get:
+            tags:
+                - ipam
+            summary: list_space_observations ipam
+            description: Read every source of a space and return the prefixes they report, ordered by prefix, then source, then resource.
+            operationId: ipam#list_space_observations
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  required: false
+                  type: string
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: space
+                  in: path
+                  description: Named address space whose sources to read.
+                  required: true
+                  type: string
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/SpaceObservation'
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamListSpaceObservationsInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "424":
+                    description: 'source_credentials: A source to be read has no usable credentials.'
+                    schema:
+                        $ref: '#/definitions/IpamListSpaceObservationsSourceCredentialsResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: source_credentials
+                            temporary: false
+                            timeout: false
+                "502":
+                    description: 'source_failed: A source to be read failed, timed out, or returned malformed data.'
+                    schema:
+                        $ref: '#/definitions/IpamListSpaceObservationsSourceFailedResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: source_failed
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+    /tailnet/{tailnet}/ipam/spaces/{space}/sources:
+        post:
+            tags:
+                - ipam
+            summary: add_source ipam
+            description: Declare a read-only live source on a named space. Validates the type and settings and contacts nothing.
+            operationId: ipam#add_source
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: space
+                  in: path
+                  description: Named address space to declare the source on.
+                  required: true
+                  type: string
+                - name: add_source_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamAddSourceRequestBody'
+                    required:
+                        - name
+                        - type
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamAddSourceResponseBody'
+                        required:
+                            - source
+                            - changed
+                "400":
+                    description: 'invalid_input: The space does not exist or is the tailnet space, or the name, type, or settings are invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamAddSourceInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "409":
+                    description: 'collision: The name is declared in the space with another type or other settings.'
+                    schema:
+                        $ref: '#/definitions/IpamAddSourceCollisionResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: collision
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+    /tailnet/{tailnet}/ipam/spaces/{space}/sources/{name}:
+        delete:
+            tags:
+                - ipam
+            summary: remove_source ipam
+            description: Remove a source declaration. The space's pools are unaffected.
+            operationId: ipam#remove_source
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  required: false
+                  type: string
+                - name: dry_run
+                  in: query
+                  description: Report the outcome a real call would have and change nothing.
+                  required: false
+                  type: boolean
+                  default: false
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: space
+                  in: path
+                  description: Named address space that declares the source.
+                  required: true
+                  type: string
+                - name: name
+                  in: path
+                  description: Source to remove.
+                  required: true
+                  type: string
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamRemoveSourceResponseBody'
+                        required:
+                            - space
+                            - name
+                            - changed
+                "400":
+                    description: 'invalid_input: The space does not exist or is the tailnet space, or the name is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamRemoveSourceInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
                             temporary: false
                             timeout: false
             schemes:
@@ -895,6 +1145,30 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: exhausted
+                            temporary: false
+                            timeout: false
+                "424":
+                    description: 'source_credentials: A source to be read has no usable credentials.'
+                    schema:
+                        $ref: '#/definitions/IpamAllocateSubnetPoolSourceCredentialsResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: source_credentials
+                            temporary: false
+                            timeout: false
+                "502":
+                    description: 'source_failed: A source to be read failed, timed out, or returned malformed data.'
+                    schema:
+                        $ref: '#/definitions/IpamAllocateSubnetPoolSourceFailedResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: source_failed
                             temporary: false
                             timeout: false
             schemes:
@@ -1229,6 +1503,12 @@ definitions:
                 example:
                     - Dolores tempora est eaque neque illo in.
                     - Similique et.
+            origin:
+                type: string
+                description: Set to sources for a row compared with a space's sources; absent for a row compared with the tailnet.
+                example: sources
+                enum:
+                    - sources
             routes:
                 type: array
                 items:
@@ -1287,6 +1567,7 @@ definitions:
             observed:
                 - Dolores tempora est eaque neque illo in.
                 - Similique et.
+            origin: sources
             routes:
                 - Error non nobis officia.
                 - Suscipit labore et est.
@@ -1344,6 +1625,7 @@ definitions:
                       observed:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
+                      origin: sources
                       routes:
                         - Error non nobis officia.
                         - Suscipit labore et est.
@@ -1379,6 +1661,7 @@ definitions:
                       observed:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
+                      origin: sources
                       routes:
                         - Error non nobis officia.
                         - Suscipit labore et est.
@@ -1392,7 +1675,7 @@ definitions:
                 items:
                     type: string
                     example: Est sunt quibusdam.
-                description: 'Allocation kinds with no live counterpart: udp_port.'
+                description: 'Allocation kinds with no live counterpart (udp_port), and the origins --only left out: tailnet, or sources:<space> and sources:<tenant>/<space>.'
                 example:
                     - Est sunt quibusdam.
                     - Id numquam natus enim.
@@ -1433,6 +1716,7 @@ definitions:
                   observed:
                     - Dolores tempora est eaque neque illo in.
                     - Similique et.
+                  origin: sources
                   routes:
                     - Error non nobis officia.
                     - Suscipit labore et est.
@@ -1468,6 +1752,7 @@ definitions:
                   observed:
                     - Dolores tempora est eaque neque illo in.
                     - Similique et.
+                  origin: sources
                   routes:
                     - Error non nobis officia.
                     - Suscipit labore et est.
@@ -1487,6 +1772,154 @@ definitions:
             - drift_count
             - entries
             - excluded
+    IpamAddSourceCollisionResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamAddSourceInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamAddSourceRequestBody:
+        title: IpamAddSourceRequestBody
+        type: object
+        properties:
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: true
+            name:
+                type: string
+                description: Source name, unique within its space.
+                example: Iste quo amet vel deleniti.
+            settings:
+                type: object
+                description: Settings, by name.
+                example:
+                    Aut qui omnis minima.: Magni non.
+                additionalProperties:
+                    type: string
+                    example: Magni non.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Vel eius in.
+            type:
+                type: string
+                description: Plugin type, such as aws-vpc.
+                example: Magnam et aliquam id.
+        example:
+            dry_run: true
+            name: Iste quo amet vel deleniti.
+            settings:
+                Aut qui omnis minima.: Magni non.
+            tenant: Vel eius in.
+            type: Magnam et aliquam id.
+        required:
+            - name
+            - type
+    IpamAddSourceResponseBody:
+        title: IpamAddSourceResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the same declaration was already present.
+                example: false
+            source:
+                $ref: '#/definitions/SourceRecord'
+        example:
+            changed: false
+            source:
+                name: Nostrum magnam.
+                settings:
+                    Labore et.: Quidem a vitae.
+                    Quo at ex est.: Hic id.
+                space: Odio ipsum occaecati placeat ipsum eos officiis.
+                tenant: Ut magni.
+                type: Id et sed vitae.
+        required:
+            - source
+            - changed
     IpamAllocateSubnetPoolExhaustedResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -1749,6 +2182,92 @@ definitions:
             - cidr
             - site
             - changed
+    IpamAllocateSubnetPoolSourceCredentialsResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamAllocateSubnetPoolSourceFailedResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamCheckPolicyPolicyCheckFailedResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -1883,6 +2402,178 @@ definitions:
             name: bad_request
             temporary: false
             timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamListSourcesInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamListSpaceObservationsInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamListSpaceObservationsSourceCredentialsResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamListSpaceObservationsSourceFailedResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
         required:
             - name
             - id
@@ -2209,6 +2900,49 @@ definitions:
             message: parameter 'p' must be an integer
             name: bad_request
             temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamPlanSourceCredentialsResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
             timeout: true
         required:
             - name
@@ -2732,6 +3466,78 @@ definitions:
         required:
             - site
             - port
+            - changed
+    IpamRemoveSourceInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamRemoveSourceResponseBody:
+        title: IpamRemoveSourceResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the space did not declare the source.
+                example: true
+            name:
+                type: string
+                description: Source name.
+                example: Ipsa neque ipsam.
+            space:
+                type: string
+                description: Named address space.
+                example: Et non aliquid ad qui similique in.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Libero tempore commodi non voluptatem.
+        example:
+            changed: true
+            name: Ipsa neque ipsam.
+            space: Et non aliquid ad qui similique in.
+            tenant: Libero tempore commodi non voluptatem.
+        required:
+            - space
+            - name
             - changed
     IpamReserveServiceAddressCollisionResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
@@ -4457,7 +5263,7 @@ definitions:
             kind:
                 type: string
                 description: Registry map that changed.
-                example: service_address
+                example: address_space
                 enum:
                     - site_id
                     - subnet_pool
@@ -4466,6 +5272,7 @@ definitions:
                     - tenant
                     - address_space
                     - site_mapping
+                    - source
             site:
                 type: string
                 description: Site that scopes a UDP-port key; absent for other kinds.
@@ -4486,6 +5293,8 @@ definitions:
                 description: Sed facilis et sed.
                 owner: Aut aut.
                 reserved_at: "1999-11-09T06:11:20Z"
+                settings:
+                    Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                 target: Adipisci dolorum et sapiente eum quo voluptatibus.
                 ticket: Rerum vitae ea.
                 usage: Velit voluptas cumque repellat est.
@@ -4494,11 +5303,13 @@ definitions:
                 description: Sed facilis et sed.
                 owner: Aut aut.
                 reserved_at: "1999-11-09T06:11:20Z"
+                settings:
+                    Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                 target: Adipisci dolorum et sapiente eum quo voluptatibus.
                 ticket: Rerum vitae ea.
                 usage: Velit voluptas cumque repellat est.
             key: Quis quibusdam quas voluptatem dolor odio aut.
-            kind: service_address
+            kind: address_space
             site: Et itaque et.
             space: Et pariatur sed repellendus.
             tenant: Est maxime ex distinctio blanditiis doloribus ea.
@@ -4524,9 +5335,17 @@ definitions:
                 description: RFC 3339 timestamp this reservation's metadata was recorded.
                 example: "1999-11-09T06:11:20Z"
                 format: date-time
+            settings:
+                type: object
+                description: Settings of a source, whose target is its type.
+                example:
+                    Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
+                additionalProperties:
+                    type: string
+                    example: Aut ea nihil recusandae odio ea.
             target:
                 type: string
-                description: Site of a site ID, subnet pool, or site mapping, service of an address, or device of a UDP port; empty for a tenant or space.
+                description: Site of a site ID, subnet pool, or site mapping, service of an address, or device of a UDP port, or type of a source; empty for a tenant or space.
                 example: Adipisci dolorum et sapiente eum quo voluptatibus.
             ticket:
                 type: string
@@ -4541,6 +5360,8 @@ definitions:
             description: Sed facilis et sed.
             owner: Aut aut.
             reserved_at: "1999-11-09T06:11:20Z"
+            settings:
+                Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
             target: Adipisci dolorum et sapiente eum quo voluptatibus.
             ticket: Rerum vitae ea.
             usage: Velit voluptas cumque repellat est.
@@ -4626,6 +5447,49 @@ definitions:
         required:
             - id
             - site
+    SourceRecord:
+        title: SourceRecord
+        type: object
+        properties:
+            name:
+                type: string
+                description: Source name, unique within its space.
+                example: Nostrum magnam.
+            settings:
+                type: object
+                description: Validated settings, by name.
+                example:
+                    Labore et.: Quidem a vitae.
+                    Quo at ex est.: Hic id.
+                additionalProperties:
+                    type: string
+                    example: Hic id.
+            space:
+                type: string
+                description: Named address space that declares the source.
+                example: Odio ipsum occaecati placeat ipsum eos officiis.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Ut magni.
+            type:
+                type: string
+                description: Plugin type, such as aws-vpc.
+                example: Id et sed vitae.
+        description: A live-source declaration of a named address space.
+        example:
+            name: Nostrum magnam.
+            settings:
+                Labore et.: Quidem a vitae.
+                Quo at ex est.: Hic id.
+            space: Odio ipsum occaecati placeat ipsum eos officiis.
+            tenant: Ut magni.
+            type: Id et sed vitae.
+        required:
+            - space
+            - name
+            - type
+            - settings
     SpaceMapping:
         title: SpaceMapping
         type: object
@@ -4652,6 +5516,31 @@ definitions:
             - site_id
             - site
             - pool_count
+    SpaceObservation:
+        title: SpaceObservation
+        type: object
+        properties:
+            prefix:
+                type: string
+                description: Canonical CIDR prefix.
+                example: Molestiae itaque magnam.
+            resource:
+                type: string
+                description: Provider resource that holds it, such as a VPC ID.
+                example: Eveniet quibusdam.
+            source:
+                type: string
+                description: Source that reported it.
+                example: Molestiae vel odit sit laborum repudiandae.
+        description: One prefix a source of a space reports in use.
+        example:
+            prefix: Molestiae itaque magnam.
+            resource: Eveniet quibusdam.
+            source: Molestiae vel odit sit laborum repudiandae.
+        required:
+            - source
+            - prefix
+            - resource
     SpaceRecord:
         title: SpaceRecord
         type: object

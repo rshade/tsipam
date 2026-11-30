@@ -18,7 +18,8 @@ import (
 
 // BuildPlanPayload builds the payload for the ipam plan endpoint from CLI
 // flags.
-func BuildPlanPayload(ipamPlanTailnet *string, ipamPlanLiveTailnet *string) (*ipam.PlanPayload, error) {
+func BuildPlanPayload(ipamPlanTailnet *string, ipamPlanLiveTailnet *string, ipamPlanOnly *string) (*ipam.PlanPayload, error) {
+	var err error
 	var tailnet string
 	{
 		if ipamPlanTailnet == nil {
@@ -26,16 +27,25 @@ func BuildPlanPayload(ipamPlanTailnet *string, ipamPlanLiveTailnet *string) (*ip
 		}
 		tailnet = *ipamPlanTailnet
 	}
-	var liveTailnet string
+	var liveTailnet *string
 	{
-		if ipamPlanLiveTailnet == nil {
-			return nil, fmt.Errorf("missing required flag --live-tailnet")
+		if ipamPlanLiveTailnet != nil {
+			liveTailnet = ipamPlanLiveTailnet
 		}
-		liveTailnet = *ipamPlanLiveTailnet
+	}
+	var only []string
+	{
+		if ipamPlanOnly != nil {
+			err = json.Unmarshal([]byte(*ipamPlanOnly), &only)
+			if err != nil {
+				return nil, fmt.Errorf("invalid JSON for only, \nerror: %s, \nexample of valid JSON:\n%s", err, "'[\n      \"Assumenda sit est consequatur sed deleniti.\",\n      \"Sunt rerum voluptates nihil.\"\n   ]'")
+			}
+		}
 	}
 	v := &ipam.PlanPayload{}
 	v.Tailnet = tailnet
 	v.LiveTailnet = liveTailnet
+	v.Only = only
 
 	return v, nil
 }
@@ -84,8 +94,8 @@ func BuildListHistoryPayload(ipamListHistoryTailnet *string, ipamListHistoryKind
 	{
 		if ipamListHistoryKind != nil {
 			kind = ipamListHistoryKind
-			if !(*ipamListHistoryKind == "site_id" || *ipamListHistoryKind == "subnet_pool" || *ipamListHistoryKind == "service_address" || *ipamListHistoryKind == "udp_port" || *ipamListHistoryKind == "tenant" || *ipamListHistoryKind == "address_space" || *ipamListHistoryKind == "site_mapping") {
-				err = goa.MergeErrors(err, goa.InvalidEnumValueError("kind", *ipamListHistoryKind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping"}))
+			if !(*ipamListHistoryKind == "site_id" || *ipamListHistoryKind == "subnet_pool" || *ipamListHistoryKind == "service_address" || *ipamListHistoryKind == "udp_port" || *ipamListHistoryKind == "tenant" || *ipamListHistoryKind == "address_space" || *ipamListHistoryKind == "site_mapping" || *ipamListHistoryKind == "source") {
+				err = goa.MergeErrors(err, goa.InvalidEnumValueError("kind", *ipamListHistoryKind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping", "source"}))
 			}
 			if err != nil {
 				return nil, err
@@ -421,6 +431,169 @@ func BuildUnmapSpacePayload(ipamUnmapSpaceTailnet *string, ipamUnmapSpaceTenant 
 	v.Space = space
 	v.SiteID = siteID
 	v.DryRun = dryRun
+
+	return v, nil
+}
+
+// BuildListSourcesPayload builds the payload for the ipam list_sources
+// endpoint from CLI flags.
+func BuildListSourcesPayload(ipamListSourcesTailnet *string, ipamListSourcesTenant *string, ipamListSourcesSpace *string) (*ipam.ListSourcesPayload, error) {
+	var tailnet string
+	{
+		if ipamListSourcesTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamListSourcesTailnet
+	}
+	var tenant *string
+	{
+		if ipamListSourcesTenant != nil {
+			tenant = ipamListSourcesTenant
+		}
+	}
+	var space *string
+	{
+		if ipamListSourcesSpace != nil {
+			space = ipamListSourcesSpace
+		}
+	}
+	v := &ipam.ListSourcesPayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
+
+	return v, nil
+}
+
+// BuildAddSourcePayload builds the payload for the ipam add_source endpoint
+// from CLI flags.
+func BuildAddSourcePayload(ipamAddSourceBody *string, ipamAddSourceTailnet *string, ipamAddSourceSpace *string) (*ipam.AddSourcePayload, error) {
+	var err error
+	var body AddSourceRequestBody
+	{
+		if ipamAddSourceBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamAddSourceBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"dry_run\": true,\n      \"name\": \"Iste quo amet vel deleniti.\",\n      \"settings\": {\n         \"Aut qui omnis minima.\": \"Magni non.\"\n      },\n      \"tenant\": \"Vel eius in.\",\n      \"type\": \"Magnam et aliquam id.\"\n   }'")
+		}
+	}
+	var tailnet string
+	{
+		if ipamAddSourceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamAddSourceTailnet
+	}
+	var space string
+	{
+		if ipamAddSourceSpace == nil {
+			return nil, fmt.Errorf("missing required flag --space")
+		}
+		space = *ipamAddSourceSpace
+	}
+	v := &ipam.AddSourcePayload{
+		Tenant: body.Tenant,
+		Name:   body.Name,
+		Type:   body.Type,
+		DryRun: body.DryRun,
+	}
+	if body.Settings != nil {
+		v.Settings = make(map[string]string, len(body.Settings))
+		for key, val := range body.Settings {
+			tk := key
+			tv := val
+			v.Settings[tk] = tv
+		}
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+	v.Space = space
+
+	return v, nil
+}
+
+// BuildRemoveSourcePayload builds the payload for the ipam remove_source
+// endpoint from CLI flags.
+func BuildRemoveSourcePayload(ipamRemoveSourceTailnet *string, ipamRemoveSourceSpace *string, ipamRemoveSourceName *string, ipamRemoveSourceTenant *string, ipamRemoveSourceDryRun string) (*ipam.RemoveSourcePayload, error) {
+	var err error
+	var tailnet string
+	{
+		if ipamRemoveSourceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamRemoveSourceTailnet
+	}
+	var space string
+	{
+		if ipamRemoveSourceSpace == nil {
+			return nil, fmt.Errorf("missing required flag --space")
+		}
+		space = *ipamRemoveSourceSpace
+	}
+	var name string
+	{
+		if ipamRemoveSourceName == nil {
+			return nil, fmt.Errorf("missing required flag --name")
+		}
+		name = *ipamRemoveSourceName
+	}
+	var tenant *string
+	{
+		if ipamRemoveSourceTenant != nil {
+			tenant = ipamRemoveSourceTenant
+		}
+	}
+	var dryRun bool
+	{
+		dryRun, err = strconv.ParseBool(ipamRemoveSourceDryRun)
+		if err != nil {
+			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
+		}
+	}
+	v := &ipam.RemoveSourcePayload{}
+	v.Tailnet = tailnet
+	v.Space = space
+	v.Name = name
+	v.Tenant = tenant
+	v.DryRun = dryRun
+
+	return v, nil
+}
+
+// BuildListSpaceObservationsPayload builds the payload for the ipam
+// list_space_observations endpoint from CLI flags.
+func BuildListSpaceObservationsPayload(ipamListSpaceObservationsTailnet *string, ipamListSpaceObservationsSpace *string, ipamListSpaceObservationsTenant *string) (*ipam.ListSpaceObservationsPayload, error) {
+	var tailnet string
+	{
+		if ipamListSpaceObservationsTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamListSpaceObservationsTailnet
+	}
+	var space string
+	{
+		if ipamListSpaceObservationsSpace == nil {
+			return nil, fmt.Errorf("missing required flag --space")
+		}
+		space = *ipamListSpaceObservationsSpace
+	}
+	var tenant *string
+	{
+		if ipamListSpaceObservationsTenant != nil {
+			tenant = ipamListSpaceObservationsTenant
+		}
+	}
+	v := &ipam.ListSpaceObservationsPayload{}
+	v.Tailnet = tailnet
+	v.Space = space
+	v.Tenant = tenant
 
 	return v, nil
 }

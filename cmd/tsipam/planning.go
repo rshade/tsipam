@@ -73,7 +73,7 @@ func executePlanning(
 	target.collectLive = collect
 	var report *ipam.ComparisonReport
 	err = target.run(cmd.Context(), func(ctx context.Context, client *ipamclient.Client) error {
-		result, callErr := client.Plan()(ctx, &ipam.PlanPayload{Tailnet: tailnet, LiveTailnet: liveTailnet})
+		result, callErr := client.Plan()(ctx, &ipam.PlanPayload{Tailnet: tailnet, LiveTailnet: &liveTailnet})
 		if callErr != nil {
 			return callErr
 		}

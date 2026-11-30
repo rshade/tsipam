@@ -12,6 +12,7 @@ import (
 	"github.com/rshade/tsipam/internal/devices"
 	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/sources/collect"
 )
 
 // Service implements ipam.Service against a registry ledger. The HuJSON
@@ -24,6 +25,9 @@ type Service struct {
 	// CollectLive reads a complete live allocation snapshot for the requested tailnet.
 	// nil disables plan while retaining the registry-only methods.
 	CollectLive func(context.Context, string, diagnostics.Logger) (devices.Snapshot, error)
+	// CollectSources reads declared live sources. nil fails every read of a
+	// space that declares one, and leaves the others untouched.
+	CollectSources func(context.Context, []collect.Declaration) ([]collect.Result, error)
 }
 
 var _ ipam.Service = (*Service)(nil)

@@ -125,3 +125,19 @@ func TestIdentityValuesCoverSourcesValidOrNot(t *testing.T) {
 		}
 	}
 }
+
+func TestListingOneTenantsSourcesIgnoresAnotherInvalidTenant(t *testing.T) {
+	t.Parallel()
+	path := seedRegistry(t, `{"tenants": {
+		"acme": {"addressSpaces": {"prod": {"sources": {"use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}}}}}},
+		"globex": {"addressSpaces": {"prod": {"sources": {"bad": {"type": "gcp-vpc"}}}}},
+	}}`)
+	ledger := registry.NewLedger(hujsonstore.New(filepath.Dir(path), nil), nil)
+	listings, err := ledger.ListSources(regCtx(), registryTailnet, "acme", "")
+	if err != nil || len(listings) != 1 || listings[0].Name != "use1" {
+		t.Errorf("acme's sources = %+v, %v; want use1 despite globex", listings, err)
+	}
+	if _, err = ledger.ListSources(regCtx(), registryTailnet, "", ""); err == nil {
+		t.Error("listing every tenant passed with an invalid one")
+	}
+}

@@ -8,9 +8,10 @@ import (
 var RegistryEventValue = Type("RegistryEventValue", func() {
 	Description("A reservation's stored value before or after a change.")
 	Attribute("target", String, "Site of a site ID, subnet pool, or site mapping, service of an address, or device "+
-		"of a UDP port; empty for a tenant or space.")
+		"of a UDP port, or type of a source; empty for a tenant or space.")
 	usageAttribute()
 	reservationMetadataAttributes()
+	Attribute("settings", MapOf(String, String), "Settings of a source, whose target is its type.")
 	Required("target")
 })
 
@@ -34,7 +35,7 @@ var RegistryEvent = Type("RegistryEvent", func() {
 })
 
 func reservationKinds() {
-	Enum("site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping")
+	Enum("site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping", "source")
 }
 
 func historyMethod() {

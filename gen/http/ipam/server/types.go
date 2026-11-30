@@ -70,6 +70,21 @@ type MapSpaceRequestBody struct {
 	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty" xml:"dry_run,omitempty"`
 }
 
+// AddSourceRequestBody is the type of the "ipam" service "add_source" endpoint
+// HTTP request body.
+type AddSourceRequestBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Source name, unique within its space.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// Plugin type, such as aws-vpc.
+	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
+	// Settings, by name.
+	Settings map[string]string `form:"settings,omitempty" json:"settings,omitempty" xml:"settings,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty" xml:"dry_run,omitempty"`
+}
+
 // ReserveSiteIDRequestBody is the type of the "ipam" service "reserve_site_id"
 // endpoint HTTP request body.
 type ReserveSiteIDRequestBody struct {
@@ -190,7 +205,8 @@ type PlanResponseBody struct {
 	DriftCount int `form:"drift_count" json:"drift_count" xml:"drift_count"`
 	// Deterministically ordered comparison entries.
 	Entries []*ComparisonEntryResponseBody `form:"entries" json:"entries" xml:"entries"`
-	// Allocation kinds with no live counterpart: udp_port.
+	// Allocation kinds with no live counterpart (udp_port), and the origins --only
+	// left out: tailnet, or sources:<space> and sources:<tenant>/<space>.
 	Excluded []string `form:"excluded" json:"excluded" xml:"excluded"`
 }
 
@@ -300,6 +316,36 @@ type UnmapSpaceResponseBody struct {
 	// False when the space did not map the site ID.
 	Changed bool `form:"changed" json:"changed" xml:"changed"`
 }
+
+// ListSourcesResponseBody is the type of the "ipam" service "list_sources"
+// endpoint HTTP response body.
+type ListSourcesResponseBody []*SourceRecord
+
+// AddSourceResponseBody is the type of the "ipam" service "add_source"
+// endpoint HTTP response body.
+type AddSourceResponseBody struct {
+	// The declaration as stored.
+	Source *SourceRecord `form:"source" json:"source" xml:"source"`
+	// False when the same declaration was already present.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+}
+
+// RemoveSourceResponseBody is the type of the "ipam" service "remove_source"
+// endpoint HTTP response body.
+type RemoveSourceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space.
+	Space string `form:"space" json:"space" xml:"space"`
+	// Source name.
+	Name string `form:"name" json:"name" xml:"name"`
+	// False when the space did not declare the source.
+	Changed bool `form:"changed" json:"changed" xml:"changed"`
+}
+
+// ListSpaceObservationsResponseBody is the type of the "ipam" service
+// "list_space_observations" endpoint HTTP response body.
+type ListSpaceObservationsResponseBody []*SpaceObservationResponse
 
 // ListSiteIdsResponseBody is the type of the "ipam" service "list_site_ids"
 // endpoint HTTP response body.
@@ -468,6 +514,24 @@ type ReleaseUDPPortResponseBody struct {
 // PlanComparisonFailedResponseBody is the type of the "ipam" service "plan"
 // endpoint HTTP response body for the "comparison_failed" error.
 type PlanComparisonFailedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// PlanSourceCredentialsResponseBody is the type of the "ipam" service "plan"
+// endpoint HTTP response body for the "source_credentials" error.
+type PlanSourceCredentialsResponseBody struct {
 	// Name is the name of this class of errors.
 	Name string `form:"name" json:"name" xml:"name"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -754,6 +818,135 @@ type UnmapSpaceInvalidInputResponseBody struct {
 	Fault bool `form:"fault" json:"fault" xml:"fault"`
 }
 
+// ListSourcesInvalidInputResponseBody is the type of the "ipam" service
+// "list_sources" endpoint HTTP response body for the "invalid_input" error.
+type ListSourcesInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// AddSourceInvalidInputResponseBody is the type of the "ipam" service
+// "add_source" endpoint HTTP response body for the "invalid_input" error.
+type AddSourceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// AddSourceCollisionResponseBody is the type of the "ipam" service
+// "add_source" endpoint HTTP response body for the "collision" error.
+type AddSourceCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// RemoveSourceInvalidInputResponseBody is the type of the "ipam" service
+// "remove_source" endpoint HTTP response body for the "invalid_input" error.
+type RemoveSourceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ListSpaceObservationsInvalidInputResponseBody is the type of the "ipam"
+// service "list_space_observations" endpoint HTTP response body for the
+// "invalid_input" error.
+type ListSpaceObservationsInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ListSpaceObservationsSourceCredentialsResponseBody is the type of the "ipam"
+// service "list_space_observations" endpoint HTTP response body for the
+// "source_credentials" error.
+type ListSpaceObservationsSourceCredentialsResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// ListSpaceObservationsSourceFailedResponseBody is the type of the "ipam"
+// service "list_space_observations" endpoint HTTP response body for the
+// "source_failed" error.
+type ListSpaceObservationsSourceFailedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
 // ReserveSiteIDInvalidInputResponseBody is the type of the "ipam" service
 // "reserve_site_id" endpoint HTTP response body for the "invalid_input" error.
 type ReserveSiteIDInvalidInputResponseBody struct {
@@ -904,6 +1097,44 @@ type AllocateSubnetPoolInvalidInputResponseBody struct {
 // AllocateSubnetPoolExhaustedResponseBody is the type of the "ipam" service
 // "allocate_subnet_pool" endpoint HTTP response body for the "exhausted" error.
 type AllocateSubnetPoolExhaustedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// AllocateSubnetPoolSourceCredentialsResponseBody is the type of the "ipam"
+// service "allocate_subnet_pool" endpoint HTTP response body for the
+// "source_credentials" error.
+type AllocateSubnetPoolSourceCredentialsResponseBody struct {
+	// Name is the name of this class of errors.
+	Name string `form:"name" json:"name" xml:"name"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID string `form:"id" json:"id" xml:"id"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message string `form:"message" json:"message" xml:"message"`
+	// Is the error temporary?
+	Temporary bool `form:"temporary" json:"temporary" xml:"temporary"`
+	// Is the error a timeout?
+	Timeout bool `form:"timeout" json:"timeout" xml:"timeout"`
+	// Is the error a server-side fault?
+	Fault bool `form:"fault" json:"fault" xml:"fault"`
+}
+
+// AllocateSubnetPoolSourceFailedResponseBody is the type of the "ipam" service
+// "allocate_subnet_pool" endpoint HTTP response body for the "source_failed"
+// error.
+type AllocateSubnetPoolSourceFailedResponseBody struct {
 	// Name is the name of this class of errors.
 	Name string `form:"name" json:"name" xml:"name"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -1087,6 +1318,9 @@ type ComparisonEntryResponseBody struct {
 	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
 	// 4via6 identities, ordered by site ID.
 	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
+	// Set to sources for a row compared with a space's sources; absent for a row
+	// compared with the tailnet.
+	Origin *string `form:"origin,omitempty" json:"origin,omitempty" xml:"origin,omitempty"`
 }
 
 // ViaMapping is used to define fields on response body types.
@@ -1166,7 +1400,7 @@ type RegistryEventResponse struct {
 // RegistryEventValueResponse is used to define fields on response body types.
 type RegistryEventValueResponse struct {
 	// Site of a site ID, subnet pool, or site mapping, service of an address, or
-	// device of a UDP port; empty for a tenant or space.
+	// device of a UDP port, or type of a source; empty for a tenant or space.
 	Target string `form:"target" json:"target" xml:"target"`
 	// Set to external when no tailnet route may use the pool.
 	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
@@ -1178,6 +1412,8 @@ type RegistryEventValueResponse struct {
 	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
 	// RFC 3339 timestamp this reservation's metadata was recorded.
 	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Settings of a source, whose target is its type.
+	Settings map[string]string `form:"settings,omitempty" json:"settings,omitempty" xml:"settings,omitempty"`
 }
 
 // TenantRecordResponse is used to define fields on response body types.
@@ -1224,6 +1460,30 @@ type SpaceMappingResponse struct {
 	Site string `form:"site" json:"site" xml:"site"`
 	// Number of the site's IPv4 pools in the space.
 	PoolCount int `form:"pool_count" json:"pool_count" xml:"pool_count"`
+}
+
+// SourceRecord is used to define fields on response body types.
+type SourceRecord struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space that declares the source.
+	Space string `form:"space" json:"space" xml:"space"`
+	// Source name, unique within its space.
+	Name string `form:"name" json:"name" xml:"name"`
+	// Plugin type, such as aws-vpc.
+	Type string `form:"type" json:"type" xml:"type"`
+	// Validated settings, by name.
+	Settings map[string]string `form:"settings" json:"settings" xml:"settings"`
+}
+
+// SpaceObservationResponse is used to define fields on response body types.
+type SpaceObservationResponse struct {
+	// Source that reported it.
+	Source string `form:"source" json:"source" xml:"source"`
+	// Canonical CIDR prefix.
+	Prefix string `form:"prefix" json:"prefix" xml:"prefix"`
+	// Provider resource that holds it, such as a VPC ID.
+	Resource string `form:"resource" json:"resource" xml:"resource"`
 }
 
 // SiteIDReservationResponse is used to define fields on response body types.
@@ -1474,6 +1734,58 @@ func NewUnmapSpaceResponseBody(res *ipam.UnmapSpaceResult) *UnmapSpaceResponseBo
 	return body
 }
 
+// NewListSourcesResponseBody builds the HTTP response body from the result of
+// the "list_sources" endpoint of the "ipam" service.
+func NewListSourcesResponseBody(res []*ipam.SourceRecord) []*SourceRecord {
+	body := make([]*SourceRecord, len(res))
+	for i, val := range res {
+		if val == nil {
+			body[i] = nil
+			continue
+		}
+		body[i] = marshalIpamSourceRecordToSourceRecord(val)
+	}
+	return body
+}
+
+// NewAddSourceResponseBody builds the HTTP response body from the result of
+// the "add_source" endpoint of the "ipam" service.
+func NewAddSourceResponseBody(res *ipam.AddSourceResult) *AddSourceResponseBody {
+	body := &AddSourceResponseBody{
+		Changed: res.Changed,
+	}
+	if res.Source != nil {
+		body.Source = marshalIpamSourceRecordToSourceRecord(res.Source)
+	}
+	return body
+}
+
+// NewRemoveSourceResponseBody builds the HTTP response body from the result of
+// the "remove_source" endpoint of the "ipam" service.
+func NewRemoveSourceResponseBody(res *ipam.RemoveSourceResult) *RemoveSourceResponseBody {
+	body := &RemoveSourceResponseBody{
+		Tenant:  res.Tenant,
+		Space:   res.Space,
+		Name:    res.Name,
+		Changed: res.Changed,
+	}
+	return body
+}
+
+// NewListSpaceObservationsResponseBody builds the HTTP response body from the
+// result of the "list_space_observations" endpoint of the "ipam" service.
+func NewListSpaceObservationsResponseBody(res []*ipam.SpaceObservation) []*SpaceObservationResponse {
+	body := make([]*SpaceObservationResponse, len(res))
+	for i, val := range res {
+		if val == nil {
+			body[i] = nil
+			continue
+		}
+		body[i] = marshalIpamSpaceObservationToSpaceObservationResponse(val)
+	}
+	return body
+}
+
 // NewListSiteIdsResponseBody builds the HTTP response body from the result of
 // the "list_site_ids" endpoint of the "ipam" service.
 func NewListSiteIdsResponseBody(res []*ipam.SiteIDReservation) []*SiteIDReservationResponse {
@@ -1675,6 +1987,20 @@ func NewReleaseUDPPortResponseBody(res *ipam.ReleaseUDPPortResult) *ReleaseUDPPo
 // result of the "plan" endpoint of the "ipam" service.
 func NewPlanComparisonFailedResponseBody(res *goa.ServiceError) *PlanComparisonFailedResponseBody {
 	body := &PlanComparisonFailedResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewPlanSourceCredentialsResponseBody builds the HTTP response body from the
+// result of the "plan" endpoint of the "ipam" service.
+func NewPlanSourceCredentialsResponseBody(res *goa.ServiceError) *PlanSourceCredentialsResponseBody {
+	body := &PlanSourceCredentialsResponseBody{
 		Name:      res.Name,
 		ID:        res.ID,
 		Message:   res.Message,
@@ -1895,6 +2221,107 @@ func NewUnmapSpaceInvalidInputResponseBody(res *goa.ServiceError) *UnmapSpaceInv
 	return body
 }
 
+// NewListSourcesInvalidInputResponseBody builds the HTTP response body from
+// the result of the "list_sources" endpoint of the "ipam" service.
+func NewListSourcesInvalidInputResponseBody(res *goa.ServiceError) *ListSourcesInvalidInputResponseBody {
+	body := &ListSourcesInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewAddSourceInvalidInputResponseBody builds the HTTP response body from the
+// result of the "add_source" endpoint of the "ipam" service.
+func NewAddSourceInvalidInputResponseBody(res *goa.ServiceError) *AddSourceInvalidInputResponseBody {
+	body := &AddSourceInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewAddSourceCollisionResponseBody builds the HTTP response body from the
+// result of the "add_source" endpoint of the "ipam" service.
+func NewAddSourceCollisionResponseBody(res *goa.ServiceError) *AddSourceCollisionResponseBody {
+	body := &AddSourceCollisionResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewRemoveSourceInvalidInputResponseBody builds the HTTP response body from
+// the result of the "remove_source" endpoint of the "ipam" service.
+func NewRemoveSourceInvalidInputResponseBody(res *goa.ServiceError) *RemoveSourceInvalidInputResponseBody {
+	body := &RemoveSourceInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewListSpaceObservationsInvalidInputResponseBody builds the HTTP response
+// body from the result of the "list_space_observations" endpoint of the "ipam"
+// service.
+func NewListSpaceObservationsInvalidInputResponseBody(res *goa.ServiceError) *ListSpaceObservationsInvalidInputResponseBody {
+	body := &ListSpaceObservationsInvalidInputResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewListSpaceObservationsSourceCredentialsResponseBody builds the HTTP
+// response body from the result of the "list_space_observations" endpoint of
+// the "ipam" service.
+func NewListSpaceObservationsSourceCredentialsResponseBody(res *goa.ServiceError) *ListSpaceObservationsSourceCredentialsResponseBody {
+	body := &ListSpaceObservationsSourceCredentialsResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewListSpaceObservationsSourceFailedResponseBody builds the HTTP response
+// body from the result of the "list_space_observations" endpoint of the "ipam"
+// service.
+func NewListSpaceObservationsSourceFailedResponseBody(res *goa.ServiceError) *ListSpaceObservationsSourceFailedResponseBody {
+	body := &ListSpaceObservationsSourceFailedResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
 // NewReserveSiteIDInvalidInputResponseBody builds the HTTP response body from
 // the result of the "reserve_site_id" endpoint of the "ipam" service.
 func NewReserveSiteIDInvalidInputResponseBody(res *goa.ServiceError) *ReserveSiteIDInvalidInputResponseBody {
@@ -2021,6 +2448,35 @@ func NewAllocateSubnetPoolExhaustedResponseBody(res *goa.ServiceError) *Allocate
 	return body
 }
 
+// NewAllocateSubnetPoolSourceCredentialsResponseBody builds the HTTP response
+// body from the result of the "allocate_subnet_pool" endpoint of the "ipam"
+// service.
+func NewAllocateSubnetPoolSourceCredentialsResponseBody(res *goa.ServiceError) *AllocateSubnetPoolSourceCredentialsResponseBody {
+	body := &AllocateSubnetPoolSourceCredentialsResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
+// NewAllocateSubnetPoolSourceFailedResponseBody builds the HTTP response body
+// from the result of the "allocate_subnet_pool" endpoint of the "ipam" service.
+func NewAllocateSubnetPoolSourceFailedResponseBody(res *goa.ServiceError) *AllocateSubnetPoolSourceFailedResponseBody {
+	body := &AllocateSubnetPoolSourceFailedResponseBody{
+		Name:      res.Name,
+		ID:        res.ID,
+		Message:   res.Message,
+		Temporary: res.Temporary,
+		Timeout:   res.Timeout,
+		Fault:     res.Fault,
+	}
+	return body
+}
+
 // NewReleaseSubnetPoolInvalidInputResponseBody builds the HTTP response body
 // from the result of the "release_subnet_pool" endpoint of the "ipam" service.
 func NewReleaseSubnetPoolInvalidInputResponseBody(res *goa.ServiceError) *ReleaseSubnetPoolInvalidInputResponseBody {
@@ -2137,10 +2593,11 @@ func NewReleaseUDPPortInvalidInputResponseBody(res *goa.ServiceError) *ReleaseUD
 }
 
 // NewPlanPayload builds a ipam service plan endpoint payload.
-func NewPlanPayload(tailnet string, liveTailnet string) *ipam.PlanPayload {
+func NewPlanPayload(tailnet string, liveTailnet *string, only []string) *ipam.PlanPayload {
 	v := &ipam.PlanPayload{}
 	v.Tailnet = tailnet
 	v.LiveTailnet = liveTailnet
+	v.Only = only
 
 	return v
 }
@@ -2275,6 +2732,66 @@ func NewUnmapSpacePayload(tailnet string, tenant *string, space string, siteID s
 	v.Space = space
 	v.SiteID = siteID
 	v.DryRun = dryRun
+
+	return v
+}
+
+// NewListSourcesPayload builds a ipam service list_sources endpoint payload.
+func NewListSourcesPayload(tailnet string, tenant *string, space *string) *ipam.ListSourcesPayload {
+	v := &ipam.ListSourcesPayload{}
+	v.Tailnet = tailnet
+	v.Tenant = tenant
+	v.Space = space
+
+	return v
+}
+
+// NewAddSourcePayload builds a ipam service add_source endpoint payload.
+func NewAddSourcePayload(body *AddSourceRequestBody, tailnet string, space string) *ipam.AddSourcePayload {
+	v := &ipam.AddSourcePayload{
+		Tenant: body.Tenant,
+		Name:   *body.Name,
+		Type:   *body.Type,
+	}
+	if body.DryRun != nil {
+		v.DryRun = *body.DryRun
+	}
+	if body.Settings != nil {
+		v.Settings = make(map[string]string, len(body.Settings))
+		for key, val := range body.Settings {
+			tk := key
+			tv := val
+			v.Settings[tk] = tv
+		}
+	}
+	if body.DryRun == nil {
+		v.DryRun = false
+	}
+	v.Tailnet = tailnet
+	v.Space = space
+
+	return v
+}
+
+// NewRemoveSourcePayload builds a ipam service remove_source endpoint payload.
+func NewRemoveSourcePayload(tailnet string, space string, name string, tenant *string, dryRun bool) *ipam.RemoveSourcePayload {
+	v := &ipam.RemoveSourcePayload{}
+	v.Tailnet = tailnet
+	v.Space = space
+	v.Name = name
+	v.Tenant = tenant
+	v.DryRun = dryRun
+
+	return v
+}
+
+// NewListSpaceObservationsPayload builds a ipam service
+// list_space_observations endpoint payload.
+func NewListSpaceObservationsPayload(tailnet string, space string, tenant *string) *ipam.ListSpaceObservationsPayload {
+	v := &ipam.ListSpaceObservationsPayload{}
+	v.Tailnet = tailnet
+	v.Space = space
+	v.Tenant = tenant
 
 	return v
 }
@@ -2530,6 +3047,18 @@ func ValidateMapSpaceRequestBody(body *MapSpaceRequestBody) (err error) {
 	}
 	if body.SiteID == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("site_id", "body"))
+	}
+	return
+}
+
+// ValidateAddSourceRequestBody runs the validations defined on
+// AddSourceRequestBody
+func ValidateAddSourceRequestBody(body *AddSourceRequestBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Type == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("type", "body"))
 	}
 	return
 }

@@ -91,6 +91,7 @@ var _ = Service("ipam", func() {
 	historyMethod()
 	tenantMethods()
 	spaceMethods()
+	sourceMethods()
 
 	Method("list_site_ids", func() {
 		Payload(func() {
@@ -267,11 +268,13 @@ var _ = Service("ipam", func() {
 		Error("invalid_input", func() {
 			Description("The tenant or space does not exist, a live read is needed, or a value is invalid.")
 		})
+		sourceErrors()
 		HTTP(func() {
 			POST("/tailnet/{tailnet}/ipam/subnet-pools/allocate")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
 			Response("exhausted", StatusUnprocessableEntity)
+			sourceErrorResponses()
 		})
 	})
 

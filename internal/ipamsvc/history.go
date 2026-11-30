@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"time"
 
 	ipam "github.com/rshade/tsipam/gen/ipam"
@@ -59,6 +60,7 @@ func eventValue(value *registry.EventValue) *ipam.RegistryEventValue {
 		Target: value.Target, Usage: nonEmptyPtr(value.Usage),
 		Owner: nonEmptyPtr(value.Owner), Description: nonEmptyPtr(value.Description),
 		Ticket: nonEmptyPtr(value.Ticket), ReservedAt: nonEmptyPtr(value.ReservedAt),
+		Settings: maps.Clone(value.Settings),
 	}
 }
 

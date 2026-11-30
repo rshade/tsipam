@@ -51,6 +51,8 @@ func packageRoles() map[string]string {
 		"internal/registry/hujsonstore": roleServer,
 		"internal/registry/sqlitestore": roleServer,
 		"internal/registry/storetest":   roleServer,
+		"internal/sources/catalog":      roleServer,
+		"internal/sources/collect":      roleServer,
 		"internal/webui":                roleServer,
 	}
 }
@@ -65,6 +67,8 @@ func commandExceptions() map[string][]string {
 			"internal/ipamsvc",
 			"internal/loopback",
 			"internal/registry/backend",
+			"internal/sources/catalog",
+			"internal/sources/collect",
 		},
 		// devices list reads the Tailscale API from the caller's machine.
 		"devices.go": {"internal/devices"},

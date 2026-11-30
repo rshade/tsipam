@@ -64,6 +64,26 @@ func UnmapSpaceIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/spaces/mappings", tailnet)
 }
 
+// ListSourcesIpamPath returns the URL path to the ipam service list_sources HTTP endpoint.
+func ListSourcesIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/sources", tailnet)
+}
+
+// AddSourceIpamPath returns the URL path to the ipam service add_source HTTP endpoint.
+func AddSourceIpamPath(tailnet string, space string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/sources", tailnet, space)
+}
+
+// RemoveSourceIpamPath returns the URL path to the ipam service remove_source HTTP endpoint.
+func RemoveSourceIpamPath(tailnet string, space string, name string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/sources/%v", tailnet, space, name)
+}
+
+// ListSpaceObservationsIpamPath returns the URL path to the ipam service list_space_observations HTTP endpoint.
+func ListSpaceObservationsIpamPath(tailnet string, space string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/observations", tailnet, space)
+}
+
 // ListSiteIdsIpamPath returns the URL path to the ipam service list_site_ids HTTP endpoint.
 func ListSiteIdsIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/site-ids", tailnet)

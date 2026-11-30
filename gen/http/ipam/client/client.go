@@ -60,6 +60,22 @@ type Client struct {
 	// endpoint.
 	UnmapSpaceDoer goahttp.Doer
 
+	// ListSources Doer is the HTTP client used to make requests to the
+	// list_sources endpoint.
+	ListSourcesDoer goahttp.Doer
+
+	// AddSource Doer is the HTTP client used to make requests to the add_source
+	// endpoint.
+	AddSourceDoer goahttp.Doer
+
+	// RemoveSource Doer is the HTTP client used to make requests to the
+	// remove_source endpoint.
+	RemoveSourceDoer goahttp.Doer
+
+	// ListSpaceObservations Doer is the HTTP client used to make requests to the
+	// list_space_observations endpoint.
+	ListSpaceObservationsDoer goahttp.Doer
+
 	// ListSiteIds Doer is the HTTP client used to make requests to the
 	// list_site_ids endpoint.
 	ListSiteIdsDoer goahttp.Doer
@@ -143,6 +159,10 @@ func NewClient(
 		ReleaseSpaceDoer:          doer,
 		MapSpaceDoer:              doer,
 		UnmapSpaceDoer:            doer,
+		ListSourcesDoer:           doer,
+		AddSourceDoer:             doer,
+		RemoveSourceDoer:          doer,
+		ListSpaceObservationsDoer: doer,
 		ListSiteIdsDoer:           doer,
 		ReserveSiteIDDoer:         doer,
 		ReleaseSiteIDDoer:         doer,
@@ -418,6 +438,102 @@ func (c *Client) UnmapSpace() goa.Endpoint {
 		resp, err := c.UnmapSpaceDoer.Do(req)
 		if err != nil {
 			return nil, goahttp.ErrRequestError("ipam", "unmap_space", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ListSources returns an endpoint that makes HTTP requests to the ipam service
+// list_sources server.
+func (c *Client) ListSources() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeListSourcesRequest(c.encoder)
+		decodeResponse = DecodeListSourcesResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListSourcesRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListSourcesDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "list_sources", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// AddSource returns an endpoint that makes HTTP requests to the ipam service
+// add_source server.
+func (c *Client) AddSource() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeAddSourceRequest(c.encoder)
+		decodeResponse = DecodeAddSourceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildAddSourceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.AddSourceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "add_source", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// RemoveSource returns an endpoint that makes HTTP requests to the ipam
+// service remove_source server.
+func (c *Client) RemoveSource() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeRemoveSourceRequest(c.encoder)
+		decodeResponse = DecodeRemoveSourceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildRemoveSourceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.RemoveSourceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "remove_source", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ListSpaceObservations returns an endpoint that makes HTTP requests to the
+// ipam service list_space_observations server.
+func (c *Client) ListSpaceObservations() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeListSpaceObservationsRequest(c.encoder)
+		decodeResponse = DecodeListSpaceObservationsResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildListSpaceObservationsRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ListSpaceObservationsDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "list_space_observations", err)
 		}
 		return decodeResponse(resp)
 	}

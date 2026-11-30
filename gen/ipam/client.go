@@ -26,6 +26,10 @@ type Client struct {
 	ReleaseSpaceEndpoint          goa.Endpoint
 	MapSpaceEndpoint              goa.Endpoint
 	UnmapSpaceEndpoint            goa.Endpoint
+	ListSourcesEndpoint           goa.Endpoint
+	AddSourceEndpoint             goa.Endpoint
+	RemoveSourceEndpoint          goa.Endpoint
+	ListSpaceObservationsEndpoint goa.Endpoint
 	ListSiteIdsEndpoint           goa.Endpoint
 	ReserveSiteIDEndpoint         goa.Endpoint
 	ReleaseSiteIDEndpoint         goa.Endpoint
@@ -42,7 +46,7 @@ type Client struct {
 }
 
 // NewClient initializes a "ipam" service client given the endpoints.
-func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
+func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSources, addSource, removeSource, listSpaceObservations, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
 	return &Client{
 		PlanEndpoint:                  plan,
 		CheckPolicyEndpoint:           checkPolicy,
@@ -55,6 +59,10 @@ func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, relea
 		ReleaseSpaceEndpoint:          releaseSpace,
 		MapSpaceEndpoint:              mapSpace,
 		UnmapSpaceEndpoint:            unmapSpace,
+		ListSourcesEndpoint:           listSources,
+		AddSourceEndpoint:             addSource,
+		RemoveSourceEndpoint:          removeSource,
+		ListSpaceObservationsEndpoint: listSpaceObservations,
 		ListSiteIdsEndpoint:           listSiteIds,
 		ReserveSiteIDEndpoint:         reserveSiteID,
 		ReleaseSiteIDEndpoint:         releaseSiteID,
@@ -74,6 +82,7 @@ func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, relea
 // Plan calls the "plan" endpoint of the "ipam" service.
 // Plan may return the following errors:
 //   - "comparison_failed" (type *goa.ServiceError): Registry or live inventory could not be compared completely.
+//   - "source_credentials" (type *goa.ServiceError): A source to be read has no usable credentials.
 //   - error: internal error
 func (c *Client) Plan(ctx context.Context, p *PlanPayload) (res *ComparisonReport, err error) {
 	var ires any
@@ -217,6 +226,62 @@ func (c *Client) UnmapSpace(ctx context.Context, p *UnmapSpacePayload) (res *Unm
 	return ires.(*UnmapSpaceResult), nil
 }
 
+// ListSources calls the "list_sources" endpoint of the "ipam" service.
+// ListSources may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or a value is invalid.
+//   - error: internal error
+func (c *Client) ListSources(ctx context.Context, p *ListSourcesPayload) (res []*SourceRecord, err error) {
+	var ires any
+	ires, err = c.ListSourcesEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.([]*SourceRecord), nil
+}
+
+// AddSource calls the "add_source" endpoint of the "ipam" service.
+// AddSource may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The space does not exist or is the tailnet space, or the name, type, or settings are invalid.
+//   - "collision" (type *goa.ServiceError): The name is declared in the space with another type or other settings.
+//   - error: internal error
+func (c *Client) AddSource(ctx context.Context, p *AddSourcePayload) (res *AddSourceResult, err error) {
+	var ires any
+	ires, err = c.AddSourceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*AddSourceResult), nil
+}
+
+// RemoveSource calls the "remove_source" endpoint of the "ipam" service.
+// RemoveSource may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The space does not exist or is the tailnet space, or the name is invalid.
+//   - error: internal error
+func (c *Client) RemoveSource(ctx context.Context, p *RemoveSourcePayload) (res *RemoveSourceResult, err error) {
+	var ires any
+	ires, err = c.RemoveSourceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*RemoveSourceResult), nil
+}
+
+// ListSpaceObservations calls the "list_space_observations" endpoint of the
+// "ipam" service.
+// ListSpaceObservations may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or a value is invalid.
+//   - "source_credentials" (type *goa.ServiceError): A source to be read has no usable credentials.
+//   - "source_failed" (type *goa.ServiceError): A source to be read failed, timed out, or returned malformed data.
+//   - error: internal error
+func (c *Client) ListSpaceObservations(ctx context.Context, p *ListSpaceObservationsPayload) (res []*SpaceObservation, err error) {
+	var ires any
+	ires, err = c.ListSpaceObservationsEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.([]*SpaceObservation), nil
+}
+
 // ListSiteIds calls the "list_site_ids" endpoint of the "ipam" service.
 func (c *Client) ListSiteIds(ctx context.Context, p *ListSiteIdsPayload) (res []*SiteIDReservation, err error) {
 	var ires any
@@ -288,6 +353,8 @@ func (c *Client) ReserveSubnetPool(ctx context.Context, p *ReserveSubnetPoolPayl
 // AllocateSubnetPool may return the following errors:
 //   - "exhausted" (type *goa.ServiceError): No child of the requested size is free inside the pool.
 //   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, a live read is needed, or a value is invalid.
+//   - "source_credentials" (type *goa.ServiceError): A source to be read has no usable credentials.
+//   - "source_failed" (type *goa.ServiceError): A source to be read failed, timed out, or returned malformed data.
 //   - error: internal error
 func (c *Client) AllocateSubnetPool(ctx context.Context, p *AllocateSubnetPoolPayload) (res *AllocateSubnetPoolResult, err error) {
 	var ires any

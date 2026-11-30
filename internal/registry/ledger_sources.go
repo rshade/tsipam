@@ -113,7 +113,13 @@ func (l *Ledger) ListSources(ctx context.Context, tailnet, tenantName, spaceName
 		tenantName = canonical
 	}
 	listings := []SourceListing{}
-	err := l.store.View(ctx, tailnet, TxOptions{Require: []MapKind{MapTenants}}, func(snap Snapshot) error {
+	// Only a listing of every tenant needs every tenant valid; one tenant's
+	// sources read through any other tenant's fault, as its spaces do.
+	var opts TxOptions
+	if tenantName == "" {
+		opts.Require = []MapKind{MapTenants}
+	}
+	err := l.store.View(ctx, tailnet, opts, func(snap Snapshot) error {
 		tenants, readErr := listedTenants(snap, tenantName)
 		if readErr != nil {
 			return readErr

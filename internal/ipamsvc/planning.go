@@ -14,11 +14,15 @@ func (s *Service) Plan(ctx context.Context, payload *ipam.PlanPayload) (*ipam.Co
 	if s.CollectLive == nil {
 		return nil, ipam.MakeComparisonFailed(errors.New("live allocation collector is not configured"))
 	}
+	liveTailnet := stringOrEmpty(payload.LiveTailnet)
+	if liveTailnet == "" {
+		return nil, ipam.MakeComparisonFailed(errors.New("live_tailnet is required to compare with the tailnet"))
+	}
 	reg, err := s.Ledger.LoadForPlanning(ctx, payload.Tailnet)
 	if err != nil {
 		return nil, ipam.MakeComparisonFailed(err)
 	}
-	live, err := s.CollectLive(ctx, payload.LiveTailnet, s.Logger)
+	live, err := s.CollectLive(ctx, liveTailnet, s.Logger)
 	if err != nil {
 		return nil, collectionFailed(err)
 	}
@@ -30,7 +34,7 @@ func (s *Service) Plan(ctx context.Context, payload *ipam.PlanPayload) (*ipam.Co
 		return nil, ipam.MakeComparisonFailed(err)
 	}
 	result := &ipam.ComparisonReport{
-		LiveTailnet: payload.LiveTailnet, DriftCount: report.DriftCount, Excluded: report.Excluded,
+		LiveTailnet: liveTailnet, DriftCount: report.DriftCount, Excluded: report.Excluded,
 		Entries: make([]*ipam.ComparisonEntry, len(report.Entries)),
 	}
 	for index, entry := range report.Entries {

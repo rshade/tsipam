@@ -167,6 +167,9 @@ func translateSpaceError(err error) error {
 	if collision, ok := errors.AsType[*registry.MappingCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
 	}
+	if collision, ok := errors.AsType[*registry.SourceCollisionError](err); ok {
+		return ipam.MakeCollision(collision)
+	}
 	if inUse, ok := errors.AsType[*registry.InUseError](err); ok {
 		return ipam.MakeCollision(inUse)
 	}

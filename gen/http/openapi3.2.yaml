@@ -229,7 +229,7 @@ paths:
                   schema:
                     type: string
                     description: Keep only events of this kind.
-                    example: site_mapping
+                    example: tenant
                     enum:
                         - site_id
                         - subnet_pool
@@ -238,7 +238,8 @@ paths:
                         - tenant
                         - address_space
                         - site_mapping
-                  example: site_mapping
+                        - source
+                  example: tenant
                 - name: key
                   in: query
                   description: Keep only events of this canonical key.
@@ -295,6 +296,8 @@ paths:
                                         description: Sed facilis et sed.
                                         owner: Aut aut.
                                         reserved_at: "1999-11-09T06:11:20Z"
+                                        settings:
+                                            Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
                                         usage: Velit voluptas cumque repellat est.
@@ -303,11 +306,13 @@ paths:
                                         description: Sed facilis et sed.
                                         owner: Aut aut.
                                         reserved_at: "1999-11-09T06:11:20Z"
+                                        settings:
+                                            Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
                                         usage: Velit voluptas cumque repellat est.
                                       key: Quis quibusdam quas voluptatem dolor odio aut.
-                                      kind: service_address
+                                      kind: address_space
                                       site: Et itaque et.
                                       space: Et pariatur sed repellendus.
                                       tenant: Est maxime ex distinctio blanditiis doloribus ea.
@@ -317,6 +322,8 @@ paths:
                                         description: Sed facilis et sed.
                                         owner: Aut aut.
                                         reserved_at: "1999-11-09T06:11:20Z"
+                                        settings:
+                                            Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
                                         usage: Velit voluptas cumque repellat est.
@@ -325,11 +332,13 @@ paths:
                                         description: Sed facilis et sed.
                                         owner: Aut aut.
                                         reserved_at: "1999-11-09T06:11:20Z"
+                                        settings:
+                                            Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                         target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                         ticket: Rerum vitae ea.
                                         usage: Velit voluptas cumque repellat est.
                                       key: Quis quibusdam quas voluptatem dolor odio aut.
-                                      kind: service_address
+                                      kind: address_space
                                       site: Et itaque et.
                                       space: Et pariatur sed repellendus.
                                       tenant: Est maxime ex distinctio blanditiis doloribus ea.
@@ -340,6 +349,8 @@ paths:
                                     description: Sed facilis et sed.
                                     owner: Aut aut.
                                     reserved_at: "1999-11-09T06:11:20Z"
+                                    settings:
+                                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
                                     usage: Velit voluptas cumque repellat est.
@@ -348,11 +359,13 @@ paths:
                                     description: Sed facilis et sed.
                                     owner: Aut aut.
                                     reserved_at: "1999-11-09T06:11:20Z"
+                                    settings:
+                                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
                                     usage: Velit voluptas cumque repellat est.
                                   key: Quis quibusdam quas voluptatem dolor odio aut.
-                                  kind: service_address
+                                  kind: address_space
                                   site: Et itaque et.
                                   space: Et pariatur sed repellendus.
                                   tenant: Est maxime ex distinctio blanditiis doloribus ea.
@@ -362,6 +375,8 @@ paths:
                                     description: Sed facilis et sed.
                                     owner: Aut aut.
                                     reserved_at: "1999-11-09T06:11:20Z"
+                                    settings:
+                                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
                                     usage: Velit voluptas cumque repellat est.
@@ -370,11 +385,13 @@ paths:
                                     description: Sed facilis et sed.
                                     owner: Aut aut.
                                     reserved_at: "1999-11-09T06:11:20Z"
+                                    settings:
+                                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                                     ticket: Rerum vitae ea.
                                     usage: Velit voluptas cumque repellat est.
                                   key: Quis quibusdam quas voluptatem dolor odio aut.
-                                  kind: service_address
+                                  kind: address_space
                                   site: Et itaque et.
                                   space: Et pariatur sed repellendus.
                                   tenant: Est maxime ex distinctio blanditiis doloribus ea.
@@ -414,14 +431,29 @@ paths:
             parameters:
                 - name: live_tailnet
                   in: query
-                  description: Tailscale tailnet whose live allocations are collected.
+                  description: Tailscale tailnet whose live allocations are collected; required unless only leaves the tailnet out.
                   allowEmptyValue: true
-                  required: true
                   schema:
                     type: string
-                    description: Tailscale tailnet whose live allocations are collected.
+                    description: Tailscale tailnet whose live allocations are collected; required unless only leaves the tailnet out.
                     example: Libero porro maiores consequatur quae in ut.
                   example: Libero porro maiores consequatur quae in ut.
+                - name: only
+                  in: query
+                  description: 'Origins to read and report: tailnet, a space of the default tenant by name, or tenant/space. Every origin when absent.'
+                  allowEmptyValue: true
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                        example: Assumenda sit est consequatur sed deleniti.
+                    description: 'Origins to read and report: tailnet, a space of the default tenant by name, or tenant/space. Every origin when absent.'
+                    example:
+                        - Assumenda sit est consequatur sed deleniti.
+                        - Sunt rerum voluptates nihil.
+                  example:
+                    - Assumenda sit est consequatur sed deleniti.
+                    - Sunt rerum voluptates nihil.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -468,6 +500,7 @@ paths:
                                       observed:
                                         - Dolores tempora est eaque neque illo in.
                                         - Similique et.
+                                      origin: sources
                                       routes:
                                         - Error non nobis officia.
                                         - Suscipit labore et est.
@@ -503,6 +536,7 @@ paths:
                                       observed:
                                         - Dolores tempora est eaque neque illo in.
                                         - Similique et.
+                                      origin: sources
                                       routes:
                                         - Error non nobis officia.
                                         - Suscipit labore et est.
@@ -517,6 +551,19 @@ paths:
                                     - Cumque quibusdam odio minus doloribus veritatis quam.
                                     - Sint assumenda amet veritatis cupiditate enim ea.
                                 live_tailnet: Nemo sit qui.
+                "424":
+                    description: 'source_credentials: A source to be read has no usable credentials.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: source_credentials
+                                temporary: false
+                                timeout: false
                 "502":
                     description: 'comparison_failed: Registry or live inventory could not be compared completely.'
                     content:
@@ -927,6 +974,107 @@ paths:
                                 name: collision
                                 temporary: false
                                 timeout: false
+    /tailnet/{tailnet}/ipam/sources:
+        get:
+            tags:
+                - ipam
+            summary: list_sources ipam
+            description: List source declarations by tenant (the default first), then space, then name. Reads nothing but the registry.
+            operationId: ipam#list_sources
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Limit the list to one tenant; every tenant when absent.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Limit the list to one tenant; every tenant when absent.
+                    example: Repudiandae voluptatem.
+                  example: Repudiandae voluptatem.
+                - name: space
+                  in: query
+                  description: Limit the list to one space of the tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Limit the list to one space of the tenant.
+                    example: Rerum beatae officiis doloribus.
+                  example: Rerum beatae officiis doloribus.
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Sequi aperiam in consequatur.
+                  example: Sequi aperiam in consequatur.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/SourceRecord'
+                                example:
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                            example:
+                                - name: Nostrum magnam.
+                                  settings:
+                                    Labore et.: Quidem a vitae.
+                                    Quo at ex est.: Hic id.
+                                  space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                  tenant: Ut magni.
+                                  type: Id et sed vitae.
+                                - name: Nostrum magnam.
+                                  settings:
+                                    Labore et.: Quidem a vitae.
+                                    Quo at ex est.: Hic id.
+                                  space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                  tenant: Ut magni.
+                                  type: Id et sed vitae.
+                                - name: Nostrum magnam.
+                                  settings:
+                                    Labore et.: Quidem a vitae.
+                                    Quo at ex est.: Hic id.
+                                  space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                  tenant: Ut magni.
+                                  type: Id et sed vitae.
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
     /tailnet/{tailnet}/ipam/spaces:
         delete:
             tags:
@@ -1207,6 +1355,277 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: collision
+                                temporary: false
+                                timeout: false
+    /tailnet/{tailnet}/ipam/spaces/{space}/observations:
+        get:
+            tags:
+                - ipam
+            summary: list_space_observations ipam
+            description: Read every source of a space and return the prefixes they report, ordered by prefix, then source, then resource.
+            operationId: ipam#list_space_observations
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Voluptatem sunt.
+                  example: Voluptatem sunt.
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Non vel atque.
+                  example: Non vel atque.
+                - name: space
+                  in: path
+                  description: Named address space whose sources to read.
+                  required: true
+                  schema:
+                    type: string
+                    description: Named address space whose sources to read.
+                    example: Eius consequatur autem saepe sapiente nesciunt.
+                  example: Eius consequatur autem saepe sapiente nesciunt.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                type: array
+                                items:
+                                    $ref: '#/components/schemas/SpaceObservation'
+                                example:
+                                    - prefix: Molestiae itaque magnam.
+                                      resource: Eveniet quibusdam.
+                                      source: Molestiae vel odit sit laborum repudiandae.
+                                    - prefix: Molestiae itaque magnam.
+                                      resource: Eveniet quibusdam.
+                                      source: Molestiae vel odit sit laborum repudiandae.
+                                    - prefix: Molestiae itaque magnam.
+                                      resource: Eveniet quibusdam.
+                                      source: Molestiae vel odit sit laborum repudiandae.
+                                    - prefix: Molestiae itaque magnam.
+                                      resource: Eveniet quibusdam.
+                                      source: Molestiae vel odit sit laborum repudiandae.
+                            example:
+                                - prefix: Molestiae itaque magnam.
+                                  resource: Eveniet quibusdam.
+                                  source: Molestiae vel odit sit laborum repudiandae.
+                                - prefix: Molestiae itaque magnam.
+                                  resource: Eveniet quibusdam.
+                                  source: Molestiae vel odit sit laborum repudiandae.
+                                - prefix: Molestiae itaque magnam.
+                                  resource: Eveniet quibusdam.
+                                  source: Molestiae vel odit sit laborum repudiandae.
+                                - prefix: Molestiae itaque magnam.
+                                  resource: Eveniet quibusdam.
+                                  source: Molestiae vel odit sit laborum repudiandae.
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "424":
+                    description: 'source_credentials: A source to be read has no usable credentials.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: source_credentials
+                                temporary: false
+                                timeout: false
+                "502":
+                    description: 'source_failed: A source to be read failed, timed out, or returned malformed data.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: source_failed
+                                temporary: false
+                                timeout: false
+    /tailnet/{tailnet}/ipam/spaces/{space}/sources:
+        post:
+            tags:
+                - ipam
+            summary: add_source ipam
+            description: Declare a read-only live source on a named space. Validates the type and settings and contacts nothing.
+            operationId: ipam#add_source
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Atque distinctio odio quis.
+                  example: Atque distinctio odio quis.
+                - name: space
+                  in: path
+                  description: Named address space to declare the source on.
+                  required: true
+                  schema:
+                    type: string
+                    description: Named address space to declare the source on.
+                    example: Necessitatibus rem a.
+                  example: Necessitatibus rem a.
+            requestBody:
+                description: Request body for add_source.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AddSourceRequestBody'
+                        example:
+                            dry_run: true
+                            name: Iste quo amet vel deleniti.
+                            settings:
+                                Aut qui omnis minima.: Magni non.
+                            tenant: Vel eius in.
+                            type: Magnam et aliquam id.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AddSourceResponseBody'
+                            example:
+                                changed: false
+                                source:
+                                    name: Nostrum magnam.
+                                    settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                    space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                    tenant: Ut magni.
+                                    type: Id et sed vitae.
+                "400":
+                    description: 'invalid_input: The space does not exist or is the tailnet space, or the name, type, or settings are invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: The name is declared in the space with another type or other settings.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
+    /tailnet/{tailnet}/ipam/spaces/{space}/sources/{name}:
+        delete:
+            tags:
+                - ipam
+            summary: remove_source ipam
+            description: Remove a source declaration. The space's pools are unaffected.
+            operationId: ipam#remove_source
+            parameters:
+                - name: tenant
+                  in: query
+                  description: Tenant that owns the space; absent for the default tenant.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Tenetur voluptatum in.
+                  example: Tenetur voluptatum in.
+                - name: dry_run
+                  in: query
+                  description: Report the outcome a real call would have and change nothing.
+                  allowEmptyValue: true
+                  schema:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                  example: true
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Neque et et ducimus.
+                  example: Neque et et ducimus.
+                - name: space
+                  in: path
+                  description: Named address space that declares the source.
+                  required: true
+                  schema:
+                    type: string
+                    description: Named address space that declares the source.
+                    example: Perspiciatis dolores animi praesentium quia quis ex.
+                  example: Perspiciatis dolores animi praesentium quia quis ex.
+                - name: name
+                  in: path
+                  description: Source to remove.
+                  required: true
+                  schema:
+                    type: string
+                    description: Source to remove.
+                    example: Alias sequi omnis qui rem non aliquid.
+                  example: Alias sequi omnis qui rem non aliquid.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RemoveSourceResponseBody'
+                            example:
+                                changed: true
+                                name: Ipsa neque ipsam.
+                                space: Et non aliquid ad qui similique in.
+                                tenant: Libero tempore commodi non voluptatem.
+                "400":
+                    description: 'invalid_input: The space does not exist or is the tailnet space, or the name is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
                                 temporary: false
                                 timeout: false
     /tailnet/{tailnet}/ipam/spaces/mappings:
@@ -1869,6 +2288,32 @@ paths:
                                 name: exhausted
                                 temporary: false
                                 timeout: false
+                "424":
+                    description: 'source_credentials: A source to be read has no usable credentials.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: source_credentials
+                                temporary: false
+                                timeout: false
+                "502":
+                    description: 'source_failed: A source to be read failed, timed out, or returned malformed data.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: source_failed
+                                temporary: false
+                                timeout: false
     /tailnet/{tailnet}/ipam/tenants:
         delete:
             tags:
@@ -2282,6 +2727,67 @@ paths:
                                 timeout: false
 components:
     schemas:
+        AddSourceRequestBody:
+            type: object
+            properties:
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                name:
+                    type: string
+                    description: Source name, unique within its space.
+                    example: Iste quo amet vel deleniti.
+                settings:
+                    type: object
+                    description: Settings, by name.
+                    example:
+                        Aut qui omnis minima.: Magni non.
+                    additionalProperties:
+                        type: string
+                        example: Magni non.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Vel eius in.
+                type:
+                    type: string
+                    description: Plugin type, such as aws-vpc.
+                    example: Magnam et aliquam id.
+            description: Request body for add_source.
+            example:
+                dry_run: true
+                name: Iste quo amet vel deleniti.
+                settings:
+                    Aut qui omnis minima.: Magni non.
+                tenant: Vel eius in.
+                type: Magnam et aliquam id.
+            required:
+                - name
+                - type
+        AddSourceResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the same declaration was already present.
+                    example: false
+                source:
+                    $ref: '#/components/schemas/SourceRecord'
+            example:
+                changed: false
+                source:
+                    name: Nostrum magnam.
+                    settings:
+                        Labore et.: Quidem a vitae.
+                        Quo at ex est.: Hic id.
+                    space: Odio ipsum occaecati placeat ipsum eos officiis.
+                    tenant: Ut magni.
+                    type: Id et sed vitae.
+            required:
+                - source
+                - changed
         AllocateSubnetPoolRequestBody:
             type: object
             properties:
@@ -2437,6 +2943,12 @@ components:
                     example:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
+                origin:
+                    type: string
+                    description: Set to sources for a row compared with a space's sources; absent for a row compared with the tailnet.
+                    example: sources
+                    enum:
+                        - sources
                 routes:
                     type: array
                     items:
@@ -2495,6 +3007,7 @@ components:
                 observed:
                     - Dolores tempora est eaque neque illo in.
                     - Similique et.
+                origin: sources
                 routes:
                     - Error non nobis officia.
                     - Suscipit labore et est.
@@ -2551,6 +3064,7 @@ components:
                           observed:
                             - Dolores tempora est eaque neque illo in.
                             - Similique et.
+                          origin: sources
                           routes:
                             - Error non nobis officia.
                             - Suscipit labore et est.
@@ -2586,6 +3100,7 @@ components:
                           observed:
                             - Dolores tempora est eaque neque illo in.
                             - Similique et.
+                          origin: sources
                           routes:
                             - Error non nobis officia.
                             - Suscipit labore et est.
@@ -2599,7 +3114,7 @@ components:
                     items:
                         type: string
                         example: Est sunt quibusdam.
-                    description: 'Allocation kinds with no live counterpart: udp_port.'
+                    description: 'Allocation kinds with no live counterpart (udp_port), and the origins --only left out: tailnet, or sources:<space> and sources:<tenant>/<space>.'
                     example:
                         - Est sunt quibusdam.
                         - Id numquam natus enim.
@@ -2640,6 +3155,7 @@ components:
                       observed:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
+                      origin: sources
                       routes:
                         - Error non nobis officia.
                         - Suscipit labore et est.
@@ -2675,6 +3191,7 @@ components:
                       observed:
                         - Dolores tempora est eaque neque illo in.
                         - Similique et.
+                      origin: sources
                       routes:
                         - Error non nobis officia.
                         - Suscipit labore et est.
@@ -3363,7 +3880,7 @@ components:
                 kind:
                     type: string
                     description: Registry map that changed.
-                    example: service_address
+                    example: address_space
                     enum:
                         - site_id
                         - subnet_pool
@@ -3372,6 +3889,7 @@ components:
                         - tenant
                         - address_space
                         - site_mapping
+                        - source
                 site:
                     type: string
                     description: Site that scopes a UDP-port key; absent for other kinds.
@@ -3392,6 +3910,8 @@ components:
                     description: Sed facilis et sed.
                     owner: Aut aut.
                     reserved_at: "1999-11-09T06:11:20Z"
+                    settings:
+                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                     ticket: Rerum vitae ea.
                     usage: Velit voluptas cumque repellat est.
@@ -3400,11 +3920,13 @@ components:
                     description: Sed facilis et sed.
                     owner: Aut aut.
                     reserved_at: "1999-11-09T06:11:20Z"
+                    settings:
+                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                     target: Adipisci dolorum et sapiente eum quo voluptatibus.
                     ticket: Rerum vitae ea.
                     usage: Velit voluptas cumque repellat est.
                 key: Quis quibusdam quas voluptatem dolor odio aut.
-                kind: service_address
+                kind: address_space
                 site: Et itaque et.
                 space: Et pariatur sed repellendus.
                 tenant: Est maxime ex distinctio blanditiis doloribus ea.
@@ -3429,9 +3951,17 @@ components:
                     description: RFC 3339 timestamp this reservation's metadata was recorded.
                     example: "1999-11-09T06:11:20Z"
                     format: date-time
+                settings:
+                    type: object
+                    description: Settings of a source, whose target is its type.
+                    example:
+                        Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
+                    additionalProperties:
+                        type: string
+                        example: Aut ea nihil recusandae odio ea.
                 target:
                     type: string
-                    description: Site of a site ID, subnet pool, or site mapping, service of an address, or device of a UDP port; empty for a tenant or space.
+                    description: Site of a site ID, subnet pool, or site mapping, service of an address, or device of a UDP port, or type of a source; empty for a tenant or space.
                     example: Adipisci dolorum et sapiente eum quo voluptatibus.
                 ticket:
                     type: string
@@ -3446,6 +3976,8 @@ components:
                 description: Sed facilis et sed.
                 owner: Aut aut.
                 reserved_at: "1999-11-09T06:11:20Z"
+                settings:
+                    Sequi voluptatem sunt et voluptate molestias in.: Aut ea nihil recusandae odio ea.
                 target: Adipisci dolorum et sapiente eum quo voluptatibus.
                 ticket: Rerum vitae ea.
                 usage: Velit voluptas cumque repellat est.
@@ -3573,6 +4105,34 @@ components:
             required:
                 - site
                 - port
+                - changed
+        RemoveSourceResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the space did not declare the source.
+                    example: true
+                name:
+                    type: string
+                    description: Source name.
+                    example: Ipsa neque ipsam.
+                space:
+                    type: string
+                    description: Named address space.
+                    example: Et non aliquid ad qui similique in.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Libero tempore commodi non voluptatem.
+            example:
+                changed: true
+                name: Ipsa neque ipsam.
+                space: Et non aliquid ad qui similique in.
+                tenant: Libero tempore commodi non voluptatem.
+            required:
+                - space
+                - name
                 - changed
         ReserveServiceAddressRequestBody:
             type: object
@@ -4219,6 +4779,48 @@ components:
             required:
                 - id
                 - site
+        SourceRecord:
+            type: object
+            properties:
+                name:
+                    type: string
+                    description: Source name, unique within its space.
+                    example: Nostrum magnam.
+                settings:
+                    type: object
+                    description: Validated settings, by name.
+                    example:
+                        Labore et.: Quidem a vitae.
+                        Quo at ex est.: Hic id.
+                    additionalProperties:
+                        type: string
+                        example: Hic id.
+                space:
+                    type: string
+                    description: Named address space that declares the source.
+                    example: Odio ipsum occaecati placeat ipsum eos officiis.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Ut magni.
+                type:
+                    type: string
+                    description: Plugin type, such as aws-vpc.
+                    example: Id et sed vitae.
+            description: A live-source declaration of a named address space.
+            example:
+                name: Nostrum magnam.
+                settings:
+                    Labore et.: Quidem a vitae.
+                    Quo at ex est.: Hic id.
+                space: Odio ipsum occaecati placeat ipsum eos officiis.
+                tenant: Ut magni.
+                type: Id et sed vitae.
+            required:
+                - space
+                - name
+                - type
+                - settings
         SpaceMapping:
             type: object
             properties:
@@ -4244,6 +4846,30 @@ components:
                 - site_id
                 - site
                 - pool_count
+        SpaceObservation:
+            type: object
+            properties:
+                prefix:
+                    type: string
+                    description: Canonical CIDR prefix.
+                    example: Molestiae itaque magnam.
+                resource:
+                    type: string
+                    description: Provider resource that holds it, such as a VPC ID.
+                    example: Eveniet quibusdam.
+                source:
+                    type: string
+                    description: Source that reported it.
+                    example: Molestiae vel odit sit laborum repudiandae.
+            description: One prefix a source of a space reports in use.
+            example:
+                prefix: Molestiae itaque magnam.
+                resource: Eveniet quibusdam.
+                source: Molestiae vel odit sit laborum repudiandae.
+            required:
+                - source
+                - prefix
+                - resource
         SpaceRecord:
             type: object
             properties:

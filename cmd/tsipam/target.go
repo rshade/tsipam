@@ -18,6 +18,8 @@ import (
 	"github.com/rshade/tsipam/internal/loopback"
 	"github.com/rshade/tsipam/internal/registry"
 	"github.com/rshade/tsipam/internal/registry/backend"
+	"github.com/rshade/tsipam/internal/sources/catalog"
+	"github.com/rshade/tsipam/internal/sources/collect"
 )
 
 const (
@@ -97,9 +99,10 @@ func (t registryTarget) run(ctx context.Context, fn func(context.Context, *ipamc
 	}
 	defer closeStore()
 	handler := ipamhttp.NewHandler(&ipamsvc.Service{
-		Ledger:      ledger,
-		Logger:      t.logger,
-		CollectLive: t.collectLive,
+		Ledger:         ledger,
+		Logger:         t.logger,
+		CollectLive:    t.collectLive,
+		CollectSources: collect.Collector{Lookup: catalog.Lookup}.Collect,
 	}, ipamhttp.WithTracerProvider(trace.SpanFromContext(ctx).TracerProvider()))
 	return loopback.Run(ctx, handler, t.logger, fn)
 }
