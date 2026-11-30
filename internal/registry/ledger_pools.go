@@ -3,6 +3,7 @@ package registry
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/netip"
 
 	"github.com/rshade/tsacl/pkg/ipcalc"
@@ -35,6 +36,18 @@ type AllocationRequest struct {
 	// LiveRead reports that LiveTaken is a complete live read. An empty
 	// LiveTaken alone cannot tell "no routes" from "not read".
 	LiveRead bool
+	// SourcesRead is what the caller read for a space that declares sources,
+	// outside the registry lock. nil for a space that declares none.
+	SourcesRead *SourcesRead
+}
+
+// SourcesRead is a space's source declarations and site mapping as they were
+// when its sources were collected, and the prefixes those sources reported.
+// An allocation refuses with SourcesChangedError when either has changed.
+type SourcesRead struct {
+	Sources map[string]SourceEntry
+	Sites   map[string]string
+	Taken   []netip.Prefix
 }
 
 // PoolResult is the reservation a mutation left, and whether it changed.
@@ -121,6 +134,9 @@ func (l *Ledger) AllocateSubnetPool(
 			}
 			liveTaken, readErr := space.liveTaken(live, request.LiveRead)
 			if readErr != nil {
+				return readErr
+			}
+			if liveTaken, readErr = space.sourceTaken(liveTaken, request.SourcesRead); readErr != nil {
 				return readErr
 			}
 			if replay, ok := findTicketReplay(space.Pools, pool, site, metadata.Ticket); ok {
@@ -261,6 +277,28 @@ func (s spacePools) liveTaken(routes []netip.Prefix, read bool) ([]netip.Prefix,
 		))
 	}
 	return addrplan.Taken(s.Sites, routes), nil
+}
+
+// sourceTaken adds what a space's sources reported, after checking that the
+// declarations and mapping they were read under still hold.
+// A read is checked even when the space now declares none, because removing its
+// last source mid-read would otherwise drop what that source reported.
+func (s spacePools) sourceTaken(taken []netip.Prefix, read *SourcesRead) ([]netip.Prefix, error) {
+	if read == nil {
+		if len(s.Sources) == 0 {
+			return taken, nil
+		}
+		return nil, invalidInput(fmt.Errorf(
+			"space %q declares sources, so allocating in it needs a read of them", s.ref.Name,
+		))
+	}
+	if !maps.EqualFunc(s.Sources, read.Sources, SourceEntry.Equal) || !maps.Equal(s.Sites, read.Sites) {
+		return nil, &SourcesChangedError{Space: s.ref}
+	}
+	for _, prefix := range read.Taken {
+		taken = AppendTaken(taken, prefix)
+	}
+	return taken, nil
 }
 
 func appendReserved(taken []netip.Prefix, pools map[string]PoolEntry) ([]netip.Prefix, error) {

@@ -53,10 +53,10 @@
 
 ## 4. Allocation
 
-- [ ] 4.1 Read sources in `allocate_subnet_pool` per D5; verify tests that the lock is
+- [x] 4.1 Read sources in `allocate_subnet_pool` per D5; verify tests that the lock is
       not held during collection, that a changed declaration is refused, and that a
       failed source writes nothing
-- [ ] 4.2 Use `list_space_observations` in `calc next-free`; verify it names the block
+- [x] 4.2 Use `list_space_observations` in `calc next-free`; verify it names the block
       that `subnet allocate` then reserves, for v4 and v6
 
 ## 5. AWS VPC source

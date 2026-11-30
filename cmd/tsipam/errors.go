@@ -42,6 +42,9 @@ const (
 	fixMissingCredentials = "set TAILSCALE_TAILNET and either TAILSCALE_API_KEY or an OAuth client ID and secret"
 	fixHistoryUnsupported = "select a sqlite registry: --registry sqlite://<path>, or TSIPAM_REGISTRY"
 	fixExhaustedPool      = "release a reservation inside the pool, or choose a larger pool or a longer prefix"
+	fixSourceCredentials  = "give the source its provider's credentials in that provider's standard environment " +
+		"(for aws-vpc: AWS_PROFILE or AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY); plan and check can leave a " +
+		"space's sources out with --only"
 	withheldFailurePrefix = "the failure text is withheld because sanitization could not start: "
 )
 
@@ -55,6 +58,8 @@ const (
 	serviceErrorPolicyCheckFailed = "policy_check_failed"
 	serviceErrorInvalidInput      = "invalid_input"
 	serviceErrorUnsupported       = "unsupported"
+	serviceErrorSourceCredentials = "source_credentials" //nolint:gosec // a goa error name, not a credential
+	serviceErrorSourceFailed      = "source_failed"
 )
 
 // inputError is a value the caller supplied that the command cannot use.
@@ -196,6 +201,10 @@ func classifyServiceError(err *goa.ServiceError) failure {
 		return failure{code: codeComparisonFailed, retryable: err.Timeout || err.Temporary}
 	case serviceErrorPolicyCheckFailed:
 		return failure{code: codePolicyCheckFailed}
+	case serviceErrorSourceCredentials:
+		return failure{code: codeCredentialsMissing, fix: fixSourceCredentials}
+	case serviceErrorSourceFailed:
+		return failure{code: codeCollectionFailed, retryable: err.Timeout || err.Temporary}
 	case serviceErrorUnsupported:
 		return failure{code: codeValidationError, fix: fixHistoryUnsupported}
 	case serviceErrorInvalidInput,

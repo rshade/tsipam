@@ -117,11 +117,49 @@ func (s *Service) collectSources(ctx context.Context, listings []registry.Source
 	return results, nil
 }
 
+// sourceFailure keeps missing credentials apart, and marks a failure a retry
+// may cure: a timeout or a refusal for rate.
 func sourceFailure(err error) error {
-	if failure, ok := errors.AsType[*sources.CollectionError](err); ok && failure.Reason == sources.ReasonCredentials {
+	collection, _ := errors.AsType[*sources.CollectionError](err)
+	if collection != nil && collection.Reason == sources.ReasonCredentials {
 		return ipam.MakeSourceCredentials(err)
 	}
-	return ipam.MakeSourceFailed(err)
+	failure := ipam.MakeSourceFailed(err)
+	if collection != nil {
+		failure.Timeout = collection.Reason == sources.ReasonTimeout
+		failure.Temporary = collection.Reason == sources.ReasonThrottled
+	}
+	return failure
+}
+
+// readSpaceSources collects a space's sources outside the registry lock, and
+// records the declarations and mapping they were read under. A space that
+// declares none needs no read.
+func (s *Service) readSpaceSources(
+	ctx context.Context, tailnet string, space registry.SpaceRef,
+) (*registry.SourcesRead, error) {
+	declared, sites, err := s.Ledger.SpaceSources(ctx, tailnet, space)
+	if err != nil {
+		return nil, translateSubnetPoolError(err)
+	}
+	if len(declared) == 0 {
+		return nil, nil //nolint:nilnil // a space without sources needs no read
+	}
+	listings := make([]registry.SourceListing, 0, len(declared))
+	for _, name := range slices.Sorted(maps.Keys(declared)) {
+		listings = append(listings, registry.SourceListing{Space: space, Name: name, Entry: declared[name]})
+	}
+	results, err := s.collectSources(ctx, listings)
+	if err != nil {
+		return nil, err
+	}
+	read := &registry.SourcesRead{Sources: declared, Sites: sites}
+	for _, result := range results {
+		for _, observation := range result.Observations {
+			read.Taken = append(read.Taken, observation.Prefix)
+		}
+	}
+	return read, nil
 }
 
 func sourceRecord(space registry.SpaceRef, name string, entry registry.SourceEntry) *ipam.SourceRecord {

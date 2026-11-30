@@ -28,6 +28,45 @@ func (e *SourceCollisionError) Error() string {
 	)
 }
 
+// SourcesChangedError reports a space whose source declarations or site
+// mapping changed between the read of its sources and the write that used it.
+type SourcesChangedError struct {
+	Space SpaceRef
+}
+
+func (e *SourcesChangedError) Error() string {
+	return fmt.Sprintf(
+		"the sources or site mapping of space %q in tenant %q changed while they were read; try again",
+		e.Space.Name, e.Space.Tenant,
+	)
+}
+
+// SpaceSources returns a named space's source declarations and site mapping,
+// for a caller that collects its sources before it writes. The default space
+// declares none.
+func (l *Ledger) SpaceSources(
+	ctx context.Context, tailnet string, space SpaceRef,
+) (map[string]SourceEntry, map[string]string, error) {
+	if space.IsDefault() {
+		return nil, nil, nil
+	}
+	var declared map[string]SourceEntry
+	var sites map[string]string
+	err := l.store.View(ctx, tailnet, TxOptions{}, func(snap Snapshot) error {
+		if err := knownSpace(snap, space); err != nil {
+			return err
+		}
+		tenant, _, err := snap.Tenant(space.Tenant)
+		entry := tenant.Spaces[space.Name]
+		declared, sites = CloneSources(entry.Sources), maps.Clone(entry.Sites)
+		return err
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return declared, sites, nil
+}
+
 // AddSource declares a source on a named space. It validates the declaration
 // against the plugin descriptors and contacts nothing. An exact repeat is
 // unchanged; the same name with another type or other settings is a
