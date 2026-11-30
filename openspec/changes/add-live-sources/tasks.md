@@ -13,12 +13,18 @@
       with the shared role in `boundary_test.go`. Implement the `sources` map in
       `hujsonstore`, under each space of each tenant, validated against `specs`, with
       comment preservation, and register names and setting values with the
-      sanitizer; verify `Validate` table tests (an unknown, repeated, or missing
-      setting, and each kind), that every descriptor survives a JSON round trip, and
-      that file tests and `error_sanitize_test.go` cases pass
+      sanitizer. Add the `space_sources` table to `sqlitestore` through migration
+      `0003`, which also rebuilds `events` so that its kind check allows `source`;
+      verify `Validate` table tests (an unknown, repeated, or missing setting, and
+      each kind), that every descriptor survives a JSON round trip, that file tests
+      and `error_sanitize_test.go` cases pass, and that SQLite upgrade tests from
+      versions 1 and 2 and the out-of-band refusals of the `registry-backends` delta
+      pass
 - [ ] 1.3 Add `Ledger` methods to add, remove, and list sources, taking the tenant
-      and space, and extend the space-release refusal; verify table tests for
-      idempotency, collision, and rehearsal
+      and space, and extend the space-release refusal; record `reserve` and `release`
+      events of kind `source` with the type and settings; verify table tests for
+      idempotency, collision, and rehearsal, and `storetest` history cases for both
+      events
 
 ## 2. Source seam
 
@@ -28,8 +34,8 @@
       failures in either order, timeout, cancellation by the caller, and an empty
       result
 - [ ] 2.2 Add D7 to `design/` and run `mise run gen`; verify `mise run gen-check`
-      passes, and existing methods gain only optional attributes (`tenant` included)
-      and the two D7 errors
+      passes, and existing methods gain only optional attributes (`tenant` included,
+      and `settings` on the history value) and the two D7 errors
 - [ ] 2.3 Implement the methods in `ipamsvc` with `CollectSources` built in
       `target.go` from `catalog` and `collect`; verify loopback tests for each method, and that `add_source` with a
       bad setting contacts nothing and echoes no value
@@ -77,9 +83,11 @@
 ## 6. Commands and documentation
 
 - [ ] 6.1 Add the `source` commands and `--only`: a `leafContracts` row, `bindInputs`
-      flags (`--tenant` included), and a `pinnedTools` decision each; verify the spec
-      scenarios in `cmd/tsipam` tests and an updated `schema.golden.json` whose diff
-      only adds entries
+      flags (`--tenant` included), and a `pinnedTools` decision each, and accept
+      `--kind source` in `registry history`, showing settings in its output and in
+      the web UI's history page; verify the spec scenarios, the `registry-history`
+      ones included, in `cmd/tsipam` and `internal/webui` tests, and an updated
+      `schema.golden.json` whose diff only adds entries
 - [ ] 6.2 Add `docs/how-to/check-aws-vpcs.md` with the two-permission IAM policy, and
       update the registry-format, JSON envelope, exit-code, and redaction pages;
       verify `mise run lint-md` passes and the guide's offline commands run as written

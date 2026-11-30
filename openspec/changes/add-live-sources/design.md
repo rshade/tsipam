@@ -140,6 +140,15 @@ A space is identified by its tenant and name, as in `add-address-spaces` D1, so
 instead. The default tenant's `tailnet` space declares no sources in this draft
 (open decision d).
 
+In SQLite a declaration is a row of a `space_sources` table keyed by tailnet,
+tenant, space, and name, holding its type and its settings as a JSON object, with a
+foreign key to its space. The database refuses a source in the default tenant's
+`tailnet` space and the deletion of a space that still declares one, as
+`add-address-spaces` made it refuse its own integrity faults. `source add` and
+`source remove` record `reserve` and `release` events of kind `source`, whose value
+carries the type as target and the settings, so the history value gains an optional
+`settings` object.
+
 *Alternative:* select sources by flag on each run. CI would have to repeat them, and
 a forgotten flag would look like a clean check. Declaring them makes omission
 visible: `--only` discloses in `excluded`.
@@ -239,7 +248,12 @@ and optional `tenant` beside `space`.
 ## Migration Plan
 
 1. Merge after `add-address-spaces`, preferably before `add-serve-tsnet`.
-2. No registry migration. Declaring a source is opt-in per space.
+2. A HuJSON registry needs no migration; declaring a source is opt-in per space.
+   SQLite moves to schema version 3: the `space_sources` table, and `events` rebuilt
+   so that its kind check allows `source`. The upgrade runs in place, inside the
+   migration's write transaction, as version 2's did.
 3. Rollback: an older binary that knows spaces but not sources keeps the `sources`
    map, because `add-address-spaces` patches single fields of a space. It reports
-   those pools as `external` again, so remove the CI gate first.
+   those pools as `external` again, so remove the CI gate first. An older binary
+   refuses a version 3 SQLite database as newer than it knows, so roll a SQLite
+   registry back from a backup or a `registry export`.

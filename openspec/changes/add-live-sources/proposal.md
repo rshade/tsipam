@@ -43,6 +43,9 @@ requirements.
 - `subnet`: allocation in a space with sources reads them.
 - `calc`: `next-free` does the same.
 - `schema`: the catalog lists the source commands and `--only`.
+- `registry-history`: `source add` and `source remove` are recorded, with the
+  source's type and settings.
+- `registry-backends`: SQLite stores source declarations, at schema version 3.
 
 ## Impact
 
