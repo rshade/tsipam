@@ -66,6 +66,7 @@ type commandState struct {
 	sanitizeResolution sanitize.Resolution
 	logger             diagnostics.Logger
 	getenv             func(string) string
+	lookupPlugin       pluginLookup
 	sanitizer          *sanitize.Sanitizer
 	// argv is the normalized command line, for failures raised before the
 	// command that would register its own identities runs.
@@ -304,6 +305,8 @@ type commandDependencies struct {
 	getenv      func(string) string
 	listDevices devicesListFunc
 	collectLive liveSnapshotFunc
+	// lookupPlugin finds source plugins; nil is the compiled-in catalog.
+	lookupPlugin pluginLookup
 }
 
 func main() { os.Exit(realMain()) }
@@ -420,6 +423,7 @@ const (
 	kindUsage    = "usage"
 	kindSource   = "source"
 	kindSetting  = "setting"
+	kindResource = "resource"
 
 	svcSelectorToken = "svc:"
 )
@@ -599,6 +603,7 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 	}
 	state.sanitizeLevel = string(sanitize.Off)
 	state.getenv = deps.getenv
+	state.lookupPlugin = deps.lookupPlugin
 	root := &cobra.Command{
 		Use:     toolName,
 		Short:   "Allocate and plan Tailscale address space.",

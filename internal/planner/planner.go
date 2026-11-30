@@ -22,7 +22,10 @@ const (
 	ReservedOnly       = "reserved_but_unadvertised"
 	LiveOnly           = "unreserved_but_live"
 	Conflict           = "conflict"
-	External           = "external"
+	// OriginSources marks a row compared with a space's sources. A row
+	// compared with the tailnet has no origin.
+	OriginSources = "sources"
+	External      = "external"
 )
 
 // Entry describes one declared or undeclared allocation, with live evidence.
@@ -38,6 +41,7 @@ type Entry struct {
 	Tenant   string             `json:",omitempty"`
 	Space    string             `json:",omitempty"`
 	Mappings []addrplan.Mapping `json:",omitempty"`
+	Origin   string             `json:",omitempty"`
 }
 
 // Report contains the deterministic comparison result and explicit exclusions.
@@ -47,22 +51,84 @@ type Report struct {
 	Excluded   []string
 }
 
-// Compare requires allocations loaded by registry.Ledger.LoadForPlanning.
+// SourceObservation is one prefix the sources of a space report, with its
+// evidence label, <source>/<resource>.
+type SourceObservation struct {
+	Prefix   netip.Prefix
+	Evidence string
+}
+
+// Origins are the live states a comparison reads. Sources holds the
+// observations of every selected space that declares sources; a selected space
+// with none read is an error, never an empty network.
+type Origins struct {
+	Tailnet devices.Snapshot
+	Sources map[registry.SpaceRef][]SourceObservation
+	// Only limits the comparison to chosen origins. nil compares every origin.
+	Only *Selection
+}
+
+// Selection is what --only chose: the tailnet, and spaces whose sources to
+// compare. Every origin left out is named in Report.Excluded.
+type Selection struct {
+	Tailnet bool
+	Spaces  map[registry.SpaceRef]bool
+}
+
+func (o Origins) tailnet() bool {
+	return o.Only == nil || o.Only.Tailnet
+}
+
+func (o Origins) sources(ref registry.SpaceRef) bool {
+	return o.Only == nil || o.Only.Spaces[ref]
+}
+
+// ExcludedTailnet names a tailnet --only left out.
+const ExcludedTailnet = "tailnet"
+
+// ExcludedSources names the sources of a space --only left out: by its name in
+// the default tenant, and as tenant/space otherwise.
+func ExcludedSources(ref registry.SpaceRef) string {
+	if ref.Tenant == registry.DefaultTenant {
+		return "sources:" + ref.Name
+	}
+	return "sources:" + ref.Tenant + "/" + ref.Name
+}
+
+// Compare compares allocations with the tailnet alone. A registry that declares
+// sources needs CompareOrigins.
+func Compare(reg registry.Allocations, live devices.Snapshot) (Report, error) {
+	return CompareOrigins(reg, Origins{Tailnet: live})
+}
+
+// CompareOrigins requires allocations loaded by registry.Ledger.LoadForPlanning.
 // Malformed live data is an error, never an absent allocation or a partial
 // clean result.
-func Compare(reg registry.Allocations, live devices.Snapshot) (Report, error) {
-	routes, sites, err := routeInventory(live.Devices)
+func CompareOrigins(reg registry.Allocations, origins Origins) (Report, error) {
+	routes, sites, err := routeInventory(origins.Tailnet.Devices)
 	if err != nil {
 		return Report{}, err
 	}
-	services, err := serviceInventory(live.Services)
+	services, err := serviceInventory(origins.Tailnet.Services)
 	if err != nil {
 		return Report{}, err
 	}
-	entries := compareSiteIDs(reg.SiteIDs, sites)
-	entries = append(entries, compareSubnetPools(reg, routes)...)
-	entries = append(entries, compareServiceAddresses(reg.ServiceAddresses, services)...)
-	result := Report{Excluded: []string{KindUDPPort}}
+	pools, excluded, err := compareSubnetPools(reg, routes, origins)
+	if err != nil {
+		return Report{}, err
+	}
+	var entries []Entry
+	if origins.tailnet() {
+		entries = compareSiteIDs(reg.SiteIDs, sites)
+	} else {
+		excluded = append(excluded, ExcludedTailnet)
+	}
+	entries = append(entries, pools...)
+	if origins.tailnet() {
+		entries = append(entries, compareServiceAddresses(reg.ServiceAddresses, services)...)
+	}
+	result := Report{Excluded: append(excluded, KindUDPPort)}
+	slices.Sort(result.Excluded)
 	for index := range entries {
 		entry := &entries[index]
 		entry.Observed = sortedUnique(entry.Observed)
@@ -153,6 +219,9 @@ func comparePoolEntries(left, right Entry) int {
 		return order
 	}
 	if order := comparePrefixes(netip.MustParsePrefix(left.Key), netip.MustParsePrefix(right.Key)); order != 0 {
+		return order
+	}
+	if order := cmp.Compare(left.Origin, right.Origin); order != 0 {
 		return order
 	}
 	if order := cmp.Compare(left.State, right.State); order != 0 {

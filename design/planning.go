@@ -55,6 +55,9 @@ func planningMethod() {
 		Error("source_credentials", func() {
 			Description("A source to be read has no usable credentials.")
 		})
+		Error("invalid_input", func() {
+			Description("An only value names neither tailnet nor a space that declares sources.")
+		})
 		HTTP(func() {
 			GET("/tailnet/{tailnet}/ipam/plan")
 			Param("live_tailnet")
@@ -62,6 +65,7 @@ func planningMethod() {
 			Response(StatusOK)
 			Response("comparison_failed", StatusBadGateway)
 			Response("source_credentials", StatusFailedDependency)
+			Response("invalid_input", StatusBadRequest)
 		})
 	})
 }

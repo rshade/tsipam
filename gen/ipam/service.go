@@ -1046,14 +1046,14 @@ func MakeSourceCredentials(err error) *goa.ServiceError {
 	return goa.NewServiceError(err, "source_credentials", false, false, false)
 }
 
-// MakePolicyCheckFailed builds a goa.ServiceError from an error.
-func MakePolicyCheckFailed(err error) *goa.ServiceError {
-	return goa.NewServiceError(err, "policy_check_failed", false, false, false)
-}
-
 // MakeInvalidInput builds a goa.ServiceError from an error.
 func MakeInvalidInput(err error) *goa.ServiceError {
 	return goa.NewServiceError(err, "invalid_input", false, false, false)
+}
+
+// MakePolicyCheckFailed builds a goa.ServiceError from an error.
+func MakePolicyCheckFailed(err error) *goa.ServiceError {
+	return goa.NewServiceError(err, "policy_check_failed", false, false, false)
 }
 
 // MakeUnsupported builds a goa.ServiceError from an error.

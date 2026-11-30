@@ -42,13 +42,13 @@
 
 ## 3. Comparison
 
-- [ ] 3.1 Compare per origin in `planner` per D4; verify golden reports for two
+- [x] 3.1 Compare per origin in `planner` per D4; verify golden reports for two
       regions, an unplanned network, an external conflict, a space that is both
       mapped and sourced, a mapped space with two site IDs whose tailnet origin
       uses both, and the same space name in two tenants
-- [ ] 3.2 Add `only` selection and `excluded` disclosure; verify no request reaches an
+- [x] 3.2 Add `only` selection and `excluded` disclosure; verify no request reaches an
       unselected origin, and `--only acme/prod` runs without Tailscale variables
-- [ ] 3.3 Render and sanitize `origin` and source evidence; verify golden output at
+- [x] 3.3 Render and sanitize `origin` and source evidence; verify golden output at
       every sanitize level, and existing goldens unchanged
 
 ## 4. Allocation

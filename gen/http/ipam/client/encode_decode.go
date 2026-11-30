@@ -75,6 +75,7 @@ func EncodePlanRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.R
 // DecodePlanResponse may return the following errors:
 //   - "comparison_failed" (type *goa.ServiceError): http.StatusBadGateway
 //   - "source_credentials" (type *goa.ServiceError): http.StatusFailedDependency
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
 //   - error: internal error
 func DecodePlanResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -140,6 +141,20 @@ func DecodePlanResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 				return nil, goahttp.ErrValidationError("ipam", "plan", err)
 			}
 			return nil, NewPlanSourceCredentials(&body)
+		case http.StatusBadRequest:
+			var (
+				body PlanInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "plan", err)
+			}
+			err = ValidatePlanInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "plan", err)
+			}
+			return nil, NewPlanInvalidInput(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {

@@ -200,6 +200,11 @@
       "usage": "check",
       "flags": [
         {
+          "name": "only",
+          "usage": "compare only tailnet, or a space with sources as name or tenant/space (repeatable); what it leaves out is listed under excluded, and without tailnet no Tailscale variable is needed",
+          "default": "[]"
+        },
+        {
           "name": "registry",
           "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
           "default": ""
@@ -270,6 +275,11 @@
       "summary": "Compare registry allocations with live state (read-only).",
       "usage": "plan",
       "flags": [
+        {
+          "name": "only",
+          "usage": "compare only tailnet, or a space with sources as name or tenant/space (repeatable); what it leaves out is listed under excluded, and without tailnet no Tailscale variable is needed",
+          "default": "[]"
+        },
         {
           "name": "registry",
           "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",

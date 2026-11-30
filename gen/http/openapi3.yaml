@@ -550,6 +550,19 @@ paths:
                                     - Cumque quibusdam odio minus doloribus veritatis quam.
                                     - Sint assumenda amet veritatis cupiditate enim ea.
                                 live_tailnet: Nemo sit qui.
+                "400":
+                    description: 'invalid_input: An only value names neither tailnet nor a space that declares sources.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
                 "424":
                     description: 'source_credentials: A source to be read has no usable credentials.'
                     content:

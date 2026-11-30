@@ -1,0 +1,6 @@
+registry="tailnet-72padakxy6dm62vqcuooc2su2i" live_tailnet=""
+subnet_pool	matched	cidr-vtio2z3o76pojgunkgmzy6e46u	expected="site-inq4pllk45cfsal7kw3a7pmzfm"	observed=["source-6snrk3zuewxb5r6hjhlolqlys4/resource-gdhjh662nznp7mdlkqazg4bqqq"]	routes=[]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-ptsvfj5otrrnrjyvxwccjlihe4"	origin=sources
+subnet_pool	reserved_but_unadvertised	cidr-t23gzd6ahgb3kzjsinhdzjijoy	expected="site-rho2mdybr3uperdwnim56ioh4a"	observed=[]	routes=[]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-ptsvfj5otrrnrjyvxwccjlihe4"	origin=sources
+subnet_pool	conflict	cidr-gkty6jwxg5t2u3b4y4oltoptca	expected="site-ovfjbhpuzzluzfweecpuerwt5i"	observed=["source-6snrk3zuewxb5r6hjhlolqlys4/resource-qksojrnwizszdscopvfgrivopi"]	routes=[]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-ptsvfj5otrrnrjyvxwccjlihe4"	origin=sources
+subnet_pool	unreserved_but_live	cidr-ptd77hc2y2wqrfmrfislu366qy	expected=""	observed=["source-6snrk3zuewxb5r6hjhlolqlys4/resource-z47chwsqojbmfbnwuekedm2qhi"]	routes=[]	tenant="tenant-urwhxx4ih26rhj464pycv52hvu"	space="space-ptsvfj5otrrnrjyvxwccjlihe4"	origin=sources
+drift_count=3 excluded=sources:tenant-sfv4qewfq6to4gt626gx7f4fxq/space-ptsvfj5otrrnrjyvxwccjlihe4,tailnet,udp_port (not compared)

@@ -418,7 +418,7 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		t.Errorf("comparisonOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[comparisonEntryOutput](
-		"Kind", "State", "Key", "Expected", "Observed", "Routes", "Mappings",
+		"Kind", "State", "Key", "Expected", "Observed", "Routes", "Mappings", "Origin",
 	); len(missing) != 0 {
 		t.Errorf("comparisonEntryOutput fields without an explicit sanitization decision: %v", missing)
 	}

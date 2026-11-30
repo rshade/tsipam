@@ -1,0 +1,20 @@
+{
+	"tenants": {
+		"acme": {"addressSpaces": {"prod": {
+			// Two regions, one space: the sources form one origin.
+			"sources": {
+				"use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}},
+				"usw2": {"type": "aws-vpc", "settings": {"region": "us-west-2", "resource": "subnet"}},
+			},
+			"subnetPools": {
+				"10.10.0.0/16": "east",
+				"10.20.0.0/16": "west",
+				"10.30.0.0/16": "spare",
+				"10.60.0.0/16": {"site": "held", "usage": "external"},
+				"2001:db8:100::/48": "east",
+			},
+		}}},
+		// The same space name in another tenant, with no source.
+		"globex": {"addressSpaces": {"prod": {"subnetPools": {"10.70.0.0/16": "Boston"}}}},
+	},
+}

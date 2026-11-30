@@ -76,7 +76,7 @@ func renderPolicyComparison(writer io.Writer, tailnet string, report *policyComp
 			entry.CIDR,
 			entry.IPSet,
 			entry.Pools,
-			comparisonColumns(entry.scopeOutput, entry.Mappings),
+			comparisonColumns(entry.scopeOutput, entry.Mappings, ""),
 		); err != nil {
 			return err
 		}
@@ -89,7 +89,7 @@ func renderPolicyComparison(writer io.Writer, tailnet string, report *policyComp
 			entry.CIDR,
 			entry.Site,
 			entry.IPSets,
-			comparisonColumns(entry.scopeOutput, entry.Mappings),
+			comparisonColumns(entry.scopeOutput, entry.Mappings, ""),
 		); err != nil {
 			return err
 		}

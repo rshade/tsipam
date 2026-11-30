@@ -83,6 +83,7 @@ func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, relea
 // Plan may return the following errors:
 //   - "comparison_failed" (type *goa.ServiceError): Registry or live inventory could not be compared completely.
 //   - "source_credentials" (type *goa.ServiceError): A source to be read has no usable credentials.
+//   - "invalid_input" (type *goa.ServiceError): An only value names neither tailnet nor a space that declares sources.
 //   - error: internal error
 func (c *Client) Plan(ctx context.Context, p *PlanPayload) (res *ComparisonReport, err error) {
 	var ires any

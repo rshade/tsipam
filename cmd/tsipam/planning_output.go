@@ -15,6 +15,9 @@ import (
 const (
 	comparisonKindSiteID         = "site_id"
 	comparisonKindServiceAddress = "service_address"
+	originSources                = "sources"
+	excludedSourcesPrefix        = "sources:"
+	excludedUDPPort              = "udp_port"
 )
 
 type comparisonEntryOutput struct {
@@ -27,6 +30,7 @@ type comparisonEntryOutput struct {
 	Observed []string        `json:"observed"`
 	Routes   []string        `json:"routes"`
 	Mappings []mappingOutput `json:"mappings,omitempty"`
+	Origin   string          `json:"origin,omitempty"`
 }
 
 type comparisonOutput struct {
@@ -52,6 +56,9 @@ func comparisonEnvelope(command, tailnet string, report *ipam.ComparisonReport) 
 			Observed: append([]string{}, entry.Observed...), Routes: append([]string{}, entry.Routes...),
 			Mappings: mappingsFrom(entry.Mappings),
 		}
+		if entry.Origin != nil {
+			comparison.Entries[index].Origin = *entry.Origin
+		}
 		if entry.Expected != nil {
 			comparison.Entries[index].Expected = *entry.Expected
 		}
@@ -67,19 +74,24 @@ func renderComparison(writer io.Writer, tailnet string, report *comparisonOutput
 	for _, entry := range report.Entries {
 		if _, err := fmt.Fprintf(writer, "%s\t%s\t%s\texpected=%+q\tobserved=%+q\troutes=%+q%s\n",
 			entry.Kind, entry.State, entry.Key, entry.Expected, entry.Observed, entry.Routes,
-			comparisonColumns(entry.scopeOutput, entry.Mappings)); err != nil {
+			comparisonColumns(entry.scopeOutput, entry.Mappings, entry.Origin)); err != nil {
 			return err
 		}
 	}
-	_, err := fmt.Fprintf(writer, "drift_count=%d excluded=%s (no live counterpart)\n",
-		report.DriftCount, strings.Join(report.Excluded, ","))
+	reason := "no live counterpart"
+	if len(report.Excluded) != 1 || report.Excluded[0] != excludedUDPPort {
+		reason = "not compared"
+	}
+	_, err := fmt.Fprintf(writer, "drift_count=%d excluded=%s (%s)\n",
+		report.DriftCount, strings.Join(report.Excluded, ","), reason)
 	return err
 }
 
-// comparisonColumns appends a named space's tenant and space, and a row's 4via6
-// labels, as tab-separated columns. A default-space row without mappings gets
-// none, so its line keeps its bytes.
-func comparisonColumns(scope scopeOutput, mappings []mappingOutput) string {
+// comparisonColumns appends a named space's tenant and space, a row's 4via6
+// labels, and the origin of a row compared with sources, as tab-separated
+// columns. A default-space tailnet row without mappings gets none, so its line
+// keeps its bytes.
+func comparisonColumns(scope scopeOutput, mappings []mappingOutput, origin string) string {
 	var columns strings.Builder
 	if scope.Tenant != "" {
 		fmt.Fprintf(&columns, "\ttenant=%+q", scope.Tenant)
@@ -94,6 +106,9 @@ func comparisonColumns(scope scopeOutput, mappings []mappingOutput) string {
 		}
 		fmt.Fprintf(&columns, "\tmappings=%+q", labels)
 	}
+	if origin != "" {
+		fmt.Fprintf(&columns, "\torigin=%s", origin)
+	}
 	return columns.String()
 }
 
@@ -103,7 +118,7 @@ func sanitizeComparison(input *comparisonOutput, output *sanitize.Sanitizer) *co
 	}
 	result := &comparisonOutput{
 		LiveTailnet: output.Value(kindTailnet, input.LiveTailnet), DriftCount: input.DriftCount,
-		Excluded: append([]string{}, input.Excluded...), Entries: make([]comparisonEntryOutput, len(input.Entries)),
+		Excluded: sanitizeExcluded(input.Excluded, output), Entries: make([]comparisonEntryOutput, len(input.Entries)),
 	}
 	for index, entry := range input.Entries {
 		keyKind, expectedKind, observedKind := comparisonIdentityKinds(entry.Kind)
@@ -113,16 +128,47 @@ func sanitizeComparison(input *comparisonOutput, output *sanitize.Sanitizer) *co
 		}
 		observed := make([]string, len(entry.Observed))
 		for ownerIndex, owner := range entry.Observed {
+			if entry.Origin == originSources {
+				observed[ownerIndex] = sanitizeSourceEvidence(owner, output)
+				continue
+			}
 			observed[ownerIndex] = output.Value(observedKind, owner)
 		}
 		result.Entries[index] = comparisonEntryOutput{
 			scopeOutput: entry.scopeOutput.sanitized(output),
 			Kind:        entry.Kind, State: entry.State, Key: key, Expected: output.Value(expectedKind, entry.Expected),
 			Observed: observed, Routes: sanitizeNetworkValues(entry.Routes, output),
-			Mappings: sanitizeMappings(entry.Mappings, output),
+			Mappings: sanitizeMappings(entry.Mappings, output), Origin: entry.Origin,
 		}
 	}
 	return result
+}
+
+// sanitizeSourceEvidence redacts <source>/<resource> part by part, so that the
+// shape of the evidence stays readable.
+func sanitizeSourceEvidence(evidence string, output *sanitize.Sanitizer) string {
+	source, resource, _ := strings.Cut(evidence, "/")
+	return output.Value(kindSource, source) + "/" + output.Value(kindResource, resource)
+}
+
+// sanitizeExcluded redacts the tenant and space a sources:<space> or
+// sources:<tenant>/<space> exclusion names; tailnet and udp_port are not
+// identities.
+func sanitizeExcluded(excluded []string, output *sanitize.Sanitizer) []string {
+	out := make([]string, len(excluded))
+	for index, value := range excluded {
+		scope, isSources := strings.CutPrefix(value, excludedSourcesPrefix)
+		if !isSources {
+			out[index] = value
+			continue
+		}
+		if tenant, space, named := strings.Cut(scope, "/"); named {
+			out[index] = excludedSourcesPrefix + output.Value(kindTenant, tenant) + "/" + output.Value(kindSpace, space)
+			continue
+		}
+		out[index] = excludedSourcesPrefix + output.Value(kindSpace, scope)
+	}
+	return out
 }
 
 func comparisonIdentityKinds(kind string) (string, string, string) {

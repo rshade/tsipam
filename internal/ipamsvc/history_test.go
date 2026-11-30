@@ -123,7 +123,8 @@ func TestSourceHistoryKeepsItsSettings(t *testing.T) {
 		t.Fatalf("events = %+v, want a removal and a declaration", events)
 	}
 	removed, declared := events[0], events[1]
-	if removed.Before == nil || removed.Before.Target != "aws-vpc" || !reflect.DeepEqual(removed.Before.Settings, settings) {
+	before := removed.Before
+	if before == nil || before.Target != "aws-vpc" || !reflect.DeepEqual(before.Settings, settings) {
 		t.Errorf("removal before = %+v, want the type and settings", removed.Before)
 	}
 	if declared.After == nil || !reflect.DeepEqual(declared.After.Settings, settings) {
