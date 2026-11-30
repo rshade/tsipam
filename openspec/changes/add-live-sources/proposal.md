@@ -10,7 +10,7 @@ the whole network needs the same drift gate for a VPC that the tailnet has today
 
 - **Sources.** A named space can declare one or more live sources. A source reads
   one kind of network and returns the prefixes in use there. Sources are
-  read-only, compiled in, and hold no credentials.
+  read-only plugins compiled into the binary, and hold no credentials.
 - **`tsipam source add|remove|list`** manages the declarations, which are stored
   in the space of its tenant. Commands take `--tenant` for a named tenant.
 - **`plan` and `check`** read every declared source and compare its prefixes with
@@ -22,8 +22,8 @@ the whole network needs the same drift gate for a VPC that the tailnet has today
 - **First source: `aws-vpc`.** It reads VPC or subnet CIDRs from one region with
   the standard AWS credential chain and two read permissions.
 - **Roadmap.** Cloud VPCs come first, then DNS and DHCP, routers and firewalls,
-  and IPAM systems. Out-of-process plugins, and any write to a source, stay
-  parked until a plugin boundary exists.
+  and IPAM systems. The plugin contract stays serializable so out-of-process
+  plugins can follow; they, and any write to a source, stay parked until decided.
 
 A registry that declares no source keeps its output, exit codes, and credential
 requirements.
@@ -51,7 +51,9 @@ requirements.
   requirement and moves live reads to the server. Whichever is archived second
   must rebase that delta. Doing this one first is simpler, because the server then
   inherits one collection path.
-- **Code.** New `internal/sources` and `internal/sources/awsvpc`; `internal/planner`,
+- **Code.** New `internal/sources` (the plugin contract) with its `catalog`,
+  `catalog/specs`, and `collect` packages, and the `aws-vpc` plugin in
+  `internal/sources/awsvpc` and its `descriptor` package; `internal/planner`,
   `internal/ipamsvc`, both stores, `design/` and `gen/`, and `cmd/tsipam`.
 - **Dependencies.** `aws-sdk-go-v2` (`config` and `service/ec2`), Apache-2.0. A
   minimal stripped linux/amd64 program grew from 5.9 MB to 10.1 MB with it; `tsipam`

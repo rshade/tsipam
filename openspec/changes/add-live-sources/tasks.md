@@ -6,26 +6,32 @@
       the in-memory store, with `storetest` cases (round trip, rollback, rehearsal,
       release of a space in use, and two tenants that each declare a source named
       alike); verify the suite passes with `-race`
-- [ ] 1.2 Add the settings table and implement the `sources` map in `hujsonstore`, under
-      each space of each tenant, with that validation and comment preservation, and
-      register names and setting values with the sanitizer; verify file tests and
-      `error_sanitize_test.go` cases pass
+- [ ] 1.2 Add the plugin contract in `internal/sources` (`Plugin`, `Descriptor`,
+      `SettingSpec`, `Settings`, `Observation`, `CollectionError`, and
+      `Descriptor.Validate`; plain data, no I/O), the `aws-vpc` descriptor in
+      `internal/sources/awsvpc/descriptor`, and `internal/sources/catalog/specs`, each
+      with the shared role in `boundary_test.go`. Implement the `sources` map in
+      `hujsonstore`, under each space of each tenant, validated against `specs`, with
+      comment preservation, and register names and setting values with the
+      sanitizer; verify `Validate` table tests (an unknown, repeated, or missing
+      setting, and each kind), that every descriptor survives a JSON round trip, and
+      that file tests and `error_sanitize_test.go` cases pass
 - [ ] 1.3 Add `Ledger` methods to add, remove, and list sources, taking the tenant
       and space, and extend the space-release refusal; verify table tests for
       idempotency, collision, and rehearsal
 
 ## 2. Source seam
 
-- [ ] 2.1 Add `internal/sources` (interface, type table, `CollectionError`, bounded
-      concurrent collection, traced reads) with the server role in
-      `boundary_test.go`; verify tests with a fake source for two failures in
-      either order, timeout, cancellation by the caller, and an empty result, and that
-      the settings table and the implementations name the same types
+- [ ] 2.1 Add `internal/sources/collect` (bounded concurrent collection, traced reads)
+      and `internal/sources/catalog`, which lists no plugin until 5.2, each with the
+      server role in `boundary_test.go`; verify tests with a fake plugin for two
+      failures in either order, timeout, cancellation by the caller, and an empty
+      result
 - [ ] 2.2 Add D7 to `design/` and run `mise run gen`; verify `mise run gen-check`
       passes, and existing methods gain only optional attributes (`tenant` included)
       and the two D7 errors
-- [ ] 2.3 Implement the methods in `ipamsvc` with `CollectSources` injected from
-      `target.go`; verify loopback tests for each method, and that `add_source` with a
+- [ ] 2.3 Implement the methods in `ipamsvc` with `CollectSources` built in
+      `target.go` from `catalog` and `collect`; verify loopback tests for each method, and that `add_source` with a
       bad setting contacts nothing and echoes no value
 
 ## 3. Comparison
@@ -54,9 +60,12 @@
       `go list -m github.com/aws/aws-sdk-go-v2/config github.com/aws/aws-sdk-go-v2/service/ec2`
       names both. Nothing imports them yet, so 5.2 and 7.1 hold the checks that see
       only imported code
-- [ ] 5.2 Add `internal/sources/awsvpc` with the two-method client interface; verify
-      table tests for every association state, IPv4 and IPv6, `resource=subnet`, the
-      `vpc` filter, pagination, and a failing later page. This is the first non-test
+- [ ] 5.2 Add the `aws-vpc` plugin in `internal/sources/awsvpc` with the two-method
+      client interface, returning the descriptor from 1.2, and list it in `catalog`;
+      verify table tests for every association state, IPv4 and IPv6,
+      `resource=subnet`, the `vpc` filter, pagination, and a failing later page, and a
+      catalog test that `catalog` and `catalog/specs` list the same types in the same
+      order and that each plugin's `Descriptor()` equals its `specs` entry. This is the first non-test
       import of the SDK, so also verify
       `mise run cross ::: license-check ::: govulncheck ::: tidy-check` passes
 - [ ] 5.3 Map failures to `CollectionError`; verify tests over real SDK errors from an
@@ -75,7 +84,8 @@
       update the registry-format, JSON envelope, exit-code, and redaction pages;
       verify `mise run lint-md` passes and the guide's offline commands run as written
 - [ ] 6.3 Update `CONTEXT.md` (sources in the data table and outbound calls) and
-      `ROADMAP.md` (remaining sources in order, plugins and writes parked); verify
+      `ROADMAP.md` (remaining sources in order as plugins, out-of-process plugins and
+      writes parked); verify
       `mise run lint-md` passes
 - [ ] 6.4 Add README examples and smoke cases for `source list` and `--only`; verify
       `mise run smoke` passes
