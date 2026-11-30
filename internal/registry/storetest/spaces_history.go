@@ -22,6 +22,7 @@ func historySpaces(t *testing.T, f *historyFixture) {
 			tx.PutTenant(acme, owner),
 			tx.PutAddressSpace(acmeCorp, owner),
 			tx.PutSiteMapping(acmeCorp, "3", boston),
+			tx.PutSource(acmeCorp, use1, eastSource()),
 			tx.PutSubnetPool(acmeCorp, sharedCIDR, routed(boston)),
 			tx.PutSubnetPool(acmeCorp, sharedCIDR, external),
 			tx.PutAddressSpace(defaultCorp, registry.ReservationMetadata{}),
@@ -32,25 +33,29 @@ func historySpaces(t *testing.T, f *historyFixture) {
 		}
 		_, poolErr := tx.DeleteSubnetPool(acmeCorp, sharedCIDR)
 		_, mappingErr := tx.DeleteSiteMapping(acmeCorp, "3")
+		_, sourceErr := tx.DeleteSource(acmeCorp, use1)
 		_, spaceErr := tx.DeleteAddressSpace(acmeCorp)
 		_, tenantErr := tx.DeleteTenant(acme)
-		return errors.Join(poolErr, mappingErr, spaceErr, tenantErr)
+		return errors.Join(poolErr, mappingErr, sourceErr, spaceErr, tenantErr)
 	})
 	none := &registry.EventValue{}
 	owned := &registry.EventValue{ReservationMetadata: owner}
 	site := &registry.EventValue{Target: boston}
 	outside := &registry.EventValue{Target: boston, Usage: registry.UsageExternal}
+	source := &registry.EventValue{Target: awsVPC, Settings: eastSource().Settings}
 	const (
-		pool    = registry.MapSubnetPools
-		tenant  = registry.MapTenants
-		space   = registry.MapAddressSpaces
-		mapping = registry.MapSiteMappings
+		pool     = registry.MapSubnetPools
+		tenant   = registry.MapTenants
+		space    = registry.MapAddressSpaces
+		mapping  = registry.MapSiteMappings
+		declared = registry.MapSources
 	)
 	want := []registry.Event{
 		{Action: registry.ActionReserve, Kind: tenant, Key: acme, After: none},
 		{Action: registry.ActionReserve, Kind: tenant, Key: acme, Before: none, After: owned},
 		{Action: registry.ActionReserve, Kind: space, Key: corp, Tenant: acme, After: owned},
 		{Action: registry.ActionMap, Kind: mapping, Key: "3", Tenant: acme, Space: corp, After: site},
+		{Action: registry.ActionReserve, Kind: declared, Key: use1, Tenant: acme, Space: corp, After: source},
 		{Action: registry.ActionReserve, Kind: pool, Key: sharedCIDR, Tenant: acme, Space: corp, After: site},
 		{
 			Action: registry.ActionReserve, Kind: pool, Key: sharedCIDR, Tenant: acme, Space: corp,
@@ -61,6 +66,7 @@ func historySpaces(t *testing.T, f *historyFixture) {
 		{Action: registry.ActionReserve, Kind: pool, Key: sharedCIDR, After: outside},
 		{Action: registry.ActionRelease, Kind: pool, Key: sharedCIDR, Tenant: acme, Space: corp, Before: outside},
 		{Action: registry.ActionUnmap, Kind: mapping, Key: "3", Tenant: acme, Space: corp, Before: site},
+		{Action: registry.ActionRelease, Kind: declared, Key: use1, Tenant: acme, Space: corp, Before: source},
 		{Action: registry.ActionRelease, Kind: space, Key: corp, Tenant: acme, Before: owned},
 		{Action: registry.ActionRelease, Kind: tenant, Key: acme, Before: owned},
 	}

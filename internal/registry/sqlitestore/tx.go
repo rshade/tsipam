@@ -200,6 +200,8 @@ type storedValue struct {
 	Description string `json:"description,omitempty"`
 	Ticket      string `json:"ticket,omitempty"`
 	ReservedAt  string `json:"reservedAt,omitempty"`
+	// Settings is set for a source only.
+	Settings map[string]string `json:"settings,omitempty"`
 }
 
 func encodeValue(value *registry.EventValue) (sql.NullString, error) {
@@ -208,7 +210,7 @@ func encodeValue(value *registry.EventValue) (sql.NullString, error) {
 	}
 	encoded, err := json.Marshal(storedValue{
 		Target: value.Target, Usage: value.Usage, Owner: value.Owner, Description: value.Description,
-		Ticket: value.Ticket, ReservedAt: value.ReservedAt,
+		Ticket: value.Ticket, ReservedAt: value.ReservedAt, Settings: value.Settings,
 	})
 	if err != nil {
 		return sql.NullString{}, err
@@ -227,6 +229,7 @@ func decodeValue(stored sql.NullString) (*registry.EventValue, error) {
 	return &registry.EventValue{
 		Target: value.Target, Usage: value.Usage,
 		Owner: value.Owner, Description: value.Description, Ticket: value.Ticket, ReservedAt: value.ReservedAt,
+		Settings: value.Settings,
 	}, nil
 }
 

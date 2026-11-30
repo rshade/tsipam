@@ -51,6 +51,8 @@ func (k MapKind) String() string {
 		return "address_space"
 	case MapSiteMappings:
 		return "site_mapping"
+	case MapSources:
+		return "source"
 	default:
 		return "unknown"
 	}
@@ -59,14 +61,14 @@ func (k MapKind) String() string {
 // ParseMapKind is the inverse of [MapKind.String]. An unknown name is invalid
 // input.
 func ParseMapKind(name string) (MapKind, error) {
-	for kind := MapSiteIDs; kind <= MapSiteMappings; kind++ {
+	for kind := MapSiteIDs; kind <= MapSources; kind++ {
 		if kind.String() == name {
 			return kind, nil
 		}
 	}
 	return 0, invalidInput(fmt.Errorf(
 		"reservation kind %q must be site_id, subnet_pool, service_address, udp_port, "+
-			"tenant, address_space, or site_mapping", name,
+			"tenant, address_space, site_mapping, or source", name,
 	))
 }
 
@@ -79,6 +81,8 @@ type EventValue struct {
 	Target string
 	// Usage is set for an external subnet pool only.
 	Usage string
+	// Settings is set for a source only, whose Target is its type.
+	Settings map[string]string
 }
 
 // Event is one append-only audit record of a registry mutation.
@@ -133,6 +137,9 @@ type Identities struct {
 	Devices   []string
 	Owners    []string
 	Actors    []string
+	// Sources are source names; SettingValues are their setting values.
+	Sources       []string
+	SettingValues []string
 }
 
 // IdentitySource is implemented by a Store that can list its identity values.

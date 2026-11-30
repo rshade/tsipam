@@ -32,6 +32,10 @@ func packageRoles() map[string]string {
 		"internal/registry":    roleShared,
 		"internal/usage":       roleShared,
 
+		"internal/sources":                   roleShared,
+		"internal/sources/awsvpc/descriptor": roleShared,
+		"internal/sources/catalog/specs":     roleShared,
+
 		"gen/http/cli/tsipam":  roleClient,
 		"gen/http/ipam/client": roleClient,
 		"internal/ipamconn":    roleClient,

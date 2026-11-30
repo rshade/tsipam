@@ -366,8 +366,8 @@ func TestOlderSchemaIsUpgradedInPlace(t *testing.T) {
 		if err := rawDB(t, path).QueryRowContext(t.Context(), "PRAGMA user_version").Scan(&version); err != nil {
 			t.Fatal(err)
 		}
-		if version != 3 {
-			t.Errorf("%s: user_version = %d, want 3", operation.name, version)
+		if version != currentSchema+1 {
+			t.Errorf("%s: user_version = %d, want %d", operation.name, version, currentSchema+1)
 		}
 	}
 }
@@ -389,7 +389,7 @@ func TestFailedUpgradeChangesNothing(t *testing.T) {
 		"SELECT count(*) FROM sqlite_schema WHERE name = 'later'").Scan(&tables); err != nil {
 		t.Fatal(err)
 	}
-	if version != 2 || tables != 0 {
+	if version != currentSchema || tables != 0 {
 		t.Errorf("version = %d, later tables = %d; want the upgrade rolled back", version, tables)
 	}
 }

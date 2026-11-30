@@ -2,11 +2,11 @@
 
 ## 1. Declarations
 
-- [ ] 1.1 Add source declarations to `registry.SpaceEntry`, the `Store` contract, and
+- [x] 1.1 Add source declarations to `registry.SpaceEntry`, the `Store` contract, and
       the in-memory store, with `storetest` cases (round trip, rollback, rehearsal,
       release of a space in use, and two tenants that each declare a source named
       alike); verify the suite passes with `-race`
-- [ ] 1.2 Add the plugin contract in `internal/sources` (`Plugin`, `Descriptor`,
+- [x] 1.2 Add the plugin contract in `internal/sources` (`Plugin`, `Descriptor`,
       `SettingSpec`, `Settings`, `Observation`, `CollectionError`, and
       `Descriptor.Validate`; plain data, no I/O), the `aws-vpc` descriptor in
       `internal/sources/awsvpc/descriptor`, and `internal/sources/catalog/specs`, each
@@ -20,7 +20,7 @@
       and `error_sanitize_test.go` cases pass, and that SQLite upgrade tests from
       versions 1 and 2 and the out-of-band refusals of the `registry-backends` delta
       pass
-- [ ] 1.3 Add `Ledger` methods to add, remove, and list sources, taking the tenant
+- [x] 1.3 Add `Ledger` methods to add, remove, and list sources, taking the tenant
       and space, and extend the space-release refusal; record `reserve` and `release`
       events of kind `source` with the type and settings; verify table tests for
       idempotency, collision, and rehearsal, and `storetest` history cases for both

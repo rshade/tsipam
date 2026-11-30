@@ -183,8 +183,8 @@ func (l *Ledger) ReleaseTenant(ctx context.Context, tailnet, name string) (strin
 	return name, changed, nil
 }
 
-// ReleaseSpace removes a space that holds no pool and maps no site ID. An
-// absent one is a no-op.
+// ReleaseSpace removes a space that holds no pool, maps no site ID, and
+// declares no source. An absent one is a no-op.
 func (l *Ledger) ReleaseSpace(ctx context.Context, tailnet string, space SpaceRef) (bool, error) {
 	if err := namedSpace(space); err != nil {
 		return false, err
@@ -195,16 +195,22 @@ func (l *Ledger) ReleaseSpace(ctx context.Context, tailnet string, space SpaceRe
 			return false, readErr
 		}
 		entry := tenant.Spaces[space.Name]
-		if len(entry.Pools) > 0 || len(entry.Sites) > 0 {
-			return false, &InUseError{
-				Subject: fmt.Sprintf("space %q", space.Name),
-				Reason: fmt.Sprintf(
-					"it holds %d subnet pool(s) and maps %d site ID(s)", len(entry.Pools), len(entry.Sites),
-				),
-			}
+		if len(entry.Pools) > 0 || len(entry.Sites) > 0 || len(entry.Sources) > 0 {
+			return false, &InUseError{Subject: fmt.Sprintf("space %q", space.Name), Reason: spaceInUseReason(entry)}
 		}
 		return tx.DeleteAddressSpace(space)
 	})
+}
+
+// spaceInUseReason keeps the wording of a registry without sources unchanged.
+func spaceInUseReason(entry SpaceEntry) string {
+	if len(entry.Sources) == 0 {
+		return fmt.Sprintf("it holds %d subnet pool(s) and maps %d site ID(s)", len(entry.Pools), len(entry.Sites))
+	}
+	return fmt.Sprintf(
+		"it holds %d subnet pool(s), maps %d site ID(s), and declares %d source(s)",
+		len(entry.Pools), len(entry.Sites), len(entry.Sources),
+	)
 }
 
 // ListTenants returns the default tenant, then the others by name.

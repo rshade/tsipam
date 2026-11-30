@@ -388,6 +388,7 @@ func (s *MemStore) IdentityValues(_ context.Context, tailnet string, _ bool) reg
 	}
 	for _, event := range reg.events {
 		out.Actors = append(out.Actors, event.Actor)
+		registry.AddSourceEventIdentities(event, &out)
 	}
 	return out
 }
@@ -396,7 +397,7 @@ func requireMem(kinds []registry.MapKind) error {
 	for _, kind := range kinds {
 		switch kind {
 		case registry.MapSiteIDs, registry.MapSubnetPools, registry.MapServiceAddresses, registry.MapUDPPorts,
-			registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings:
+			registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings, registry.MapSources:
 		default:
 			return errors.New("unknown registry map")
 		}

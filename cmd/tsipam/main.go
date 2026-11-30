@@ -38,6 +38,7 @@ import (
 
 	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/sources/catalog/specs"
 )
 
 const (
@@ -289,6 +290,14 @@ func registerIdentities(sanitizer *sanitize.Sanitizer, identities registry.Ident
 	for _, actor := range identities.Actors {
 		registerSweepValue(sanitizer, kindOwner, actor)
 	}
+	for _, source := range identities.Sources {
+		registerSweepValue(sanitizer, kindSource, source)
+	}
+	for _, value := range identities.SettingValues {
+		if !specs.IsVocabulary(value) {
+			registerSweepValue(sanitizer, kindSetting, value)
+		}
+	}
 }
 
 type commandDependencies struct {
@@ -409,6 +418,8 @@ const (
 	kindPort     = "port"
 	kindAddress  = "address"
 	kindUsage    = "usage"
+	kindSource   = "source"
+	kindSetting  = "setting"
 
 	svcSelectorToken = "svc:"
 )

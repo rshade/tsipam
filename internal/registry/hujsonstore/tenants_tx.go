@@ -14,7 +14,7 @@ var (
 	errAbsentTenant = errors.New("tenant does not exist")
 	errAbsentSpace  = errors.New("address space does not exist")
 	errTenantInUse  = errors.New("tenant has address spaces")
-	errSpaceInUse   = errors.New("address space has pools or site mappings")
+	errSpaceInUse   = errors.New("address space has pools, site mappings, or sources")
 )
 
 // metadataObject is the on-file form of a new tenant or space.
@@ -108,7 +108,7 @@ func (t *bufferTx) DeleteAddressSpace(ref registry.SpaceRef) (bool, error) {
 	if space == nil {
 		return false, nil
 	}
-	if len(entry.Pools) > 0 || len(entry.Sites) > 0 {
+	if len(entry.Pools) > 0 || len(entry.Sites) > 0 || len(entry.Sources) > 0 {
 		return false, errSpaceInUse
 	}
 	return removed(t.applyTo(ref.Tenant, hujsonedit.PatchRemove(spacePath(ref)...)))

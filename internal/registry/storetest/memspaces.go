@@ -13,7 +13,8 @@ var (
 	errAbsentTenant = errors.New("tenant does not exist")
 	errAbsentSpace  = errors.New("address space does not exist")
 	errTenantInUse  = errors.New("tenant has address spaces")
-	errSpaceInUse   = errors.New("address space has pools or site mappings")
+	errSpaceInUse   = errors.New("address space has pools, site mappings, or sources")
+	errDefaultSpace = errors.New("the default space declares no sources")
 )
 
 func clonePools(in map[string]registry.PoolEntry) map[string]registry.PoolEntry {
@@ -29,6 +30,7 @@ func cloneTenants(in map[string]registry.TenantEntry) map[string]registry.Tenant
 		for spaceName, space := range tenant.Spaces {
 			space.Sites = cloneStrings(space.Sites)
 			space.Pools = clonePools(space.Pools)
+			space.Sources = registry.CloneSources(space.Sources)
 			spaces[spaceName] = space
 		}
 		tenant.Spaces = spaces
@@ -102,6 +104,7 @@ func (t *memTx) PutAddressSpace(ref registry.SpaceRef, metadata registry.Reserva
 	if !exists {
 		space.Sites = map[string]string{}
 		space.Pools = map[string]registry.PoolEntry{}
+		space.Sources = map[string]registry.SourceEntry{}
 	}
 	space.ReservationMetadata = metadata
 	tenant.Spaces[ref.Name] = space
@@ -117,7 +120,7 @@ func (t *memTx) DeleteAddressSpace(ref registry.SpaceRef) (bool, error) {
 	if !exists {
 		return false, nil
 	}
-	if len(space.Pools) > 0 || len(space.Sites) > 0 {
+	if len(space.Pools) > 0 || len(space.Sites) > 0 || len(space.Sources) > 0 {
 		return false, errSpaceInUse
 	}
 	delete(t.reg.tenants[ref.Tenant].Spaces, ref.Name)
@@ -164,6 +167,45 @@ func (t *memTx) DeleteSiteMapping(ref registry.SpaceRef, id string) (bool, error
 	return true, nil
 }
 
+func (t *memTx) PutSource(ref registry.SpaceRef, name string, entry registry.SourceEntry) error {
+	if ref.IsDefault() {
+		return errDefaultSpace
+	}
+	space, exists := t.space(ref)
+	if !exists {
+		return errAbsentSpace
+	}
+	prior, existed := space.Sources[name]
+	entry.Settings = maps.Clone(entry.Settings)
+	space.Sources[name] = entry
+	t.record(registry.Event{
+		Kind: registry.MapSources, Key: name, Tenant: ref.EventTenant(), Space: ref.Name,
+		Before: sourceValue(prior, existed), After: sourceValue(entry, true),
+	}, registry.ActionReserve)
+	return nil
+}
+
+func (t *memTx) DeleteSource(ref registry.SpaceRef, name string) (bool, error) {
+	space, _ := t.space(ref)
+	prior, exists := space.Sources[name]
+	if !exists {
+		return false, nil
+	}
+	delete(space.Sources, name)
+	t.record(registry.Event{
+		Kind: registry.MapSources, Key: name, Tenant: ref.EventTenant(), Space: ref.Name,
+		Before: sourceValue(prior, true),
+	}, registry.ActionRelease)
+	return true, nil
+}
+
+func sourceValue(entry registry.SourceEntry, exists bool) *registry.EventValue {
+	if !exists {
+		return nil
+	}
+	return &registry.EventValue{Target: entry.Type, Settings: maps.Clone(entry.Settings)}
+}
+
 func scopeValue(metadata registry.ReservationMetadata, exists bool) *registry.EventValue {
 	if !exists {
 		return nil
@@ -190,6 +232,12 @@ func addTenantIdentities(tenants map[string]registry.TenantEntry, out *registry.
 				out.Sites = append(out.Sites, site)
 			}
 			addPoolIdentities(space.Pools, out)
+			for sourceName, source := range space.Sources {
+				out.Sources = append(out.Sources, sourceName)
+				for _, value := range source.Settings {
+					out.SettingValues = append(out.SettingValues, value)
+				}
+			}
 		}
 	}
 }

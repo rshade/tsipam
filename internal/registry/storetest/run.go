@@ -264,5 +264,7 @@ func Run(t *testing.T, newStore NewStore) {
 	runRehearsal(t, newStore)
 	runHistory(t, newStore)
 	runSpaces(t, newStore)
+	runSources(t, newStore)
+	runSourceRules(t, newStore)
 	runSpaceRules(t, newStore)
 }

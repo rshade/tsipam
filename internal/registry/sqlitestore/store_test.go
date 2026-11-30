@@ -246,10 +246,13 @@ func TestEmptyFileIsUpgradedOnWrite(t *testing.T) {
 	if err := rawDB(t, path).QueryRowContext(t.Context(), "PRAGMA user_version").Scan(&version); err != nil {
 		t.Fatal(err)
 	}
-	if version != 2 {
-		t.Errorf("user_version = %d, want 2", version)
+	if version != currentSchema {
+		t.Errorf("user_version = %d, want %d", version, currentSchema)
 	}
 }
+
+// currentSchema is the schema version a new or upgraded database ends at.
+const currentSchema = 3
 
 // writeDatabase creates a database the way another program would, and closes
 // it so the file is complete.

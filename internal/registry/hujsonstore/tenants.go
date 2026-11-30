@@ -27,10 +27,11 @@ type tenantDoc struct {
 // spaceDoc is the file bookkeeping of one space: which of its maps exist, and
 // the spellings of their keys.
 type spaceDoc struct {
-	sitesPresent bool
-	poolsPresent bool
-	siteRawKeys  map[string]string
-	poolRawKeys  map[string]string
+	sitesPresent   bool
+	poolsPresent   bool
+	sourcesPresent bool
+	siteRawKeys    map[string]string
+	poolRawKeys    map[string]string
 }
 
 func (doc *document) loadTenants(object *hujson.Object) {
@@ -175,7 +176,7 @@ func loadSpace(value hujson.Value) (registry.SpaceEntry, *spaceDoc, error) {
 	if !ok {
 		return entry, nil, errors.New("space must be an object")
 	}
-	members, err := fields(object, append(metadataKeys(), sitesKey, subnetPoolsKey)...)
+	members, err := fields(object, append(metadataKeys(), sitesKey, subnetPoolsKey, sourcesKey)...)
 	if err != nil {
 		return entry, nil, err
 	}
@@ -190,6 +191,11 @@ func loadSpace(value hujson.Value) (registry.SpaceEntry, *spaceDoc, error) {
 	}
 	if pools, exists := members[subnetPoolsKey]; exists {
 		if entry.Pools, err = space.loadPools(pools); err != nil {
+			return entry, nil, err
+		}
+	}
+	if declared, exists := members[sourcesKey]; exists {
+		if entry.Sources, err = space.loadSources(declared); err != nil {
 			return entry, nil, err
 		}
 	}
