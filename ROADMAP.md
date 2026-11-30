@@ -15,8 +15,9 @@ Planning for this module lived in the `tailscale-utils` monorepo until the
 
 ## Immediate Focus
 
-No open issue holds this slot. `add-sqlite-store` is archived; the next step of
-the server track below is #22.
+No open issue holds this slot. `add-sqlite-store` and `add-address-spaces` are
+archived. The next step of the server track below is #22, and of the network
+track it is `add-live-sources`.
 
 ## Near-Term Vision
 
@@ -44,19 +45,20 @@ Not filed yet, in order after #22:
   remote mode. Needs the SQLite backend.
 - **`add-server-observability`** `[L]` — scheduled drift, `tsipam drift`,
   `/metrics`, and the read-only web UI, all on the same `svc:tsipam` mux
-  and behind the `read` capability. Needs `serve`.
+  and behind the `read` capability. Needs `serve`. The web UI pages landed
+  early, unmounted (PR #68, merged 2026-11-29).
 
 ### Beyond the tailnet
 
 Added 2026-11-25. `tsipam` plans the whole network, and reads it only. Each
 step is an OpenSpec change under `openspec/changes/`.
 
-- **`add-address-spaces`** `[L]`, no issue filed: tenants, named address spaces
-  that may reuse CIDRs and span sites, 4via6 mappings, and external pools. Needs
-  rshade/tsacl#87 (`cross-repo`).
+- **`add-address-spaces`** `[L]`, no issue filed, archived: tenants, named
+  address spaces, 4via6 mappings, and external pools.
 - **`add-live-sources`** `[L]`, no issue filed: compares a space with networks
-  other than the tailnet. Needs `add-address-spaces`. Sources follow in this
-  order: cloud VPCs, DNS and DHCP, routers and firewalls, IPAM systems.
+  other than the tailnet. Its prerequisite `add-address-spaces` is done. Sources
+  follow in this order: cloud VPCs, DNS and DHCP, routers and firewalls, IPAM
+  systems.
 
 ### Allocation and drift parity
 
@@ -136,6 +138,10 @@ condition is met.
 
 ### 2026-Q4
 
+- Tenants and named address spaces: `tenant` and `space` commands, address
+  spaces that may reuse CIDRs and span sites, 4via6 site mappings matched by
+  `plan`, `check`, and `check-policy`, and external pools, in both backends
+  (`add-address-spaces`, PR #67, merged 2026-11-29; archived 2026-11-29). [L]
 - The SQLite registry backend: `sqlite://` through `--registry` and
   `TSIPAM_REGISTRY`, append-only audit events, and the `registry` command
   group with `registry history` (`add-sqlite-store`, PR #56, merged
