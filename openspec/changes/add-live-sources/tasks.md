@@ -100,10 +100,10 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Run `mise run test ::: lint ::: cross ::: smoke`; verify all pass with
+- [x] 7.1 Run `mise run test ::: lint ::: cross ::: smoke`; verify all pass with
       unchanged smoke cases for registries without sources, `mise run notice`
       succeeds, and the release binary size, beside the one from 5.1, is in the PR
       body
-- [ ] 7.2 Revise the `add-serve-tsnet` plan for source collection and the `admin` gate
+- [x] 7.2 Revise the `add-serve-tsnet` plan for source collection and the `admin` gate
       with `openspec-update-change`, or file an issue if it is already applied; verify
       `openspec validate --changes` passes

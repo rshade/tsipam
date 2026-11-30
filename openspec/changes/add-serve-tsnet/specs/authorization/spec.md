@@ -124,6 +124,25 @@ need `release`.
   `space map corp 3 --tenant acme`
 - **THEN** the request is denied and the registry is unchanged
 
+### Requirement: Source methods have actions
+
+`source list` and the reading of a space's sources (by `plan`, `check`,
+`subnet allocate`, or `calc next-free`) SHALL need `read`. `source add` and
+`source remove` SHALL need `admin`, because a declaration chooses which account
+and region the server reads with its own credentials.
+
+#### Scenario: Declaring a source needs admin
+
+- **WHEN** a caller holds `{"actions": ["reserve", "release"], "tenants": ["acme"]}`
+  and runs `source add prod use1 --tenant acme --type aws-vpc --set region=us-east-1`
+- **THEN** the request is denied and the registry is unchanged
+
+#### Scenario: A reader lists sources
+
+- **WHEN** a caller holds `{"actions": ["read"], "tenants": ["acme"]}` and runs
+  `source list --tenant acme`
+- **THEN** it lists `acme`'s sources
+
 ### Requirement: Tenant scope limits named tenants
 
 `tenants` SHALL match the tenant that a request names, with `default` for the

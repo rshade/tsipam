@@ -70,14 +70,17 @@
       `specs/authorization/spec.md`, including a malformed value granting
       nothing while a valid value beside it still grants, and name
       validation for `tailscale.com/cap/x`, `sub.tailscale.com/cap/x`,
-      `example.com/x`, and the default; the boundary tests pass
+      `example.com/x`, and the default, and the source method actions (`admin`
+      for `add_source` and `remove_source`, `read` for `list_sources` and
+      `list_space_observations`); the boundary tests pass
 - [ ] 4.2 Add an endpoint-middleware parameter to `ipamhttp.NewHandler`, and
       add `internal/server` (server role in the boundary test) with the
       goa endpoint middleware that maps each method to its action, checks the
       alias before any registry read, and installs the `registry.WithGuard`
       scope check; verify with a test that a caller with no action on the alias
       gets an identical `forbidden` for a reserved and an unreserved key, and
-      that the store saw no transaction; the boundary tests pass
+      that the store saw no transaction, and that a caller holding `reserve` is
+      denied `source add` before any source is declared; the boundary tests pass
 
 ## 5. Server
 
@@ -178,7 +181,9 @@
       Secrets; the no-NFS, no-rolling-update, and no-sidecar warnings;
       first-request certificate delay; a troubleshooting section in the
       order unresolved name, timeout, then `tsipam whoami` showing no
-      grants) and `deploy/Dockerfile`; verify
+      grants; the server's own provider credentials for declared sources, with
+      the two-permission IAM policy of `docs/how-to/check-aws-vpcs.md`) and
+      `deploy/Dockerfile`; verify
       `mise run lint-md` and `docker build -f deploy/Dockerfile .` succeed
 - [ ] 7.3 Add `docs/reference/authorization.md` (capability naming rules
       and `--capability`, value format, action-to-method table, scopes,
@@ -209,5 +214,7 @@
 
 ## Workflow follow-up
 
+- `add-live-sources` modifies the same `plan-check` requirement; whichever
+  change is archived second rebases its delta onto the other's text first.
 - Archive after merge, then propose the container-image publishing
   follow-up and `add-server-observability`.
