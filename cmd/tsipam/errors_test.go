@@ -159,7 +159,7 @@ func TestCollisionFixNamesTheRemedy(t *testing.T) {
 		commandTenantReserve: "use the existing tenant name",
 		commandTenantRelease: "release the tenant's spaces first",
 		commandSpaceReserve:  "use the existing space name",
-		commandSpaceRelease:  "release the space's pools and unmap its site IDs first",
+		commandSpaceRelease:  "release the space's pools, unmap its site IDs, and remove its sources first",
 		commandSpaceMap:      "unmap the site ID from the space that maps it",
 	} {
 		group, leaf, _ := strings.Cut(path, " ")

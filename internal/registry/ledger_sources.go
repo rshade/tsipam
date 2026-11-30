@@ -92,9 +92,9 @@ func (l *Ledger) AddSource(
 		changed bool
 		event   string
 	)
-	err = l.store.Update(l.after(ctx, &event), tailnet, TxOptions{
-		Require: []MapKind{MapTenants}, Action: ActionReserve, Now: l.now,
-	}, func(tx Tx) error {
+	// Only the target tenant must be valid: a source is scoped to its space.
+	opts := TxOptions{Action: ActionReserve, Now: l.now}
+	err = l.store.Update(l.after(ctx, &event), tailnet, opts, func(tx Tx) error {
 		if checkErr := knownSpace(tx, space); checkErr != nil {
 			return checkErr
 		}
@@ -102,7 +102,13 @@ func (l *Ledger) AddSource(
 		if readErr != nil {
 			return readErr
 		}
-		if existing, declared := tenant.Spaces[space.Name].Sources[name]; declared {
+		declared := tenant.Spaces[space.Name].Sources
+		if variantErr := checkCaseVariant("source", scopeState{
+			name: name, siblings: slices.Collect(maps.Keys(declared)),
+		}); variantErr != nil {
+			return variantErr
+		}
+		if existing, found := declared[name]; found {
 			if !existing.Equal(entry) {
 				return &SourceCollisionError{Space: space, Name: name}
 			}

@@ -134,3 +134,26 @@ func TestPlanKeepsMissingSourceCredentialsApart(t *testing.T) {
 		}
 	}
 }
+
+func TestPlanKeepsATransientSourceFailureRetryable(t *testing.T) {
+	t.Parallel()
+	for _, check := range []struct {
+		reason sources.Reason
+		want   func(*goa.ServiceError) bool
+	}{
+		{sources.ReasonTimeout, func(e *goa.ServiceError) bool { return e.Timeout }},
+		{sources.ReasonThrottled, func(e *goa.ServiceError) bool { return e.Temporary }},
+	} {
+		reason, want := check.reason, check.want
+		recorder := &originRecorder{err: &collect.Error{
+			Tenant: "acme", Space: "prod", Name: "use1", Type: "aws-vpc",
+			Err: sources.NewCollectionError(reason, "", errors.New("provider text")),
+		}}
+		payload := &ipam.PlanPayload{Tailnet: "alias", Only: []string{"acme/prod"}}
+		_, err := recorder.service(t).Plan(t.Context(), payload)
+		named, ok := errors.AsType[*goa.ServiceError](err)
+		if !ok || named.Name != "comparison_failed" || !want(named) {
+			t.Errorf("%s: error = %+v, want a comparison_failed that keeps its retry hint", reason, named)
+		}
+	}
+}

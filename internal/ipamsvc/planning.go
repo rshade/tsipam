@@ -141,10 +141,16 @@ func (s *Service) observeSpaces(
 // planSourceFailure keeps missing credentials apart; any other source failure
 // is a comparison failure.
 func planSourceFailure(err error) error {
-	if named, ok := errors.AsType[*goa.ServiceError](err); ok && named.Name == "source_credentials" {
+	named, ok := errors.AsType[*goa.ServiceError](err)
+	if ok && named.Name == "source_credentials" {
 		return err
 	}
-	return ipam.MakeComparisonFailed(err)
+	failure := ipam.MakeComparisonFailed(err)
+	if ok {
+		// A timeout or throttle stays retryable, as a Tailscale read's does.
+		failure.Timeout, failure.Temporary = named.Timeout, named.Temporary
+	}
+	return failure
 }
 
 // collectionFailed is a comparison failure that keeps what a caller needs to

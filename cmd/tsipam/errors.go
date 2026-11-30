@@ -249,7 +249,7 @@ func collisionFix(cmd *cobra.Command) string {
 		commandTenantReserve: "use the existing tenant name exactly, or choose another name",
 		commandTenantRelease: "release the tenant's spaces first",
 		commandSpaceReserve:  "use the existing space name exactly, or choose another name",
-		commandSpaceRelease:  "release the space's pools and unmap its site IDs first",
+		commandSpaceRelease:  "release the space's pools, unmap its site IDs, and remove its sources first",
 		commandSpaceMap: "unmap the site ID from the space that maps it, map it to the site it is " +
 			"bound to, or choose another site ID",
 	}[groupName(cmd)+" "+cmd.Name()]; ok {

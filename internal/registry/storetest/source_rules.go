@@ -18,6 +18,7 @@ func runSourceRules(t *testing.T, newStore NewStore) {
 	}{
 		{"invalid input contacts nothing", sourceRulesInvalid},
 		{"repeats and collisions", sourceRulesRepeats},
+		{"a case variant collides", sourceRulesCaseVariant},
 		{"removal leaves pools", sourceRulesRemove},
 		{"a source keeps its space in use", sourceRulesInUse},
 		{"lists", sourceRulesLists},
@@ -192,5 +193,19 @@ func assertNoSources(t *testing.T, led *registry.Ledger) {
 	t.Helper()
 	if got := listSources(t, led, "", ""); len(got) != 0 {
 		t.Errorf("sources = %+v, want none", got)
+	}
+}
+
+func sourceRulesCaseVariant(t *testing.T, led *registry.Ledger) {
+	t.Helper()
+	if _, err := addSource(led, acmeCorp, use1, eastSource()); err != nil {
+		t.Fatal(err)
+	}
+	_, err := addSource(led, acmeCorp, "USE1", eastSource())
+	if collision, ok := errors.AsType[*registry.NameCollisionError](err); !ok || collision.Existing != use1 {
+		t.Errorf("a case variant: error = %v, want a name collision with %s", err, use1)
+	}
+	if got := listSources(t, led, acme, ""); len(got) != 1 {
+		t.Errorf("sources = %+v, want only %s", got, use1)
 	}
 }

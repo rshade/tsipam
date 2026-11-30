@@ -141,3 +141,18 @@ func TestListingOneTenantsSourcesIgnoresAnotherInvalidTenant(t *testing.T) {
 		t.Error("listing every tenant passed with an invalid one")
 	}
 }
+
+func TestAddingToOneTenantIgnoresAnotherInvalidTenant(t *testing.T) {
+	t.Parallel()
+	path := seedRegistry(t, `{"tenants": {
+		"acme": {"addressSpaces": {"corp": {}}},
+		"globex": {"addressSpaces": {"prod": {"sources": {"bad": {"type": "gcp-vpc"}}}}},
+	}}`)
+	ledger := registry.NewLedger(hujsonstore.New(filepath.Dir(path), nil), nil)
+	changed, err := ledger.AddSource(regCtx(), registryTailnet, corp, "use1", registry.SourceEntry{
+		Type: "aws-vpc", Settings: map[string]string{"region": "us-east-1"},
+	})
+	if err != nil || !changed {
+		t.Errorf("AddSource in acme = %v, %v; want it written despite globex", changed, err)
+	}
+}
