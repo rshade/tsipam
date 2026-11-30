@@ -61,12 +61,12 @@
 
 ## 5. AWS VPC source
 
-- [ ] 5.1 Record the release binary size, then add `aws-sdk-go-v2` (`config` and
+- [x] 5.1 Record the release binary size, then add `aws-sdk-go-v2` (`config` and
       `service/ec2`) and a Renovate group; verify
       `go list -m github.com/aws/aws-sdk-go-v2/config github.com/aws/aws-sdk-go-v2/service/ec2`
       names both. Nothing imports them yet, so 5.2 and 7.1 hold the checks that see
       only imported code
-- [ ] 5.2 Add the `aws-vpc` plugin in `internal/sources/awsvpc` with the two-method
+- [x] 5.2 Add the `aws-vpc` plugin in `internal/sources/awsvpc` with the two-method
       client interface, returning the descriptor from 1.2, and list it in `catalog`;
       verify table tests for every association state, IPv4 and IPv6,
       `resource=subnet`, the `vpc` filter, pagination, and a failing later page, and a
@@ -74,10 +74,10 @@
       order and that each plugin's `Descriptor()` equals its `specs` entry. This is the first non-test
       import of the SDK, so also verify
       `mise run cross ::: license-check ::: govulncheck ::: tidy-check` passes
-- [ ] 5.3 Map failures to `CollectionError`; verify tests over real SDK errors from an
+- [x] 5.3 Map failures to `CollectionError`; verify tests over real SDK errors from an
       `httptest` endpoint (401, 403, 503, throttling, timeout, no credentials) that
       the reason is right and no ARN, account ID, or body text appears
-- [ ] 5.4 Add a read-only live case for the source, skipped unless
+- [x] 5.4 Add a read-only live case for the source, skipped unless
       `TSIPAM_LIVE_AWS=1`; verify it is compiled in CI and never run there
 
 ## 6. Commands and documentation

@@ -51,6 +51,7 @@ func packageRoles() map[string]string {
 		"internal/registry/hujsonstore": roleServer,
 		"internal/registry/sqlitestore": roleServer,
 		"internal/registry/storetest":   roleServer,
+		"internal/sources/awsvpc":       roleServer,
 		"internal/sources/catalog":      roleServer,
 		"internal/sources/collect":      roleServer,
 		"internal/webui":                roleServer,

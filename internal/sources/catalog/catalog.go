@@ -3,11 +3,16 @@
 // catalog: it links each plugin's implementation.
 package catalog
 
-import "github.com/rshade/tsipam/internal/sources"
+import (
+	"github.com/rshade/tsipam/internal/sources"
+	"github.com/rshade/tsipam/internal/sources/awsvpc"
+)
 
 // Plugins returns every plugin, ordered by type.
 func Plugins() []sources.Plugin {
-	return []sources.Plugin{}
+	return []sources.Plugin{
+		awsvpc.New(),
+	}
 }
 
 // Lookup returns the plugin of a source type.
