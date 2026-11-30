@@ -320,6 +320,18 @@ func TestDriftPage(t *testing.T) {
 	wantText(t, unconfigured.body, "not a drift target")
 }
 
+func TestOneOfSomethingReadsInTheSingular(t *testing.T) {
+	t.Parallel()
+	handler := server(t, seeded(t, twoTenants(t)), everything(t))
+	overview := get(t, handler, "/").body
+	wantText(t, overview, "1 row differs from the live tailnet as of 2026-11-25 12:00 UTC.")
+	wantNoText(t, overview, "1 rows")
+	wantText(t, get(t, handler, "/ui/corp/drift").body, "as of 2026-11-25 12:00 UTC.")
+	history := get(t, handler, "/ui/corp/history").body
+	wantText(t, history, "The newest change.")
+	wantNoText(t, history, "1 changes")
+}
+
 func TestHistoryPage(t *testing.T) {
 	t.Parallel()
 	got := get(t, server(t, seeded(t, twoTenants(t)), everything(t)), "/ui/corp/history")

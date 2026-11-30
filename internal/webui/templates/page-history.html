@@ -4,7 +4,7 @@
 {{else if not .Events}}
 <p class="lede">No changes are recorded yet.</p>
 {{else}}
-<p class="lede">The newest {{len .Events}} changes, newest first.</p>
+<p class="lede">{{if eq (len .Events) 1}}The newest change.{{else}}The newest {{len .Events}} changes, newest first.{{end}}</p>
 <div class="scroll">
 <table>
 <thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Kind</th><th scope="col">Key</th><th scope="col">Tenant</th><th scope="col">Space</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">By</th></tr></thead>
