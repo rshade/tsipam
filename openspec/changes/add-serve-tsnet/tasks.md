@@ -106,6 +106,15 @@
       a `tailscale.com` capability, and a test that the auth key never
       appears in stderr at `--verbose`. The binary links the server from here
       on, so record its release size beside the one from 1.1
+- [ ] 5.3 Wrap the whole mux in `http.NewCrossOriginProtection()` ahead of the
+      identity middleware, with no trusted origins and no bypass patterns; verify
+      table tests over `POST` and `DELETE`, with `Content-Type` absent,
+      `application/json`, `text/plain`, and form-encoded, that `Sec-Fetch-Site` of
+      `cross-site` and `same-site`, and a foreign `Origin` alone, each get 403
+      with no identity lookup and no store transaction. Verify that a request with
+      neither header, and a cross-site `GET`, reach authorization, that a path
+      mounted beside the goa handler is covered, and that no response carries an
+      `Access-Control-Allow-*` header
 
 ## 6. Remote client
 
@@ -174,8 +183,8 @@
 - [ ] 7.3 Add `docs/reference/authorization.md` (capability naming rules
       and `--capability`, value format, action-to-method table, scopes,
       implied read, owner and actor rules, `whoami`, per-request
-      revocation, and the local-process trust boundary of the forwarded
-      loopback socket) and
+      revocation, why other web origins are refused, and the local-process
+      trust boundary of the forwarded loopback socket) and
       update `docs/reference/exit-codes.md`,
       `docs/how-to/redact-output-for-sharing.md`, `docs/README.md`, and the
       "Why the transport is HTTP" section of

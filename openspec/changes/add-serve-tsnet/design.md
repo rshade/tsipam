@@ -157,6 +157,52 @@ not leave the process. If the live test measures it as too slow, a cache
 keyed by address with a TTL of at most 5 seconds is the fallback, and the
 spec's "next request" wording would become "within 5 seconds".
 
+### Browser requests from other origins are refused
+
+Identity is the caller's network address, so a browser on the tailnet is
+always authenticated. There is no cookie to withhold. Without a check, any
+page a member opens could send a write that the server would authorize as that
+member.
+
+Measured on 2026-11-25 against `ipamhttp.NewHandler`, for a `POST` to
+`/tailnet/acme/ipam/site-ids` carrying `Origin: https://evil.example` and
+`Sec-Fetch-Site: cross-site`:
+
+| `Content-Type` | Today | With `CrossOriginProtection` |
+| --- | --- | --- |
+| absent | 200, reserved | 403 |
+| `application/json` | 200, reserved | 403 |
+| `text/plain` | 400 | 403 |
+| form types | 415 | 403 |
+
+goa decodes a body with no `Content-Type` as JSON, and a browser can send one
+without a preflight (a `Blob` with no type). That row was sent by a Go test, not
+by a browser. `DELETE` always needs a preflight, so releases were not exposed.
+
+`internal/server` wraps the whole mux in `http.NewCrossOriginProtection()`, from
+the standard library, ahead of the identity middleware. Ahead, because a refused
+request should cost no lookup. The whole mux, because `add-server-observability`
+mounts pages and `/metrics` beside the goa handler, where an endpoint middleware
+would not see them. It has no trusted origins and no bypass patterns. The
+loopback transport is a Unix socket that no browser can reach, so
+`ipamhttp.NewHandler` does not change.
+
+These headers only ever refuse a request. They never identify a caller, so the
+rule against trusting identity in headers stands. DNS rebinding needs no check of
+its own: the listener is HTTPS only, and a browser that reached it under another
+name would reject the certificate.
+
+*Alternative:* require `Content-Type: application/json` on writes. It closes the
+row above, but it depends on each body decoder and does nothing for a method with
+no body.
+
+*Alternative:* require an `Origin` header on writes, as finfocus does. The CLI
+sends none.
+
+*Alternative:* refuse cross-site `GET`s too, as finfocus does because some of its
+`GET`s have effects. It breaks every shared link (rshade/finfocus#2292). Here a
+safe method changes nothing, and that is now a requirement.
+
 ### The capability name is configurable and validated
 
 `--capability` names the peer capability, defaulting to
@@ -404,6 +450,9 @@ then closes the store.
 - [The first request after a fresh deploy waits for certificate issuance] →
   The client's 60-second timeout covers it. The docs mention the first
   slow request.
+- [Another site makes a member's browser send `GET plan` repeatedly, spending
+  the server's Tailscale API quota] → The page cannot read the result. Accepted:
+  any member with `read` can do the same directly.
 - [Server logs could carry caller identities] → Server diagnostics are
   identity-free by default. Actors are stored only in `events`.
 

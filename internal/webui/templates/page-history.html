@@ -1,0 +1,27 @@
+{{define "content"}}
+{{if .Unsupported}}
+<p class="lede">Registry history needs the sqlite backend. A file registry's history lives in version control.</p>
+{{else if not .Events}}
+<p class="lede">No changes are recorded yet.</p>
+{{else}}
+<p class="lede">The newest {{len .Events}} changes, newest first.</p>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Kind</th><th scope="col">Key</th><th scope="col">Tenant</th><th scope="col">Space</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">By</th></tr></thead>
+<tbody>
+{{range .Events}}
+<tr>
+<td class="when">{{.At}}</td><td>{{.Action}}</td><td>{{.Kind}}</td>
+<td>{{template "cidr" .Key}}{{with .Site}} <span class="quiet">at {{.}}</span>{{end}}</td>
+<td>{{.Tenant}}</td><td>{{.Space}}</td>
+<td>{{template "event-value" .Before}}</td>
+<td>{{template "event-value" .After}}</td>
+<td>{{if .Actor}}{{.Actor}}{{else}}<span class="quiet">local command</span>{{end}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+{{end}}
+{{end}}
+{{define "event-value"}}{{with .}}{{.Target}}{{if .External}} <span class="state ext">external</span>{{end}}{{with .Owner}}<div class="quiet">owner {{.}}</div>{{end}}{{with .Ticket}}<div class="quiet">ticket {{.}}</div>{{end}}{{with .Description}}<div class="quiet">description {{.}}</div>{{end}}{{with .ReservedAt}}<div class="quiet">reserved {{.}}</div>{{end}}{{else}}<span class="quiet">none</span>{{end}}{{end}}

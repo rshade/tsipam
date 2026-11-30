@@ -246,6 +246,53 @@ error code and SHALL name neither the tenant nor the space.
   holds space `corp`
 - **THEN** the refusal names `acme` and `corp`, and no other tenant
 
+### Requirement: Other web origins cannot change the registry
+
+The server SHALL refuse with 403 every request whose method is not `GET`,
+`HEAD`, or `OPTIONS` and that a browser marks as coming from another origin,
+including another host of the same tailnet, whatever its `Content-Type`. It
+SHALL refuse before resolving the caller or reading the registry, on every path
+it serves. A request with neither a `Sec-Fetch-Site` nor an `Origin` header
+SHALL be unaffected. No response SHALL permit another origin to read it.
+
+#### Scenario: A web page cannot reserve for its visitor
+
+- **WHEN** a member holding `{"actions": ["reserve"]}` opens a page on
+  another site, and that page sends a reserve request with no
+  `Content-Type` to the server
+- **THEN** the response is 403, no identity lookup is made, and nothing is
+  written
+
+#### Scenario: Another tailnet host is another origin
+
+- **WHEN** a page served by `https://wiki.example.ts.net` sends the same
+  request
+- **THEN** the response is 403 and nothing is written
+
+#### Scenario: Command-line clients are unaffected
+
+- **WHEN** a granted caller runs
+  `subnet reserve 10.20.0.0/16 hq --server https://tsipam.example.ts.net`
+- **THEN** the reservation is made
+
+#### Scenario: A browser without fetch metadata is still checked
+
+- **WHEN** a `POST` carries `Origin: https://evil.example.com` and no
+  `Sec-Fetch-Site` header
+- **THEN** the response is 403 and nothing is written
+
+### Requirement: Safe methods change nothing
+
+A `GET`, `HEAD`, or `OPTIONS` request SHALL NOT change the registry or any
+network. A cross-origin `GET` SHALL be authorized like any other `GET`, so a
+link to the server can be followed from another site.
+
+#### Scenario: A followed link is authorized normally
+
+- **WHEN** a caller with `read` follows a link on another site to a `GET` path
+  of the server
+- **THEN** the request is served, and the registry is unchanged
+
 ### Requirement: Changes record the caller as actor
 
 Every change a server applies SHALL record the caller in the audit event's

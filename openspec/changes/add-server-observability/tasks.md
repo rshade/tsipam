@@ -10,7 +10,7 @@
       than the new role
 - [ ] 1.2 Create `internal/usage` (pure), with the shared role in the boundary
       test, so it imports no server package: root-pool detection per space, utilization
-      via `netipx.IPSet`, free aligned blocks per size counted by range
+      via `ipcalc.Aggregate`, free aligned blocks per size counted by range
       arithmetic as `float64`, and the taken-set builder moved out of
       `cmd/tsipam/calc.go:nextFreeTaken`; verify table tests (nested pools,
       IPv4 and IPv6, sizes smaller than the pool, a `/48` with `/64` blocks)
@@ -90,8 +90,9 @@
       sanitization is on without a key; verify the boundary tests pass, and
       with `client_golang/prometheus/testutil` comparisons against a fixture
       registry for off, keyed identity, and keyless identity, including stable
-      placeholders across two collector instances, and the same CIDR in two
-      spaces exporting two series under their own `tenant` and `space`
+      placeholders across two collector instances, and the same CIDR for the
+      same site name in two spaces exporting two series under their own
+      `tenant` and `space`, with no duplicate-series error
 - [ ] 4.3 Add `--metrics-block-size` (repeatable, default `24` and `64`) and
       free-block series only for aliases with a completed run; verify a test
       where a non-target alias exports utilization but no free blocks, and a
@@ -107,32 +108,52 @@
 
 ## 5. Web UI
 
-- [ ] 5.1 Create `internal/webui`, with the server role in the boundary test,
-      with embedded templates and CSS, routes `/`, `/ui/{tailnet}/...`, and
-      `/static/`, the security headers from design.md, `GET`/`HEAD` only, and
-      per-alias and per-tenant `read` checks; verify the boundary tests pass,
-      and tests for the CSP containing `script-src 'none'`, frame refusal, 405 on
-      `POST`, and 403 for ungranted callers
-- [ ] 5.2 Implement the overview and the reservations page (filters `kind`,
-      `tenant`, `space`, `site`, `service`, `owner`, `ticket`, `q`, list-command
-      ordering, and address-in-pool search) with scoped readers seeing only covered
-      aliases, tenants, sites, and services; verify handler tests for each filter,
-      a search for `10.20.5.0`, and a tenant-scoped reader
-- [ ] 5.3 Implement the pools page on `internal/usage`, grouped by tenant and
-      space; verify a test where a 0.5 utilization renders a 50% bar and matches
-      the metric's value
-- [ ] 5.4 Implement the drift page (with a stale notice after a failed run, rows
-      carrying `tenant` and `space`, and 403 unless the caller's tenant scope
-      covers every tenant) and the history page (newest first, keyset paging on
-      event ID); verify handler tests for the stale notice, the 403 for a partial
-      tenant scope, and paging across two pages
-- [ ] 5.5 Apply server-side sanitization to every page through
-      `internal/redact`; verify a test that sanitized pages contain no real
-      CIDR, site, owner, tenant, or space name while tickets, descriptions, and
-      site IDs remain
-- [ ] 5.6 Add a "Browse the registry" section to the monitoring how-to
-      describing the pages, scoped visibility, and sanitization; verify
-      `mise run lint-md` passes
+- [x] 5.1 Create `internal/webui`, with the server role in the boundary test,
+      with embedded templates and CSS, the routes and headers from design.md,
+      `GET`/`HEAD` only, and per-alias `read` checks; verify the boundary tests
+      pass, and tests for each header on a 200 and a 403, 405 on a `POST` with
+      no `Origin`, 404 for `/static/`, 403 for ungranted callers, a cross-site
+      `GET` served, and a parse of every rendered page that finds no `style`
+      attribute, `<style>`, `<script>`, or event-handler attribute
+- [x] 5.2 Implement the overview and the reservations page (filters `kind`,
+      `tenant`, `space`, `site`, `service`, `owner`, `ticket`, `q`, the ordering
+      in the spec, address-in-pool search, mappings, and usage), reading through
+      the list methods so their scope evaluation applies (a site scope is the
+      API's to apply, and the UI adds none); verify handler tests for each
+      filter, a search for `10.1.5.0` across two spaces, one site label in two
+      tenants, and a tenant-scoped caller for whom the page matches the list
+      methods and names no other tenant
+- [x] 5.3 Implement the spaces page; verify tests for equal space and site names
+      in two tenants, a failed tenant list shown as a notice beside the default
+      tenant with no error text, identical responses for an existing and an
+      absent tenant the caller cannot read, and no tenant or space columns in a
+      registry without them
+- [x] 5.4 Implement the pools page on `internal/usage`, per space; verify a test
+      where a 0.5 utilization renders 50% as a `<meter>` and as text and matches
+      the metric, one where equal CIDRs in two spaces differ, and one where free
+      blocks read as unknown without a drift target, and free blocks that exclude
+      the root's own reservation
+- [ ] 5.5 Implement the drift page (with a stale notice after a failed run, rows
+      carrying `tenant` and `space`, and `external` rows apart) and the history page (newest first, keyset paging on
+      event ID, tenant and space); verify handler tests for the stale notice, for
+      paging across two pages, and for a tenant-scoped caller refused and shown
+      no link, and that a fake collector sees no call while every page is served.
+      Paging needs `list_history` to return the event ID and accept `before`,
+      which waits for the history design of `add-address-spaces` to land; the
+      rest is done
+- [x] 5.6 Apply server-side sanitization to every page, link, form value, and
+      title through `internal/redact`, and match on rendered values; verify that
+      sanitized pages contain no real CIDR, site, tenant, space, or owner
+      anywhere in the HTML while tickets, descriptions, and site IDs remain, that
+      each link on a sanitized page resolves, and that a real owner name in a
+      filter gives the same page as an absent one
+- [ ] 5.7 Check the pages in a browser at 320 px and 1440 px, in light and dark,
+      with a keyboard and no JavaScript, against a registry with two tenants;
+      verify only table containers scroll sideways and contrast meets WCAG 2.2
+      AA, and record the run in the PR description
+- [ ] 5.8 Add a "Browse the registry" section to the monitoring how-to
+      describing the pages, what a tenant-scoped reader sees, and sanitization;
+      verify `mise run lint-md` passes
 
 ## 6. Integration verification
 

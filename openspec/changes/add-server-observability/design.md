@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md` for motivation. This change builds on three earlier
+See `proposal.md` for motivation. This change builds on four earlier
 changes and assumes their shapes:
 
 - `refactor-registry-store`: `registry.Ledger` with `LoadForPlanning` and the
@@ -12,8 +12,11 @@ changes and assumes their shapes:
 - `add-serve-tsnet`: `tsipam serve` (one replica, SQLite only), the
   `svc:tsipam` HTTPS listener, `WhoIs` identity, the authorization middleware
   for `github.com/rshade/tsipam/cap/ipam` (actions plus optional alias, tenant,
-  site, and service scopes), `--server`, the `forbidden` error, and server-side live
-  reads using the server's `TAILSCALE_TAILNET` and API credentials.
+  site, and service scopes), `--server`, the `forbidden` error, and server-side
+  live reads using the server's `TAILSCALE_TAILNET` and API credentials. It also
+  refuses cross-origin writes ahead of every route, including this change's.
+- `add-address-spaces`: tenants, spaces, site mappings, and pool usage, and the
+  `Tenants` grant scope that its task 6.2 adds to `add-serve-tsnet`.
 
 Relevant existing code:
 
@@ -148,6 +151,9 @@ Labels follow the rows they count:
 - `tenant` is `default` for the default tenant, and `space` is `tailnet` for its
   default space. Both are empty on a row that is tailnet-wide: site IDs, Service
   addresses, and UDP ports, which are not per tenant.
+- Pool series carry `tenant` and `space` because two spaces may hold the same
+  CIDR for a site of the same name. Without those labels both would be one
+  series, and a duplicate fails the whole scrape.
 - `tsipam_reservations` counts the tenant-scoped kinds (`subnet_pool`, `tenant`,
   `address_space`, `site_mapping`) under their tenant, and the tailnet-wide kinds
   under an empty `tenant`.
@@ -167,11 +173,21 @@ spaces with drift.
 New `internal/usage` (no I/O) provides:
 
 - root-pool detection: a reservation contained in no other reservation of its
-  space; pools of different spaces may overlap, so containment is judged per space
-- utilization: the union of strictly-contained reservations over pool size,
-  using `netipx.IPSet`
+  space. Pools of different spaces may overlap, so containment is judged per
+  space; within one space, cross-site containment is already impossible
+- utilization: the union of strictly-contained reservations over pool size
 - free aligned blocks per size: pool minus taken, then counted per
   resulting range with arithmetic, never by enumerating blocks
+
+`ipcalc.Aggregate` turns the reservations into disjoint prefixes, so
+utilization is a sum of powers of two and needs no `netipx`.
+
+A root pool's own reservation is not taken when its free blocks are counted.
+`subnet allocate` counts every overlapping reservation, so allocating from a
+reserved pool always finds it exhausted, and a figure that followed it exactly
+would be 0 for every root pool. The figure is instead what allocation would find
+if the pool were an unreserved range: blocks free of the reservations inside it
+and of the last run's live routes.
 
 `cmd/tsipam/calc.go:nextFreeTaken`'s taken-set assembly moves here, so the
 CLI, the metrics, and the UI share one definition of "taken". Results are
@@ -188,8 +204,12 @@ CLI and the server. Tenant and space names get kinds of their own, so the
 per alias (Options `Tool: "tsipam"`, `Tailnet: alias`) from its own
 `TAILSCALE_SANITIZE`/`TAILSCALE_SANITIZE_KEY`, each behind a mutex because
 `Sanitizer` is not concurrency-safe. Pages and metric labels call
-`Value(kind, v)` per field, which is exact field mapping and not text
-sweeping.
+`Pseudonym(kind, v)` per field, which is exact field mapping and not text
+sweeping. `Value` is not used: it hands a literal the placeholder of whichever
+kind registered it first, so a tenant and a site of the same name would render
+differently depending on request order. With a key, `Pseudonym` gives the
+placeholder the CLI's `Value` gives, so a page and `subnet list --sanitize`
+agree.
 
 Without a key, UI placeholders are stable for the process's lifetime. For
 metrics they would churn on every restart and break series identity, so
@@ -202,40 +222,100 @@ New `internal/webui`: `html/template` pages and one stylesheet in
 `embed.FS`, served by the same mux. Routes:
 
 - `/`: overview
-- `/ui/{tailnet}/reservations`: search, with query parameters `kind`,
-  `tenant`, `space`, `site`, `service`, `owner`, `ticket`, `q`
-- `/ui/{tailnet}/pools`, grouped by tenant and space
+- `/ui/{tailnet}/spaces`: tenants, spaces, sites, and mappings
+- `/ui/{tailnet}/reservations`: search, with query parameters `kind`, `tenant`,
+  `space`, `site`, `service`, `owner`, `ticket`, `q`
+- `/ui/{tailnet}/pools`, with `tenant` and `space`
 - `/ui/{tailnet}/drift`
 - `/ui/{tailnet}/history?before=<event-id>`
-- `/static/`
+- `/static/`, which serves files and answers 404 for a directory
 
 These sit beside the API's `/tailnet/{tailnet}/ipam/...` paths without
-overlap. Usage bars are CSS widths computed on the server. Search filtering
-runs on the server against `Ledger` list results. History paging is keyset
-paging on the event ID from `add-sqlite-store`.
+overlap. Search filtering runs on the server against the list methods' results.
+History paging is keyset paging on the event ID from `add-sqlite-store`, which
+needs `list_history` to return the ID and accept `before`; until it does, the
+page shows the newest 100 events.
+
+Tenant and space are query parameters, as they are in the API, and not path
+segments. One reservations page then answers "where is this address used" across
+every space a reader may see, which is the question overlapping spaces raise. A
+site label belongs to its tenant, so a site filter never implies a tenant, and
+each row names both.
+
+A usage bar is a `<meter>` element with the figure beside it as text. A CSS width
+computed on the server would need an inline `style` attribute or a `<style>`
+block, and `style-src 'self'` blocks both.
 
 *Why no JavaScript application:* a JS toolchain would add Node and a bundler
 to the release build, new lint and vulnerability surfaces, and a second
 language for a read-only, list-shaped view. `html/template` escapes by
 context, and `script-src 'none'` becomes enforceable. If interactivity is
-ever needed, it can be added as progressive enhancement.
+ever needed, it can be added as progressive enhancement. finfocus, reviewed on
+2026-11-25, is the comparison: its dashboard is about 5,500 lines of JavaScript,
+because it streams a slow load into the page. Nothing here is slow or pushed.
 
-Headers on every page:
+Taken from that review: Go computes every displayed value, states are words as
+well as colors, and an unknown figure is never shown as zero
+(rshade/finfocus#2298). Not repeated: refusing cross-site page loads
+(rshade/finfocus#2292), directory listings and missing framing headers
+(rshade/finfocus#2296), and page-wide sideways scrolling
+(rshade/finfocus#2295).
+
+Headers on every page, including errors:
 
 - `Content-Security-Policy: default-src 'none'; script-src 'none'; style-src
   'self'; img-src 'self'; base-uri 'none'; form-action 'self';
   frame-ancestors 'none'`
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: no-referrer`
+- `Cache-Control: no-store`, because grants are evaluated on every request and
+  a cached page would outlive one
 
 The search form is a `GET` form, which `form-action 'self'` allows.
 
-Scoped readers: the middleware passes the caller's grant to the handler.
-The overview lists only aliases with `read`. Rows are filtered by tenant, site,
-and service scopes using the same scope evaluation the API uses (from
-`add-serve-tsnet`). The drift page is the exception, as it is for the drift API:
-it shows a report only to a caller whose tenant scope covers every tenant, and
-any other caller gets 403.
+### The UI authorizes as the API does
+
+`internal/webui` reads through an `API` interface of the seven list methods.
+`ipam.Service` and the generated `*ipam.Client` both satisfy it, so `serve`
+passes a client built over the same authorized endpoints the HTTP handler
+mounts. The pages then apply the list methods' own rules and no others, and
+cannot drift from them. A `forbidden` error hides a tenant, a space, or a
+tailnet-wide kind; any other error marks it unreadable. `add-serve-tsnet` does
+not narrow `read` by site or service, so the UI does not either: hiding rows
+that `subnet list` returns to the same caller would look like protection and be
+none. If the API later narrows reads, the UI follows without a change.
+
+The API has no method that only checks a whole-registry read, so a page asks
+`list_history` for one event and treats `forbidden` as "not every tenant". That
+decides whether drift and history are linked and served.
+
+An unknown alias, an alias the caller cannot read, and a tenant the caller
+cannot read (`?tenant=` on the spaces page) all get the same 403 page, decided
+from the names the API returned, never from a lookup of the guessed name.
+
+`list_tenants` fails as a whole when any tenant is invalid (`add-address-spaces`:
+a command that uses every tenant exits 2). The pages then say the tenants could
+not be listed and show the default tenant, which needs no listing. They never
+show the error text, which can name a tenant the caller may not read.
+
+Drift, history, and `/metrics` describe a whole alias. A comparison row can name
+a route that belongs to no tenant, and counts reveal other tenants, so all three
+need `read` of every tenant. Links to them are left out for other callers.
+
+Pages read the registry and the drift `Holder` only. They never call the
+Tailscale API, so a link, a prefetch, or a crawler costs no quota. This is what
+makes cross-site page loads safe to allow.
+
+### Sanitized pages match on rendered values
+
+A page that hides `acme` but links to `?tenant=acme` hides nothing. Links, form
+values, and titles therefore use the placeholder, and the handler resolves one by
+rendering each candidate and comparing. Filters and search compare rendered
+values too. Otherwise `?owner=alice` would confirm a guess.
+
+The cost is that an address search finds no pool while CIDRs are hidden. A
+failed run's message is free text, which field mapping cannot redact, so a
+sanitized drift page shows when the run failed but not the message.
 
 ### Assumptions recorded
 
@@ -282,6 +362,11 @@ no stored data is involved.
 
 ## Open Questions
 
+- Should a tenant-scoped reader get a filtered drift report and history? This
+  change refuses them. Rows could be filtered by tenant, but rows that belong to
+  no tenant and the drift count need a rule, and `latest_drift`, `plan`, and
+  `check` must follow the same one. Decide it in `add-serve-tsnet` with the
+  `Tenants` scope.
 - Should `tsipam_reservations` also break down by site? Deferred until a
   dashboard needs it, because it multiplies cardinality by the number of
   sites.
