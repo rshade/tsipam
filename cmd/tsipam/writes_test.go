@@ -43,7 +43,8 @@ const writesRegistry = `{
 	"tenants": {
 		"acme": {"addressSpaces": {
 			"corp": {"sites": {"3": "Boston"}, "subnetPools": {"10.0.0.0/24": {"site": "Boston"}}},
-			"lab": {}
+			"lab": {},
+			"dc": {"sources": {"use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}}}}
 		}},
 		"globex": {}
 	}
@@ -126,6 +127,27 @@ func dryRunCases() map[string]dryRunCase {
 			refusedCode:    codeRegistryCollision,
 			absentRegistry: codeRegistryFailed,
 		},
+		commandSourceAdd: {
+			args: []string{
+				"lab", "use1", "--type", "aws-vpc", "--set", "region=us-east-1", "--tenant", "acme",
+			},
+			would: `dry run: would declare source "use1" in space "lab" of tenant "acme"`,
+			repeat: []string{
+				"dc", "use1", "--type", "aws-vpc", "--set", "region=us-east-1", "--tenant", "acme",
+			},
+			refused: []string{
+				"dc", "use1", "--type", "aws-vpc", "--set", "region=us-west-2", "--tenant", "acme",
+			},
+			refusedCode:    codeRegistryCollision,
+			absentRegistry: codeRegistryFailed,
+		},
+		commandSourceRemove: {
+			args:        []string{"dc", "use1", "--tenant", "acme"},
+			would:       `dry run: would remove source "use1" in space "dc" of tenant "acme"`,
+			repeat:      []string{"dc", "absent", "--tenant", "acme"},
+			refused:     []string{"tailnet", "use1"},
+			refusedCode: codeValidationError,
+		},
 		commandSpaceUnmap: {
 			args:        []string{"corp", "3", "--tenant", "acme"},
 			would:       `dry run: would unmap site ID 3 in space "corp" of tenant "acme"`,
@@ -157,11 +179,11 @@ func TestCapabilityClassesArePublished(t *testing.T) {
 	for name, contract := range leafContracts() {
 		want := "read-only"
 		switch name[strings.LastIndex(name, " ")+1:] {
-		case "reserve", "map":
+		case "reserve", "map", "add":
 			want = "mutate"
 		case "allocate":
 			want = "create"
-		case "release", "unmap":
+		case "release", "unmap", "remove":
 			want = "delete"
 		}
 		if got := publishedCommandAt(t, name).Capability.Class; got != want || string(contract.class) != want {

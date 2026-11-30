@@ -234,9 +234,8 @@ func addTenantIdentities(tenants map[string]registry.TenantEntry, out *registry.
 			addPoolIdentities(space.Pools, out)
 			for sourceName, source := range space.Sources {
 				out.Sources = append(out.Sources, sourceName)
-				for _, value := range source.Settings {
-					out.SettingValues = append(out.SettingValues, value)
-				}
+				out.SettingValues = append(out.SettingValues,
+					registry.IdentitySettingValues(source.Type, source.Settings)...)
 			}
 		}
 	}

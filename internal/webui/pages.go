@@ -3,6 +3,7 @@ package webui
 import (
 	"fmt"
 	"html/template"
+	"maps"
 	"math"
 	"net/http"
 	"net/netip"
@@ -16,6 +17,7 @@ import (
 	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/redact"
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/sources/catalog/specs"
 	"github.com/rshade/tsipam/internal/usage"
 )
 
@@ -484,6 +486,8 @@ type EventValue struct {
 
 	Target   string
 	External bool
+	// Settings is a source's settings as name=value pairs in name order.
+	Settings string
 }
 
 type historyPage struct {
@@ -538,6 +542,7 @@ func eventRow(r *redact.Redactor, event *ipam.RegistryEvent) Event {
 		return &EventValue{
 			Meta:   meta(r, v.Owner, v.Description, v.Ticket, v.ReservedAt),
 			Target: r.Value(targetKind, v.Target), External: text(v.Usage) == registry.UsageExternal,
+			Settings: settingsText(r, v.Target, v.Settings),
 		}
 	}
 	row.Before, row.After = value(event.Before), value(event.After)
@@ -549,4 +554,18 @@ func cmpOr(value, fallback string) string {
 		return fallback
 	}
 	return value
+}
+
+// settingsText shows a source's settings, redacting the values of identifying
+// settings but not the enum and bool ones its type declares, as the CLI does.
+func settingsText(r *redact.Redactor, sourceType string, settings map[string]string) string {
+	pairs := make([]string, 0, len(settings))
+	for _, name := range slices.Sorted(maps.Keys(settings)) {
+		value := settings[name]
+		if specs.Identifying(sourceType, name) {
+			value = r.Value(redact.KindSetting, value)
+		}
+		pairs = append(pairs, name+"="+value)
+	}
+	return strings.Join(pairs, ",")
 }

@@ -56,9 +56,10 @@ step is an OpenSpec change under `openspec/changes/`.
 - **`add-address-spaces`** `[L]`, no issue filed, archived: tenants, named
   address spaces, 4via6 mappings, and external pools.
 - **`add-live-sources`** `[L]`, no issue filed: compares a space with networks
-  other than the tailnet. Its prerequisite `add-address-spaces` is done. Sources
-  follow in this order: cloud VPCs, DNS and DHCP, routers and firewalls, IPAM
-  systems.
+  other than the tailnet, through compiled-in source plugins, starting with
+  `aws-vpc`. Its prerequisite `add-address-spaces` is done. Each later source is
+  one more plugin, in this order: other cloud VPCs, DNS and DHCP, routers and
+  firewalls, IPAM systems.
 
 ### Allocation and drift parity
 
@@ -118,6 +119,12 @@ condition is met.
   Copying live state into the registry also needs its own decision. *Promote
   when:* `add-address-spaces` has shipped and an operator with many existing
   sites reports hand-typing as the onboarding cost.
+- **Out-of-process plugins** `[L]` — sources that run as separate executables,
+  so a third party can add one without rebuilding `tsipam`. The plugin contract
+  is kept plain data for this. It needs a decision issue on trust, credentials,
+  and how the registry validates a descriptor it was not compiled with.
+  *Promote when:* a source is wanted that cannot be compiled in, or an operator
+  asks to ship their own.
 - **Plugins that write** `[L]` — pushing a plan into a network through a plugin
   boundary. `CONTEXT.md` forbids writes, so it needs a decision issue first.
   *Promote when:* `add-live-sources` has shipped more than one source and an

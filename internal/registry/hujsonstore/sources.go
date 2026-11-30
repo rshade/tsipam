@@ -141,10 +141,17 @@ func addRawSources(space *hujson.Object, out *registry.Identities) {
 			if !ok {
 				continue
 			}
+			sourceType := ""
+			if types := foldedStrings(source, sourceTypeKey); len(types) > 0 {
+				sourceType = types[0]
+			}
 			for _, settings := range foldedObjects(source, sourceSettingsKey) {
+				values := make(map[string]string, len(settings.Members))
 				for j := range settings.Members {
-					out.SettingValues = append(out.SettingValues, rawString(settings.Members[j].Value))
+					setting, _ := literalName(settings.Members[j].Name.Value)
+					values[setting] = rawString(settings.Members[j].Value)
 				}
+				out.SettingValues = append(out.SettingValues, registry.IdentitySettingValues(sourceType, values)...)
 			}
 		}
 	}

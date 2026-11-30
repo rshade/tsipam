@@ -71,13 +71,22 @@ func AddSourceEventIdentities(event Event, out *Identities) {
 	}
 	out.Sources = append(out.Sources, event.Key)
 	for _, value := range []*EventValue{event.Before, event.After} {
-		if value == nil {
-			continue
-		}
-		for _, setting := range value.Settings {
-			out.SettingValues = append(out.SettingValues, setting)
+		if value != nil {
+			out.SettingValues = append(out.SettingValues, IdentitySettingValues(value.Target, value.Settings)...)
 		}
 	}
+}
+
+// IdentitySettingValues returns the values of a source's identifying settings:
+// every setting but the enum and bool ones its type declares.
+func IdentitySettingValues(sourceType string, settings map[string]string) []string {
+	var out []string
+	for name, value := range settings {
+		if specs.Identifying(sourceType, name) {
+			out = append(out, value)
+		}
+	}
+	return out
 }
 
 // CloneSources copies a space's declarations, settings included.

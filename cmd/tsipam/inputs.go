@@ -12,6 +12,9 @@ const flagCIDR = "cidr"
 
 // inputSpec is one required value of a command, which a caller may give by
 // position or by flag.
+// nameInputFlag is the flag of a tenant's or a source's name.
+const nameInputFlag = "name"
+
 type inputSpec struct {
 	// flag is the flag name, without dashes.
 	flag string
@@ -45,11 +48,15 @@ func serviceInput() inputSpec {
 }
 
 func tenantInput() inputSpec {
-	return inputSpec{flag: "name", placeholder: "tenant-name", usage: "tenant name"}
+	return inputSpec{flag: nameInputFlag, placeholder: "tenant-name", usage: "tenant name"}
 }
 
 func spaceInput() inputSpec {
 	return inputSpec{flag: "space", placeholder: "space", usage: "space name"}
+}
+
+func sourceNameInput() inputSpec {
+	return inputSpec{flag: nameInputFlag, placeholder: nameInputFlag, usage: "source name"}
 }
 
 func siteIDInput() inputSpec {

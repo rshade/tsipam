@@ -102,6 +102,8 @@ Every field below is inside `data`.
 | `plan`, `check` | `comparison` | see below |
 | `check-policy` | `policy_comparison` | see below |
 | `registry history` | `events` | see below |
+| `source list` | `sources` | each with `tenant` (named tenants only), `space`, `name`, `type`, and `settings`; `[]` when none |
+| `source add`, `source remove` | `source` | the declaration; `remove` carries `tenant`, `space`, and `name` only |
 
 Empty lists are always `[]`, never `null`. Optional metadata fields are
 omitted rather than emitted as empty strings.
@@ -143,15 +145,21 @@ IPv6 counts survive parsers that store numbers as doubles. Use
   conflict. Each entry is a
   4via6 label, such as `4via6:3:Boston:10.0.0.0/24`, with its site ID, site,
   CIDR, and route.
+- `origin`: `sources` on a row compared with a space's live sources; absent on a
+  row compared with the tailnet. The `observed` values of such a row are
+  `<source>/<resource>`, such as `use1/vpc-0a1b2c3d`, and its `routes` are `[]`.
 - `drift_count`: rows whose state is neither `matched` nor `external`.
-- `excluded`: allocation kinds the API cannot observe; always `["udp_port"]`.
+- `excluded`: what was not compared, sorted: always `udp_port`, which the API
+  cannot observe, and with `--only`, `tailnet` or `sources:<space>` (a space of a
+  named tenant as `sources:<tenant>/<space>`) for each origin left out.
 
 `external` is a pool planned off the tailnet that no live route overlaps, or one
 that no mapped site ID reaches. It is not drift. A pool with usage `external` that a live route overlaps is
 `conflict`.
 
 Entries sort by kind, then tenant and space (the default first, then by name),
-then numeric ID or network address and prefix length.
+then numeric ID or network address and prefix length, then origin (the tailnet
+first, then sources).
 
 ## `data.policy_comparison`
 
@@ -201,10 +209,12 @@ reserved rows by network address and prefix length.
 - `at`: when the change was made, RFC 3339 in UTC.
 - `action`: `reserve`, `allocate`, `release`, `import`, `map`, or `unmap`.
 - `kind`: `site_id`, `subnet_pool`, `service_address`, `udp_port`, `tenant`,
-  `address_space`, or `site_mapping`.
+  `address_space`, `site_mapping`, or `source`.
 - `key`: the canonical key. `site` is present for `udp_port` only, whose keys are
   scoped to a site. A tenant or space is keyed by its name, with no target. A
-  `site_mapping` is keyed by its site ID, and its target is the bound site.
+  `site_mapping` is keyed by its site ID, and its target is the bound site. A
+  `source` is keyed by its name; its target is its type, and its value carries
+  its `settings`. `source add` records `reserve` and `source remove` `release`.
 - `before`, `after`: the stored value, or `null` when the key was not reserved.
   `target` is the site, service, device, or bound site; metadata fields are as in
   the lists. A `subnet_pool` value also carries `usage` when it is `external`.

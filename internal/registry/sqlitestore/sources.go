@@ -1,6 +1,7 @@
 package sqlitestore
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -94,4 +95,26 @@ func sourceValue(entry registry.SourceEntry, exists bool) *registry.EventValue {
 		return nil
 	}
 	return &registry.EventValue{Target: entry.Type, Settings: entry.Settings}
+}
+
+// sourceSettingValues lists the identifying setting values of every stored
+// source, as far as they read, for redaction.
+func sourceSettingValues(ctx context.Context, db querier, tailnet string) []string {
+	rows, err := db.QueryContext(ctx, `SELECT type, settings FROM space_sources
+		WHERE tailnet_id = (SELECT id FROM tailnets WHERE key = ?)`, tailnet)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = rows.Close() }()
+	var values []string
+	for rows.Next() {
+		var sourceType, raw string
+		var settings map[string]string
+		if rows.Scan(&sourceType, &raw) != nil || json.Unmarshal([]byte(raw), &settings) != nil {
+			continue
+		}
+		values = append(values, registry.IdentitySettingValues(sourceType, settings)...)
+	}
+	_ = rows.Err()
+	return values
 }

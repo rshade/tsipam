@@ -5,8 +5,6 @@
 package specs
 
 import (
-	"slices"
-
 	"github.com/rshade/tsipam/internal/sources"
 	awsvpc "github.com/rshade/tsipam/internal/sources/awsvpc/descriptor"
 )
@@ -18,22 +16,22 @@ func Descriptors() []sources.Descriptor {
 	}
 }
 
-// IsVocabulary reports whether a descriptor publishes value as one of its
-// enum or bool values. Such a value names no account or network, so it is not
-// an identity to redact, and redacting it would break the visible type names
-// it is part of, such as "vpc" in "aws-vpc".
-func IsVocabulary(value string) bool {
-	if value == "true" || value == "false" {
+// Identifying reports whether a setting's values can identify an account or a
+// network, and so are redacted. Only a setting its type declares as an enum or
+// bool publishes its values as vocabulary; every other setting, and any of an
+// unknown type, is identifying. The answer depends on the setting, never on the
+// value alone: a profile named "subnet" is still an identity.
+func Identifying(sourceType, setting string) bool {
+	descriptor, ok := Lookup(sourceType)
+	if !ok {
 		return true
 	}
-	for _, descriptor := range Descriptors() {
-		for _, spec := range descriptor.Settings {
-			if spec.Kind == sources.KindEnum && slices.Contains(spec.Allowed, value) {
-				return true
-			}
+	for _, spec := range descriptor.Settings {
+		if spec.Name == setting {
+			return spec.Kind != sources.KindEnum && spec.Kind != sources.KindBool
 		}
 	}
-	return false
+	return true
 }
 
 // Lookup returns the Descriptor of a source type.

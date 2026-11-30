@@ -82,20 +82,20 @@
 
 ## 6. Commands and documentation
 
-- [ ] 6.1 Add the `source` commands and `--only`: a `leafContracts` row, `bindInputs`
+- [x] 6.1 Add the `source` commands and `--only`: a `leafContracts` row, `bindInputs`
       flags (`--tenant` included), and a `pinnedTools` decision each, and accept
       `--kind source` in `registry history`, showing settings in its output and in
       the web UI's history page; verify the spec scenarios, the `registry-history`
       ones included, in `cmd/tsipam` and `internal/webui` tests, and an updated
       `schema.golden.json` whose diff only adds entries
-- [ ] 6.2 Add `docs/how-to/check-aws-vpcs.md` with the two-permission IAM policy, and
+- [x] 6.2 Add `docs/how-to/check-aws-vpcs.md` with the two-permission IAM policy, and
       update the registry-format, JSON envelope, exit-code, and redaction pages;
       verify `mise run lint-md` passes and the guide's offline commands run as written
-- [ ] 6.3 Update `CONTEXT.md` (sources in the data table and outbound calls) and
+- [x] 6.3 Update `CONTEXT.md` (sources in the data table and outbound calls) and
       `ROADMAP.md` (remaining sources in order as plugins, out-of-process plugins and
       writes parked); verify
       `mise run lint-md` passes
-- [ ] 6.4 Add README examples and smoke cases for `source list` and `--only`; verify
+- [x] 6.4 Add README examples and smoke cases for `source list` and `--only`; verify
       `mise run smoke` passes
 
 ## 7. Integration

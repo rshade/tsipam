@@ -38,7 +38,6 @@ import (
 
 	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/registry"
-	"github.com/rshade/tsipam/internal/sources/catalog/specs"
 )
 
 const (
@@ -295,9 +294,7 @@ func registerIdentities(sanitizer *sanitize.Sanitizer, identities registry.Ident
 		registerSweepValue(sanitizer, kindSource, source)
 	}
 	for _, value := range identities.SettingValues {
-		if !specs.IsVocabulary(value) {
-			registerSweepValue(sanitizer, kindSetting, value)
-		}
+		registerSweepValue(sanitizer, kindSetting, value)
 	}
 }
 
@@ -691,6 +688,7 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 	root.AddCommand(newSiteIDCommand(state))
 	root.AddCommand(newTenantCommand(state))
 	root.AddCommand(newSpaceCommand(state))
+	root.AddCommand(newSourceCommand(state))
 	root.AddCommand(newSubnetCommand(state, deps.listDevices))
 	root.AddCommand(newServiceCommand(state))
 	root.AddCommand(newUDPPortCommand(state))

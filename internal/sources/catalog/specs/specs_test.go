@@ -49,13 +49,21 @@ func TestDescriptorsAreOrderedAndFindable(t *testing.T) {
 	}
 }
 
-func TestVocabularyIsWhatDescriptorsEnumerate(t *testing.T) {
+func TestOnlyEnumAndBoolSettingsAreVocabulary(t *testing.T) {
 	t.Parallel()
-	for value, want := range map[string]bool{
-		"vpc": true, "subnet": true, "true": true, "false": true, "us-east-1": false, "prod-ro": false,
+	for _, check := range []struct {
+		sourceType, setting string
+		want                bool
+	}{
+		{"aws-vpc", "resource", false},
+		{"aws-vpc", "profile", true},
+		{"aws-vpc", "region", true},
+		{"aws-vpc", "vpc", true},
+		{"aws-vpc", "unknown", true},
+		{"no-such-type", "resource", true},
 	} {
-		if got := specs.IsVocabulary(value); got != want {
-			t.Errorf("IsVocabulary(%q) = %v, want %v", value, got, want)
+		if got := specs.Identifying(check.sourceType, check.setting); got != check.want {
+			t.Errorf("Identifying(%q, %q) = %v, want %v", check.sourceType, check.setting, got, check.want)
 		}
 	}
 }

@@ -417,7 +417,7 @@
         },
         {
           "name": "kind",
-          "usage": "keep only one kind: site_id, subnet_pool, service_address, udp_port, tenant, address_space, or site_mapping",
+          "usage": "keep only one kind: site_id, subnet_pool, service_address, udp_port, tenant, address_space, site_mapping, or source",
           "default": ""
         },
         {
@@ -655,6 +655,127 @@
         {
           "name": "ticket",
           "usage": "tracking ticket or issue reference for this reservation",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "source",
+      "summary": "Manage the read-only live sources of an address space.",
+      "usage": "source"
+    },
+    {
+      "name": "source add",
+      "summary": "Declare a read-only live source on a space; contacts nothing.",
+      "usage": "source add \u003cspace\u003e \u003cname\u003e",
+      "flags": [
+        {
+          "name": "name",
+          "usage": "source name (instead of \u003cname\u003e)",
+          "default": ""
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "set",
+          "usage": "a setting as key=value (repeatable); credentials are never settings",
+          "default": "[]"
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of \u003cspace\u003e)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        },
+        {
+          "name": "type",
+          "usage": "plugin type of the source, such as aws-vpc",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "source list",
+      "summary": "List source declarations, reading nothing but the registry.",
+      "usage": "source list [space]",
+      "flags": [
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of [space])",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "source remove",
+      "summary": "Remove a source declaration; the space's pools are unaffected.",
+      "usage": "source remove \u003cspace\u003e \u003cname\u003e",
+      "flags": [
+        {
+          "name": "name",
+          "usage": "source name (instead of \u003cname\u003e)",
+          "default": ""
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "space",
+          "usage": "space name (instead of \u003cspace\u003e)",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        },
+        {
+          "name": "tenant",
+          "usage": "tenant that owns the address space (default \"default\")",
           "default": ""
         }
       ]

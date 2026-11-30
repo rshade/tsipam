@@ -89,13 +89,28 @@ under `tenants.default`.
 | Level | Members |
 | --- | --- |
 | Tenant | `addressSpaces`, and any of `owner`, `description`, `ticket`, and `reservedAt` |
-| Space | `sites`, `subnetPools`, and the same metadata |
+| Space | `sites`, `subnetPools`, `sources`, and the same metadata |
 | `sites` | Site ID to the site its routes serve |
 | `subnetPools` | As at the top level; overlaps count only inside one space |
+| `sources` | Source name to `{"type": ..., "settings": {...}}`, a read-only live source |
 
 A name is 1 to 63 ASCII letters, digits, `.`, `_`, or `-`, starting with a letter or
 digit. Two names in one place may not differ only in case. `tailnet` is reserved as
 a space name.
+
+A source name follows the space-name grammar and is unique within its space. Its
+`type` names a plugin, such as `aws-vpc`, and `settings` holds string values that
+the plugin's settings allow; no credential is ever stored. A declaration that
+`source add` would refuse makes its tenant invalid for every command that reads
+it, and the error never holds a setting value:
+
+```hujson
+"prod": {
+  "sources": {
+    "use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}},
+  },
+},
+```
 
 A site ID may be mapped once in the file. Mapping one twice makes every tenant that
 maps it invalid.

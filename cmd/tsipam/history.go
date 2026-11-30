@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/netip"
 	"strings"
 	"time"
@@ -43,8 +44,9 @@ type eventOutput struct {
 type eventValueOutput struct {
 	reservationMetadataOutput
 
-	Target string `json:"target"`
-	Usage  string `json:"usage,omitempty"`
+	Target   string            `json:"target"`
+	Usage    string            `json:"usage,omitempty"`
+	Settings map[string]string `json:"settings,omitempty"`
 }
 
 type historyFlags struct {
@@ -86,7 +88,8 @@ func newRegistryHistoryCommand(state *commandState) *cobra.Command {
 	bindInputs(cmd)
 	flags := cmd.Flags()
 	flags.StringVar(&filter.kind, "kind", "",
-		"keep only one kind: site_id, subnet_pool, service_address, udp_port, tenant, address_space, or site_mapping")
+		"keep only one kind: site_id, subnet_pool, service_address, udp_port, tenant, address_space, site_mapping, "+
+			"or source")
 	flags.StringVar(&filter.key, "key", "", "keep only events of this canonical key")
 	flags.StringVar(&filter.since, "since", "", "keep only events at or after this RFC 3339 time")
 	flags.IntVar(&filter.limit, "limit", registry.DefaultHistoryLimit, "most events to list, at least 1")
@@ -167,8 +170,9 @@ func eventValueFrom(value *ipam.RegistryEventValue) *eventValueOutput {
 		return nil
 	}
 	return &eventValueOutput{
-		Target: value.Target,
-		Usage:  stringValue(value.Usage),
+		Target:   value.Target,
+		Usage:    stringValue(value.Usage),
+		Settings: maps.Clone(value.Settings),
 		reservationMetadataOutput: metadataOutputFrom(
 			value.Owner, value.Description, value.Ticket, value.ReservedAt,
 		),
@@ -213,6 +217,9 @@ func (v *eventValueOutput) human() string {
 	}
 	if v.Usage != "" {
 		parts = append(parts, "usage="+v.Usage)
+	}
+	if len(v.Settings) > 0 {
+		parts = append(parts, "settings="+formatSettings(v.Settings))
 	}
 	if v.hasMetadata() {
 		parts = append(parts, v.formatMetadata())
@@ -262,6 +269,8 @@ func eventKinds(kind string) (string, string) {
 		return kindTenant, ""
 	case registry.MapAddressSpaces.String():
 		return kindSpace, ""
+	case registry.MapSources.String():
+		return kindSource, ""
 	default:
 		return "", kindSite
 	}
@@ -310,9 +319,14 @@ func sanitizeEventValue(value *eventValueOutput, targetKind string, output *sani
 	if value == nil {
 		return nil
 	}
+	target := value.Target
+	if targetKind != "" {
+		target = output.Value(targetKind, target)
+	}
 	return &eventValueOutput{
-		Target:                    output.Value(targetKind, value.Target),
+		Target:                    target,
 		Usage:                     value.Usage,
+		Settings:                  sanitizeSettings(value.Target, value.Settings, output),
 		reservationMetadataOutput: sanitizeMetadata(value.reservationMetadataOutput, output),
 	}
 }
