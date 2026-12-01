@@ -34,12 +34,14 @@ record no event.
 Each event SHALL carry its time (RFC 3339, UTC), the tailnet key, an action
 (`reserve`, `allocate`, `release`, `import`, `map`, or `unmap`), the kind
 (`site_id`, `subnet_pool`, `service_address`, `udp_port`, `tenant`,
-`address_space`, or `site_mapping`), the canonical key (plus the site for UDP ports),
-the stored value before and after the change, and an actor. The key of a tenant or
-space SHALL be its name, with an empty target. The key of a site mapping SHALL be its
-site ID, with the bound site as target. An event inside a named space SHALL also
-carry the space, an event inside a named tenant the tenant, and the value of an
-external pool its usage; these fields SHALL be absent otherwise.
+`address_space`, `site_mapping`, or `source`), the canonical key (plus the site for
+UDP ports), the stored value before and after the change, and an actor. The key of a
+tenant or space SHALL be its name, with an empty target. The key of a site mapping
+SHALL be its site ID, with the bound site as target. The key of a source SHALL be its
+name, with its type as target and its settings in the value; `source add` SHALL record
+`reserve` and `source remove` SHALL record `release`. An event inside a named space
+SHALL also carry the space, an event inside a named tenant the tenant, and the value
+of an external pool its usage; these fields SHALL be absent otherwise.
 
 #### Scenario: Metadata amendment shows before and after
 
@@ -75,6 +77,15 @@ external pool its usage; these fields SHALL be absent otherwise.
 - **WHEN** a routed pool is reserved again with `--usage external`
 - **THEN** the event's after value has usage `external`, and its before value has
   no usage
+
+#### Scenario: A source
+
+- **WHEN** `source add prod use1 --tenant acme --type aws-vpc --set region=us-east-1`
+  and then `source remove prod use1 --tenant acme --yes` change a SQLite registry
+- **THEN** history holds a `reserve` event of kind `source` with key `use1`, tenant
+  `acme`, space `prod`, after target `aws-vpc` and after setting `region`
+  `us-east-1`, and a `release` event whose before value holds the same type and
+  setting and whose after value is empty
 
 ### Requirement: Local commands record no actor
 
@@ -149,13 +160,22 @@ under the same rules as the list commands for the same values.
 
 ### Requirement: Space history is filtered and sanitized
 
-`registry history --kind` SHALL accept the new kinds. When sanitization is active,
-history output SHALL redact tenant and space names under the same rules as
-`tenant list` and `space list`. An event without a tenant or space SHALL keep its
-human output.
+`registry history --kind` SHALL accept the new kinds, `source` included. When
+sanitization is active, history output SHALL redact tenant and space names under the
+same rules as `tenant list` and `space list`, and source names and setting values
+under the same rules as `source list`; source types and setting names SHALL remain
+visible. An event without a tenant or space SHALL keep its human output.
 
 #### Scenario: Names are redacted
 
 - **GIVEN** `TAILSCALE_SANITIZE=identity` and events for space `corp` of `acme`
 - **WHEN** `registry history --kind address_space --format json` runs
 - **THEN** stdout holds those events and contains neither `corp` nor `acme`
+
+#### Scenario: Source settings are redacted
+
+- **GIVEN** `TAILSCALE_SANITIZE=identity` and a `reserve` event for source `use1` with
+  setting `region` `us-east-1`
+- **WHEN** `registry history --kind source --format json` runs
+- **THEN** stdout holds `aws-vpc` and `region`, and contains neither `use1` nor
+  `us-east-1`

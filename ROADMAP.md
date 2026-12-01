@@ -15,9 +15,9 @@ Planning for this module lived in the `tailscale-utils` monorepo until the
 
 ## Immediate Focus
 
-No open issue holds this slot. `add-sqlite-store` and `add-address-spaces` are
-archived. The next step of the server track below is #22, and of the network
-track it is `add-live-sources`.
+No open issue holds this slot. `add-sqlite-store`, `add-address-spaces`, and
+`add-live-sources` are archived. The next step of the server track below is #22,
+and of the network track it is the next source plugin.
 
 ## Near-Term Vision
 
@@ -55,10 +55,11 @@ step is an OpenSpec change under `openspec/changes/`.
 
 - **`add-address-spaces`** `[L]`, no issue filed, archived: tenants, named
   address spaces, 4via6 mappings, and external pools.
-- **`add-live-sources`** `[L]`, no issue filed: compares a space with networks
-  other than the tailnet, through compiled-in source plugins, starting with
-  `aws-vpc`. Its prerequisite `add-address-spaces` is done. Each later source is
-  one more plugin, in this order: other cloud VPCs, DNS and DHCP, routers and
+- **`add-live-sources`** `[L]`, no issue filed, archived: compares a space with
+  networks other than the tailnet, through compiled-in source plugins, starting
+  with `aws-vpc`.
+- **More source plugins** `[M]` each, no issue filed: each later source is one
+  more plugin, in this order: other cloud VPCs, DNS and DHCP, routers and
   firewalls, IPAM systems.
 
 ### Allocation and drift parity
@@ -145,6 +146,11 @@ condition is met.
 
 ### 2026-Q4
 
+- Live sources: a named space declares read-only sources with `source add`,
+  `remove`, and `list`, and `plan`, `check`, `subnet allocate`, and
+  `calc next-free` compare with or avoid what they report, in both backends.
+  The first source is `aws-vpc` (`add-live-sources`, PR #73, merged 2026-11-30;
+  archived 2026-11-30). [L]
 - Tenants and named address spaces: `tenant` and `space` commands, address
   spaces that may reuse CIDRs and span sites, 4via6 site mappings matched by
   `plan`, `check`, and `check-policy`, and external pools, in both backends

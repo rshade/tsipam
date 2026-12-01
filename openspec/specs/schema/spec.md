@@ -221,3 +221,15 @@ external pools are not drift.
 
 - **WHEN** the schema's `exit_codes` are read
 - **THEN** the description of 1 covers a tenant, space, or site ID in use
+
+### Requirement: Schema catalogs live sources
+
+`tsipam -schema` SHALL list `source`, `source add`, `source remove`, and
+`source list`, each leaf with `registry-dir`, `tailnet`, and `tenant`, and SHALL
+list `only` on `plan` and `check`. `__schema` SHALL publish `mutate` for add, `delete` for
+remove, and `read-only` for list.
+
+#### Scenario: Source commands are discoverable
+
+- **WHEN** the schema document is inspected
+- **THEN** it lists the four source entries, and `check` lists `only`
