@@ -32,8 +32,9 @@ func everything(t *testing.T) options {
 				Kind: "subnet_pool", State: "reserved_but_unadvertised", Key: "10.20.0.0/16",
 				Expected: new("Chicago"),
 			}),
-			Routes:  routes("10.20.200.0/24"),
-			LastRun: succeeded(at),
+			Routes:      routes("10.20.200.0/24"),
+			LastRun:     succeeded(at),
+			LastSuccess: at,
 		}},
 		history: []*ipam.RegistryEvent{{
 			At: "2026-11-25T12:00:00Z", Action: "reserve", Kind: "subnet_pool", Key: "10.1.0.0/16",

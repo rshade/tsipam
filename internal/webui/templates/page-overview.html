@@ -25,7 +25,7 @@
 {{- else if not .Complete}}No comparison has completed yet.
 {{- else if .Stale}}<span class="state warn">Stale</span> {{.Count}} drift {{if eq .Count 1}}row{{else}}rows{{end}} in the last complete run, at {{.At}}.
 {{- else if eq .Count 0}}<span class="state ok">Matches</span> the live tailnet as of {{.At}}.
-{{- else}}<span class="state bad">Drift</span> {{.Count}} rows differ from the live tailnet as of {{.At}}.
+{{- else}}<span class="state bad">Drift</span> {{.Count}} {{if eq .Count 1}}row differs{{else}}rows differ{{end}} from the live tailnet as of {{.At}}.
 {{- end}}</p>
 {{end}}
 </section>
