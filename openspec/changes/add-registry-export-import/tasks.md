@@ -2,18 +2,18 @@
 
 ## 1. Rules: export and import planning in `internal/registry`
 
-- [ ] 1.1 Add `RegistryContents` (sorted slices of tenant, address space,
+- [x] 1.1 Add `RegistryContents` (sorted slices of tenant, address space,
       source declaration, site ID, site mapping, subnet pool with `usage`,
       service address, and UDP port reservations), `ImportAction`, `ImportReport` (mode, planned,
       changed, per-kind counts, entries, refusal), and `ImportRefusedError`
       with reasons `non_empty_target` and `conflict`; verify `go build
       ./internal/registry/` passes
-- [ ] 1.2 Add `Ledger.Export(ctx, tailnet)`, a `View` that validates every
+- [x] 1.2 Add `Ledger.Export(ctx, tailnet)`, a `View` that validates every
       present map (`MapTenants` included), returning entries in list order; verify
       `storetest` cases for empty, populated, a populated named space with a
       source declaration, and missing registry (`ErrNotFound`) pass against every store, and that one
       invalid tenant fails the export
-- [ ] 1.3 Implement the pure `planImport(snapshot, source, merge)` that walks
+- [x] 1.3 Implement the pure `planImport(snapshot, source, merge)` that walks
       site IDs, tenants, spaces, sources, site mappings, pools, service
       addresses, and UDP ports in that order, with
       `add`/`unchanged`/`update`/`conflict`
@@ -27,11 +27,12 @@
       mapping before its site ID as `conflict`, a pool after its new space as
       `add`, cross-site overlap between a source pool and a target pool, and
       the non-empty target refusal without `--merge` for a tenant alone
-- [ ] 1.4 Implement `Ledger.PlanImport` (a `View`, where a missing registry
+- [x] 1.4 Implement `Ledger.PlanImport` (a `View`, where a missing registry
       counts as empty) and `Ledger.Import` (an `Update` with `CreateIfMissing`,
       every present map validated, and `Action` `import`, which refuses before any
-      `Put` and applies metadata and `usage` through `normalizeMetadata` and
-      `mergeMetadataInto` without auto-stamping); verify `storetest` cases for:
+      `Put` and applies metadata, checked by `ValidateStoredReservationMetadata`
+      and never rewritten, and `usage` through `mergeMetadataInto` without
+      auto-stamping); verify `storetest` cases for:
       one conflict among eleven entries writes nothing, merge never deletes,
       the plan writes nothing, a missing `reservedAt` stays missing, an
       external pool keeps its usage, and, for stores with history, one `import`

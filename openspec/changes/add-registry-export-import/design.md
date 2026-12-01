@@ -88,6 +88,14 @@ therefore exactly what the file store would write if the same reservations
 were made one by one into a fresh file: same tab indentation and trailing
 commas. It also loads with the existing loader by construction.
 
+`Ledger.Export` reads every map, refuses a space that maps an unreserved site ID
+(as `plan` and `check` do, since no import could accept it), and spells site
+names canonically: the file loader keeps a site of a site ID or pool as written,
+but the SQLite loader refuses one that is not canonical, and an import stores
+the canonical form. The default tenant without metadata is never a record of its
+own: a backend creates it with its first space, and may keep it empty after its
+last one is released, so export and import leave it implicit.
+
 A tenant with neither metadata nor spaces is written as `{}`. The loader accepts
 that form (`PutTenant` in `hujsonstore` writes it, and `loadTenant` reads it), so
 the tenant survives a round trip.
@@ -168,9 +176,12 @@ for live state.
 
 ### Metadata is copied, not stamped
 
-Import calls `normalizeMetadata` on each source entry (so `reservedAt` is
-validated and normalized to UTC), but not `resolveReservationEntry`, so no
-`reservedAt` is auto-stamped. This holds for tenants and spaces too. For an
+Import checks each source entry's metadata with
+`ValidateStoredReservationMetadata`, as the loaders check what they read: it
+rejects control characters and a `reservedAt` that is not RFC 3339, but trims
+nothing and rewrites no timestamp, so the entry is stored as given. Import does
+not call `resolveReservationEntry`, so no `reservedAt` is auto-stamped. This
+holds for tenants and spaces too. For an
 `update` in merge mode the existing `mergeMetadataInto` applies: supplied
 fields overwrite, absent ones keep their stored value, matching the metadata
 spec. A pool's `usage` is copied the same way, and an external pool keeps
