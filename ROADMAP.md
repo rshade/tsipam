@@ -97,6 +97,12 @@ an OpenSpec change. Not filed yet, highest value first:
 
 ### Other near-term work
 
+- [ ] #35 Pin the `plan` and `check` JSON field names with a byte-exact CLI
+      test, now including `origin` and `mappings`. Its prerequisite
+      `refactor-client-server-boundary` is archived. [S]
+- [ ] #63 Shorten the read window of a SQLite dry run by copying pages with
+      the backup API. Migrations `0002` and `0003` grew the schema read inside
+      the window; it fails only under `-race`. [M]
 - **`autogroup:internet` as an ipset member.** Tracked as
   rshade/tailscale-utils#372 (`cross-repo`). The parsing half lands in
   `tsacl`; `tsipam` then consumes the `tsacl` release.

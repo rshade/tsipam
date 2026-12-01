@@ -41,22 +41,19 @@
 
 - [ ] 3.1 In `design/`, add the API-level `forbidden` error with a 403
       response on every method except `whoami`, add `list_live_routes`,
-      `list_identities`, and `whoami`,
-      make `plan.live_tailnet` optional, and document network-layer
-      authentication in the API description; regenerate with `mise run gen`
+      `list_identities`, and `whoami`, and document network-layer
+      authentication in the API description (`plan.live_tailnet` is already
+      optional, since `add-live-sources`); regenerate with `mise run gen`
       and verify `mise run gen-check` passes, the `gen/` diff touches only
-      these additions, and `go build ./...` fails only in `internal/ipamsvc`:
-      for the missing `ListLiveRoutes`, `ListIdentities`, and `Whoami`, and
-      for the uses of `PlanPayload.LiveTailnet`, now a pointer
+      these additions, and `go build ./...` fails only in `internal/ipamsvc`,
+      for the missing `ListLiveRoutes`, `ListIdentities`, and `Whoami`
 - [ ] 3.2 Implement `ListLiveRoutes` and `ListIdentities` in `ipamsvc` (the
       latter over `Ledger.IdentityValues`) and `LiveFromServer` (refuse
       client `live_taken`, collect live inside allocate, server tailnet for
       `plan`, refuse a mismatched `live_tailnet`). Add a `Whoami` that
-      returns `identified: false` until 5.1 supplies the caller, and update
-      the other uses of `PlanPayload.LiveTailnet`, in
-      `cmd/tsipam/planning.go` and the tests; verify `go build ./...` and
-      `go vet ./...` pass, with `ipamsvc` unit tests using a fake collector,
-      including the missing-credential message
+      returns `identified: false` until 5.1 supplies the caller; verify
+      `go build ./...` and `go vet ./...` pass, with `ipamsvc` unit tests
+      using a fake collector, including the missing-credential message
 
 ## 4. Authorization
 
