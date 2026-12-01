@@ -1,0 +1,53 @@
+{"siteIDs": {
+	"3": "Boston"
+}, "tenants": {
+	"acme": {
+		"owner":       "netops",
+		"description": "core",
+		"ticket":      "NET-1",
+		"reservedAt":  "2026-01-02T03:04:05Z",
+		"addressSpaces": {
+			"corp": {
+				"owner":       "netops",
+				"description": "core",
+				"ticket":      "NET-1",
+				"reservedAt":  "2026-01-02T03:04:05Z",
+				"sources": {
+					"use1": {
+						"type": "aws-vpc",
+						"settings": {
+							"region": "us-east-1"
+						}
+					},
+					"usw2": {
+						"type": "aws-vpc",
+						"settings": {
+							"region":   "us-west-2",
+							"resource": "subnet"
+						}
+					}
+				},
+				"sites": {
+					"3": "Boston"
+				},
+				"subnetPools": {
+					"10.1.0.0/16": "Boston",
+					"10.50.0.0/16": {
+						"site":  "plant",
+						"usage": "external"
+					}
+				}
+			}
+		}
+	},
+	"globex": {"addressSpaces": {
+		"corp": {"subnetPools": {
+			"10.1.0.0/16": "Chicago"
+		}}
+	}},
+	"default": {
+		"addressSpaces": {
+			"lab": {}
+		}
+	}
+}}

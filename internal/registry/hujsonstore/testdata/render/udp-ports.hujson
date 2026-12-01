@@ -1,0 +1,9 @@
+{"udpPorts": {
+	"branch": {
+		"41641": "router-3"
+	},
+	"hq": {
+		"5000":  "router-2",
+		"41641": "router-1"
+	}
+}}

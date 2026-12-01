@@ -42,14 +42,14 @@
 
 ## 2. HuJSON format edge in `internal/registry/hujsonstore`
 
-- [ ] 2.1 Confirm that `hujsonedit.PatchAdd` appends object members in
+- [x] 2.1 Confirm that `hujsonedit.PatchAdd` appends object members in
       insertion order, then implement `RenderDocument(contents)` by applying
       ordered adds to `{}\n` (or by building the value tree directly if the
       order check fails); verify golden tests under `testdata/` for an empty
       registry (`{}`), bare and metadata entries, IPv4 and IPv6 pools, external
       pools, nested UDP ports, and a named tenant with a space, a mapping, a
       pool, and a source declaration with and without settings, plus a test that `Load` accepts every rendered golden
-- [ ] 2.2 Implement `ParseSourceDocument(bytes)` with every present map
+- [x] 2.2 Implement `ParseSourceDocument(bytes)` with every present map
       validated (each tenant by the loader's rules; absent maps are empty), returning
       `RegistryContents` and `Dropped{Comments, RawKeys, UnknownKeys}`; verify
       tests for comments anywhere, `"007"` to `"7"`, a `/32` service-address
@@ -57,10 +57,10 @@
       top-level key, `tenants` counted as known, and each loader rejection
       (BOM, near-miss key, duplicate, invalid map, invalid tenant, a source of
       an unknown plugin type)
-- [ ] 2.3 Add `RawEntriesFromBytes` (shared with `RawEntries`, and covering
+- [x] 2.3 Add `IdentitiesFromBytes` (shared with `RawEntries`, and covering
       UDP ports and source declarations) for sanitizer pre-registration; verify `RawEntries` tests still
       pass unchanged and a new test covers the bytes form
-- [ ] 2.4 Add a round-trip property test: for each fixture registry, including
+- [x] 2.4 Add a round-trip property test: for each fixture registry, including
       one with two tenants that share a space name, one with a site mapping,
       and one with source declarations,
       `RenderDocument(Export(file))` → `Import` into an empty memory store →

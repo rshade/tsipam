@@ -75,18 +75,18 @@ source.
 
 ### Rendering reuses the file store's writer
 
-`hujsonstore.RenderDocument(contents)` starts from `{}\n` and applies one
-`hujsonedit.PatchAdd` per entry, in list order, through `PatchBytes`.
-Entries without metadata use the bare string form, and empty maps are never
-created. Default-space pools go to the top-level `subnetPools`. Named spaces
-go under `tenants`, which the writer orders as D1 lays them out: tenant, then
-its `addressSpaces`, then each space's `sites`, `subnetPools`, and `sources`,
-the loader's member order. A source declaration is always the object
-`{"type": ..., "settings": {...}}`, with `{}` for no settings, as `PutSource`
-writes it. The output is
-therefore exactly what the file store would write if the same reservations
-were made one by one into a fresh file: same tab indentation and trailing
-commas. It also loads with the existing loader by construction.
+`hujsonstore.RenderDocument(contents)` replays the contents through the file
+store's own transaction writes (`PutSiteID`, `PutTenant`, `PutSource`, and the
+rest), starting from `{}\n`, in the order an import plans them. Entries without
+metadata use the bare string form, and empty maps are never created.
+Default-space pools go to the top-level `subnetPools`. Named spaces go under
+`tenants`: tenant, then its `addressSpaces`, then each space's `sources`,
+`sites`, and `subnetPools`, the order an import writes them. A source
+declaration is the object `{"type": ..., "settings": {...}}`, as `PutSource`
+writes it. The output is therefore byte for byte the file an import of the same
+contents into an empty file registry writes, in the file store's own layout. The
+render then validates every map as the loader does, so it never returns a
+document that does not load.
 
 `Ledger.Export` reads every map, refuses a space that maps an unreserved site ID
 (as `plan` and `check` do, since no import could accept it), and spells site
@@ -227,9 +227,9 @@ tenants must not share one, or the document would merge them. Source names
 and identifying setting values (`registry.IdentitySettingValues`, decided per
 setting, never by value) are identities as `source list` treats them; source
 types and setting names stay visible. Import pre-registers the source
-document's values through `hujsonstore.RawEntriesFromBytes` (a bytes variant
-of `RawEntries`, whose `addRawSources` already covers declarations) before
-validation, so loader errors that echo source values are swept, including
+document's values through `hujsonstore.IdentitiesFromBytes` (the bytes form of
+the file store's `IdentityValues`, sharing its readers with `RawEntries`, whose
+`addRawSources` already covers declarations) before validation, so loader errors that echo source values are swept, including
 tenant, space, and source names. The import report reuses the list commands'
 field kinds.
 
@@ -259,6 +259,11 @@ existing stderr notice that sanitization is active makes that visible.
 - [Risk] Large documents make one large goa payload. → Accepted. A
   registry is bounded by its namespaces and realistically holds hundreds of
   entries. No new size limit is added.
+- [Trade-off] Rendering replays one write per entry, and each write reloads the
+  document, so a render costs O(n²): about 0.8 s for 1,000 entries and 20 s for
+  4,000. An import into a file registry pays the same, because that is how the
+  file store writes. → Accepted for registries of hundreds of entries. Batching
+  the writes is the follow-up if large registries appear.
 - [Risk] A plan and the import that follows can diverge. → Mitigation:
   documented. The real import re-plans inside its own serialized
   transaction, so it never applies stale decisions.

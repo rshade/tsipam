@@ -108,6 +108,16 @@ func readState(snap Snapshot) (importState, error) {
 	return state, nil
 }
 
+// ContentsOf lists every reservation snap holds, in list order. It is how a
+// caller that holds a snapshot of a document, rather than a registry, reads it.
+func ContentsOf(snap Snapshot) (Contents, error) {
+	state, err := readState(snap)
+	if err != nil {
+		return Contents{}, err
+	}
+	return state.contents(), nil
+}
+
 func cloneTenant(tenant TenantEntry) TenantEntry {
 	spaces := make(map[string]SpaceEntry, len(tenant.Spaces))
 	for name, space := range tenant.Spaces {

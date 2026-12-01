@@ -1,6 +1,7 @@
 package hujsonstore
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"os"
@@ -19,6 +20,10 @@ func RawEntries(path string) (map[string]string, map[string]string, map[string]s
 	if !ok {
 		return nil, nil, nil, nil
 	}
+	return rawEntries(object)
+}
+
+func rawEntries(object *hujson.Object) (map[string]string, map[string]string, map[string]string, []string) {
 	siteIDs, owners := rawReservationMember(object, siteIDsKey, "site")
 	subnetPools, subnetOwners := rawReservationMember(object, subnetPoolsKey, "site")
 	serviceAddresses, serviceOwners := rawReservationMember(object, serviceAddressesKey, "service")
@@ -30,8 +35,27 @@ func RawEntries(path string) (map[string]string, map[string]string, map[string]s
 // IdentityValues returns the raw identity spellings in tailnet's file. The
 // file may be invalid: the loader error about to be rendered echoes them.
 func (s *Store) IdentityValues(_ context.Context, tailnet string, _ bool) registry.Identities {
-	path := Path(s.dir, tailnet)
-	siteIDs, subnetPools, serviceAddresses, owners := RawEntries(path)
+	object, ok := rawObject(Path(s.dir, tailnet))
+	if !ok {
+		return registry.Identities{}
+	}
+	return identitiesOf(object)
+}
+
+// IdentitiesFromBytes returns the raw identity spellings in a registry
+// document that is not a registry file, such as an import source, so that a
+// sanitizer can register them before validation errors echo them. It is best
+// effort: a document that does not parse yields none.
+func IdentitiesFromBytes(raw []byte) registry.Identities {
+	object, ok := rawObjectFromBytes(raw)
+	if !ok {
+		return registry.Identities{}
+	}
+	return identitiesOf(object)
+}
+
+func identitiesOf(object *hujson.Object) registry.Identities {
+	siteIDs, subnetPools, serviceAddresses, owners := rawEntries(object)
 	out := registry.Identities{Owners: owners}
 	for _, site := range siteIDs {
 		out.Sites = append(out.Sites, site)
@@ -44,13 +68,11 @@ func (s *Store) IdentityValues(_ context.Context, tailnet string, _ bool) regist
 		out.Addresses = append(out.Addresses, address)
 		out.Services = append(out.Services, service)
 	}
-	for _, entry := range RawUDPPorts(path) {
+	for _, entry := range rawUDPEntries(object) {
 		out.Sites = append(out.Sites, entry.Site)
 		out.Devices = append(out.Devices, entry.Device)
 	}
-	if object, ok := rawObject(path); ok {
-		addRawTenants(object, &out)
-	}
+	addRawTenants(object, &out)
 	return out
 }
 
@@ -61,6 +83,10 @@ func RawUDPPorts(path string) []registry.UDPPortEntry {
 	if !ok {
 		return nil
 	}
+	return rawUDPEntries(object)
+}
+
+func rawUDPEntries(object *hujson.Object) []registry.UDPPortEntry {
 	idx := lastFoldedMember(object, udpPortsKey)
 	if idx < 0 {
 		return nil
@@ -77,7 +103,11 @@ func rawObject(path string) (*hujson.Object, bool) {
 	if err != nil {
 		return nil, false
 	}
-	value, err := hujson.Parse(raw)
+	return rawObjectFromBytes(raw)
+}
+
+func rawObjectFromBytes(raw []byte) (*hujson.Object, bool) {
+	value, err := hujson.Parse(bytes.Clone(raw))
 	if err != nil {
 		return nil, false
 	}
