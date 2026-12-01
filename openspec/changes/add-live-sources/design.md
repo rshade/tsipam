@@ -19,13 +19,14 @@ a list of prefixes.
 
 **Goals:**
 
-- A seam small enough that each roadmap source is one package.
+- A plugin contract small enough that each roadmap source is one plugin.
 - The same fail-closed rules the tailnet comparison has.
 
 **Non-Goals:**
 
-- Out-of-process plugins, and writes to any network. Plugins come first, then a
-  decision on writes.
+- Out-of-process plugins, and writes to any network. D1 keeps the contract
+  serializable so an out-of-process adapter can follow after its own decision;
+  writes need another.
 - Azure, GCP, DNS, DHCP, router, and IPAM sources. D2 only checks that they fit.
 - AWS VPC IPAM pools, Transit Gateway routes, and several accounts through one
   source. A second source with another `profile` covers a second account.
@@ -35,13 +36,32 @@ a list of prefixes.
 
 ## Decisions
 
-### D1. The tailnet stays outside the source interface
+### D1. Sources are compiled-in plugins; the tailnet stays outside
 
 ```go
-type Source interface {
-    Type() string
-    Collect(ctx context.Context, settings map[string]string) ([]Observation, error)
+// Package sources is the plugin contract: plain data and no I/O.
+type Plugin interface {
+    Descriptor() Descriptor
+    Collect(ctx context.Context, settings Settings) ([]Observation, error)
 }
+
+type Descriptor struct {
+    Type     string        // "aws-vpc"
+    Summary  string
+    Settings []SettingSpec
+    Evidence []string      // resource kinds it reports: "vpc", "subnet"
+}
+
+type SettingSpec struct {
+    Name     string
+    Kind     SettingKind   // string, enum, pattern, or bool
+    Required bool
+    Allowed  []string      // for enum
+    Pattern  string        // for pattern
+    Default  string
+}
+
+type Settings map[string]string // validated against the Descriptor first
 
 type Observation struct {
     Prefix   netip.Prefix
@@ -51,16 +71,36 @@ type Observation struct {
 
 The tailnet produces routes, site IDs, and Service identities, feeds three kinds of
 row, and attributes via routes to tenants, spaces, and sites. Forcing it through `Observation` would
-widen the interface for one implementation. It keeps `devices.Snapshot`. Sources
+widen the contract for one implementation. It keeps `devices.Snapshot`. Plugins
 produce prefixes and nothing else.
 
-Settings are validated by data, not by the source: a table in the shared
-`internal/registry` package lists each type's settings, which are required, and the
-values or pattern each allows. `Ledger` and every store use it, so `source add`,
-loading, and listing agree, and an invalid declaration makes the space map invalid
-everywhere. That also keeps the AWS SDK out of the shared package. Implementations
-live in a compile-time table in `internal/sources`, and a test requires the two
-tables to name the same types. Nothing is loaded at run time.
+| Package | Role | Holds |
+| --- | --- | --- |
+| `internal/sources` | shared | the contract, `Descriptor.Validate`, and `CollectionError` |
+| `internal/sources/<type>/descriptor` | shared | one plugin's `Descriptor`, as data |
+| `internal/sources/<type>` | server | its `Plugin`, which returns that `Descriptor` |
+| `internal/sources/catalog/specs` | shared | every `Descriptor`, by type |
+| `internal/sources/catalog` | server | every `Plugin`, by type |
+| `internal/sources/collect` | server | bounded concurrent collection and traced reads |
+
+Settings are validated by data, not by the plugin: `internal/registry` checks each
+declaration with the `Validate` of the `specs` descriptor for its type. `Ledger` and
+every store use it, so `source add`, loading, and listing agree, and an invalid
+declaration makes the space map invalid everywhere. A descriptor is a package of its
+own because Go imports whole packages: the shared side then never links the AWS SDK.
+`cmd/tsipam/target.go` builds `CollectSources` from `catalog` and `collect`. A test
+requires the two catalogs to list the same types in the same order, and each
+plugin's `Descriptor()` to equal its `specs` entry. Nothing is loaded at run time.
+Plugins import `sources` and `sources` imports no plugin, so there is no cycle.
+Adding a source is one plugin package, its descriptor package, and a line in each
+catalog.
+
+Apart from the `Plugin` interface, the contract is plain data: descriptors,
+settings, observations, and the reason of a `CollectionError` all encode as JSON.
+That keeps a later out-of-process adapter possible, a `Plugin` that runs an
+executable and exchanges those values, without changing the contract. The adapter
+is a non-goal here. It needs its own decision on trust, credentials, and how the
+registry learns a descriptor it was not compiled with.
 
 An older binary therefore rejects a type that it does not know, and commands that
 read the space map fail closed until it is upgraded.
@@ -100,6 +140,15 @@ A space is identified by its tenant and name, as in `add-address-spaces` D1, so
 instead. The default tenant's `tailnet` space declares no sources in this draft
 (open decision d).
 
+In SQLite a declaration is a row of a `space_sources` table keyed by tailnet,
+tenant, space, and name, holding its type and its settings as a JSON object, with a
+foreign key to its space. The database refuses a source in the default tenant's
+`tailnet` space and the deletion of a space that still declares one, as
+`add-address-spaces` made it refuse its own integrity faults. `source add` and
+`source remove` record `reserve` and `release` events of kind `source`, whose value
+carries the type as target and the settings, so the history value gains an optional
+`settings` object.
+
 *Alternative:* select sources by flag on each run. CI would have to repeat them, and
 a forgotten flag would look like a clean check. Declaring them makes omission
 visible: `--only` discloses in `excluded`.
@@ -124,7 +173,8 @@ these four, and `origin` says which kind of evidence is missing.
 
 ### D5. The service collects, outside the lock
 
-`Service.CollectSources` is injected next to `CollectLive`. For allocation the
+`Service.CollectSources` is injected next to `CollectLive`, built from the
+plugin catalog. For allocation the
 service reads the declarations in a `View`, collects with no lock held, then opens
 the `Update` and refuses if the declarations or the mapping of the space, in its
 tenant, differ from what it read. `calc next-free` uses a new read-only method,
@@ -183,6 +233,8 @@ and optional `tenant` beside `space`.
 
 - [The same block in two VPCs of one space is grouped as one piece of evidence] →
   Document that overlapping VPCs belong in different spaces.
+- [The two catalogs drift apart] → The catalog test fails on any difference in
+  types, order, or descriptor.
 - [Default VPCs appear as `unreserved_but_live` on first use] → They are in use.
   The guide shows reserving the block, or narrowing with `vpc=`.
 - [`check` now needs AWS credentials wherever a source is declared] → Intended and
@@ -196,7 +248,12 @@ and optional `tenant` beside `space`.
 ## Migration Plan
 
 1. Merge after `add-address-spaces`, preferably before `add-serve-tsnet`.
-2. No registry migration. Declaring a source is opt-in per space.
+2. A HuJSON registry needs no migration; declaring a source is opt-in per space.
+   SQLite moves to schema version 3: the `space_sources` table, and `events` rebuilt
+   so that its kind check allows `source`. The upgrade runs in place, inside the
+   migration's write transaction, as version 2's did.
 3. Rollback: an older binary that knows spaces but not sources keeps the `sources`
    map, because `add-address-spaces` patches single fields of a space. It reports
-   those pools as `external` again, so remove the CI gate first.
+   those pools as `external` again, so remove the CI gate first. An older binary
+   refuses a version 3 SQLite database as newer than it knows, so roll a SQLite
+   registry back from a backup or a `registry export`.
