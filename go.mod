@@ -21,7 +21,7 @@ require (
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb
 	goa.design/goa/v3 v3.36.0
 	golang.org/x/term v0.48.0
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 	tailscale.com/client/tailscale/v2 v2.12.0
 )
 
