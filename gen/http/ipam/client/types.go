@@ -70,6 +70,21 @@ type MapSpaceRequestBody struct {
 	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
 }
 
+// AddSourceRequestBody is the type of the "ipam" service "add_source" endpoint
+// HTTP request body.
+type AddSourceRequestBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Source name, unique within its space.
+	Name string `form:"name" json:"name" xml:"name"`
+	// Plugin type, such as aws-vpc.
+	Type string `form:"type" json:"type" xml:"type"`
+	// Settings, by name.
+	Settings map[string]string `form:"settings,omitempty" json:"settings,omitempty" xml:"settings,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
 // ReserveSiteIDRequestBody is the type of the "ipam" service "reserve_site_id"
 // endpoint HTTP request body.
 type ReserveSiteIDRequestBody struct {
@@ -190,7 +205,8 @@ type PlanResponseBody struct {
 	DriftCount *int `form:"drift_count,omitempty" json:"drift_count,omitempty" xml:"drift_count,omitempty"`
 	// Deterministically ordered comparison entries.
 	Entries []*ComparisonEntryResponseBody `form:"entries,omitempty" json:"entries,omitempty" xml:"entries,omitempty"`
-	// Allocation kinds with no live counterpart: udp_port.
+	// Allocation kinds with no live counterpart (udp_port), and the origins --only
+	// left out: tailnet, or sources:<space> and sources:<tenant>/<space>.
 	Excluded []string `form:"excluded,omitempty" json:"excluded,omitempty" xml:"excluded,omitempty"`
 }
 
@@ -286,6 +302,28 @@ type UnmapSpaceResponseBody struct {
 	// Decimal site ID.
 	SiteID *string `form:"site_id,omitempty" json:"site_id,omitempty" xml:"site_id,omitempty"`
 	// False when the space did not map the site ID.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+}
+
+// AddSourceResponseBody is the type of the "ipam" service "add_source"
+// endpoint HTTP response body.
+type AddSourceResponseBody struct {
+	// The declaration as stored.
+	Source *SourceRecord `form:"source,omitempty" json:"source,omitempty" xml:"source,omitempty"`
+	// False when the same declaration was already present.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+}
+
+// RemoveSourceResponseBody is the type of the "ipam" service "remove_source"
+// endpoint HTTP response body.
+type RemoveSourceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Source name.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// False when the space did not declare the source.
 	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
 }
 
@@ -440,6 +478,42 @@ type ReleaseUDPPortResponseBody struct {
 // PlanComparisonFailedResponseBody is the type of the "ipam" service "plan"
 // endpoint HTTP response body for the "comparison_failed" error.
 type PlanComparisonFailedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// PlanSourceCredentialsResponseBody is the type of the "ipam" service "plan"
+// endpoint HTTP response body for the "source_credentials" error.
+type PlanSourceCredentialsResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// PlanInvalidInputResponseBody is the type of the "ipam" service "plan"
+// endpoint HTTP response body for the "invalid_input" error.
+type PlanInvalidInputResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -726,6 +800,135 @@ type UnmapSpaceInvalidInputResponseBody struct {
 	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
 }
 
+// ListSourcesInvalidInputResponseBody is the type of the "ipam" service
+// "list_sources" endpoint HTTP response body for the "invalid_input" error.
+type ListSourcesInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// AddSourceInvalidInputResponseBody is the type of the "ipam" service
+// "add_source" endpoint HTTP response body for the "invalid_input" error.
+type AddSourceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// AddSourceCollisionResponseBody is the type of the "ipam" service
+// "add_source" endpoint HTTP response body for the "collision" error.
+type AddSourceCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// RemoveSourceInvalidInputResponseBody is the type of the "ipam" service
+// "remove_source" endpoint HTTP response body for the "invalid_input" error.
+type RemoveSourceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// ListSpaceObservationsInvalidInputResponseBody is the type of the "ipam"
+// service "list_space_observations" endpoint HTTP response body for the
+// "invalid_input" error.
+type ListSpaceObservationsInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// ListSpaceObservationsSourceCredentialsResponseBody is the type of the "ipam"
+// service "list_space_observations" endpoint HTTP response body for the
+// "source_credentials" error.
+type ListSpaceObservationsSourceCredentialsResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// ListSpaceObservationsSourceFailedResponseBody is the type of the "ipam"
+// service "list_space_observations" endpoint HTTP response body for the
+// "source_failed" error.
+type ListSpaceObservationsSourceFailedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
 // ReserveSiteIDInvalidInputResponseBody is the type of the "ipam" service
 // "reserve_site_id" endpoint HTTP response body for the "invalid_input" error.
 type ReserveSiteIDInvalidInputResponseBody struct {
@@ -876,6 +1079,44 @@ type AllocateSubnetPoolInvalidInputResponseBody struct {
 // AllocateSubnetPoolExhaustedResponseBody is the type of the "ipam" service
 // "allocate_subnet_pool" endpoint HTTP response body for the "exhausted" error.
 type AllocateSubnetPoolExhaustedResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// AllocateSubnetPoolSourceCredentialsResponseBody is the type of the "ipam"
+// service "allocate_subnet_pool" endpoint HTTP response body for the
+// "source_credentials" error.
+type AllocateSubnetPoolSourceCredentialsResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// AllocateSubnetPoolSourceFailedResponseBody is the type of the "ipam" service
+// "allocate_subnet_pool" endpoint HTTP response body for the "source_failed"
+// error.
+type AllocateSubnetPoolSourceFailedResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -1059,6 +1300,9 @@ type ComparisonEntryResponseBody struct {
 	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
 	// 4via6 identities, ordered by site ID.
 	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
+	// Set to sources for a row compared with a space's sources; absent for a row
+	// compared with the tailnet.
+	Origin *string `form:"origin,omitempty" json:"origin,omitempty" xml:"origin,omitempty"`
 }
 
 // ViaMapping is used to define fields on response body types.
@@ -1138,7 +1382,7 @@ type RegistryEventResponse struct {
 // RegistryEventValueResponse is used to define fields on response body types.
 type RegistryEventValueResponse struct {
 	// Site of a site ID, subnet pool, or site mapping, service of an address, or
-	// device of a UDP port; empty for a tenant or space.
+	// device of a UDP port, or type of a source; empty for a tenant or space.
 	Target *string `form:"target,omitempty" json:"target,omitempty" xml:"target,omitempty"`
 	// Set to external when no tailnet route may use the pool.
 	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
@@ -1150,6 +1394,8 @@ type RegistryEventValueResponse struct {
 	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
 	// RFC 3339 timestamp this reservation's metadata was recorded.
 	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Settings of a source, whose target is its type.
+	Settings map[string]string `form:"settings,omitempty" json:"settings,omitempty" xml:"settings,omitempty"`
 }
 
 // TenantRecordResponse is used to define fields on response body types.
@@ -1196,6 +1442,30 @@ type SpaceMappingResponse struct {
 	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
 	// Number of the site's IPv4 pools in the space.
 	PoolCount *int `form:"pool_count,omitempty" json:"pool_count,omitempty" xml:"pool_count,omitempty"`
+}
+
+// SourceRecord is used to define fields on response body types.
+type SourceRecord struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space that declares the source.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Source name, unique within its space.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// Plugin type, such as aws-vpc.
+	Type *string `form:"type,omitempty" json:"type,omitempty" xml:"type,omitempty"`
+	// Validated settings, by name.
+	Settings map[string]string `form:"settings,omitempty" json:"settings,omitempty" xml:"settings,omitempty"`
+}
+
+// SpaceObservationResponse is used to define fields on response body types.
+type SpaceObservationResponse struct {
+	// Source that reported it.
+	Source *string `form:"source,omitempty" json:"source,omitempty" xml:"source,omitempty"`
+	// Canonical CIDR prefix.
+	Prefix *string `form:"prefix,omitempty" json:"prefix,omitempty" xml:"prefix,omitempty"`
+	// Provider resource that holds it, such as a VPC ID.
+	Resource *string `form:"resource,omitempty" json:"resource,omitempty" xml:"resource,omitempty"`
 }
 
 // SiteIDReservationResponse is used to define fields on response body types.
@@ -1325,6 +1595,32 @@ func NewMapSpaceRequestBody(p *ipam.MapSpacePayload) *MapSpaceRequestBody {
 		SiteID: p.SiteID,
 		Site:   p.Site,
 		DryRun: p.DryRun,
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
+// NewAddSourceRequestBody builds the HTTP request body from the payload of the
+// "add_source" endpoint of the "ipam" service.
+func NewAddSourceRequestBody(p *ipam.AddSourcePayload) *AddSourceRequestBody {
+	body := &AddSourceRequestBody{
+		Tenant: p.Tenant,
+		Name:   p.Name,
+		Type:   p.Type,
+		DryRun: p.DryRun,
+	}
+	if p.Settings != nil {
+		body.Settings = make(map[string]string, len(p.Settings))
+		for key, val := range p.Settings {
+			tk := key
+			tv := val
+			body.Settings[tk] = tv
+		}
 	}
 	{
 		var zero bool
@@ -1483,6 +1779,35 @@ func NewPlanComparisonReportOK(body *PlanResponseBody) *ipam.ComparisonReport {
 // NewPlanComparisonFailed builds a ipam service plan endpoint
 // comparison_failed error.
 func NewPlanComparisonFailed(body *PlanComparisonFailedResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewPlanSourceCredentials builds a ipam service plan endpoint
+// source_credentials error.
+func NewPlanSourceCredentials(body *PlanSourceCredentialsResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewPlanInvalidInput builds a ipam service plan endpoint invalid_input error.
+func NewPlanInvalidInput(body *PlanInvalidInputResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -1872,6 +2197,165 @@ func NewUnmapSpaceInvalidInput(body *UnmapSpaceInvalidInputResponseBody) *goa.Se
 	return v
 }
 
+// NewListSourcesSourceRecordOK builds a "ipam" service "list_sources" endpoint
+// result from a HTTP "OK" response.
+func NewListSourcesSourceRecordOK(body []*SourceRecord) []*ipam.SourceRecord {
+	v := make([]*ipam.SourceRecord, len(body))
+	for i, val := range body {
+		if val == nil {
+			v[i] = nil
+			continue
+		}
+		v[i] = unmarshalSourceRecordToIpamSourceRecord(val)
+	}
+
+	return v
+}
+
+// NewListSourcesInvalidInput builds a ipam service list_sources endpoint
+// invalid_input error.
+func NewListSourcesInvalidInput(body *ListSourcesInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewAddSourceResultOK builds a "ipam" service "add_source" endpoint result
+// from a HTTP "OK" response.
+func NewAddSourceResultOK(body *AddSourceResponseBody) *ipam.AddSourceResult {
+	v := &ipam.AddSourceResult{
+		Changed: *body.Changed,
+	}
+	v.Source = unmarshalSourceRecordToIpamSourceRecord(body.Source)
+
+	return v
+}
+
+// NewAddSourceInvalidInput builds a ipam service add_source endpoint
+// invalid_input error.
+func NewAddSourceInvalidInput(body *AddSourceInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewAddSourceCollision builds a ipam service add_source endpoint collision
+// error.
+func NewAddSourceCollision(body *AddSourceCollisionResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewRemoveSourceResultOK builds a "ipam" service "remove_source" endpoint
+// result from a HTTP "OK" response.
+func NewRemoveSourceResultOK(body *RemoveSourceResponseBody) *ipam.RemoveSourceResult {
+	v := &ipam.RemoveSourceResult{
+		Tenant:  body.Tenant,
+		Space:   *body.Space,
+		Name:    *body.Name,
+		Changed: *body.Changed,
+	}
+
+	return v
+}
+
+// NewRemoveSourceInvalidInput builds a ipam service remove_source endpoint
+// invalid_input error.
+func NewRemoveSourceInvalidInput(body *RemoveSourceInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewListSpaceObservationsSpaceObservationOK builds a "ipam" service
+// "list_space_observations" endpoint result from a HTTP "OK" response.
+func NewListSpaceObservationsSpaceObservationOK(body []*SpaceObservationResponse) []*ipam.SpaceObservation {
+	v := make([]*ipam.SpaceObservation, len(body))
+	for i, val := range body {
+		if val == nil {
+			v[i] = nil
+			continue
+		}
+		v[i] = unmarshalSpaceObservationResponseToIpamSpaceObservation(val)
+	}
+
+	return v
+}
+
+// NewListSpaceObservationsInvalidInput builds a ipam service
+// list_space_observations endpoint invalid_input error.
+func NewListSpaceObservationsInvalidInput(body *ListSpaceObservationsInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewListSpaceObservationsSourceCredentials builds a ipam service
+// list_space_observations endpoint source_credentials error.
+func NewListSpaceObservationsSourceCredentials(body *ListSpaceObservationsSourceCredentialsResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewListSpaceObservationsSourceFailed builds a ipam service
+// list_space_observations endpoint source_failed error.
+func NewListSpaceObservationsSourceFailed(body *ListSpaceObservationsSourceFailedResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
 // NewListSiteIdsSiteIDReservationOK builds a "ipam" service "list_site_ids"
 // endpoint result from a HTTP "OK" response.
 func NewListSiteIdsSiteIDReservationOK(body []*SiteIDReservationResponse) []*ipam.SiteIDReservation {
@@ -2110,6 +2594,36 @@ func NewAllocateSubnetPoolInvalidInput(body *AllocateSubnetPoolInvalidInputRespo
 // NewAllocateSubnetPoolExhausted builds a ipam service allocate_subnet_pool
 // endpoint exhausted error.
 func NewAllocateSubnetPoolExhausted(body *AllocateSubnetPoolExhaustedResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewAllocateSubnetPoolSourceCredentials builds a ipam service
+// allocate_subnet_pool endpoint source_credentials error.
+func NewAllocateSubnetPoolSourceCredentials(body *AllocateSubnetPoolSourceCredentialsResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewAllocateSubnetPoolSourceFailed builds a ipam service allocate_subnet_pool
+// endpoint source_failed error.
+func NewAllocateSubnetPoolSourceFailed(body *AllocateSubnetPoolSourceFailedResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -2487,6 +3001,38 @@ func ValidateUnmapSpaceResponseBody(body *UnmapSpaceResponseBody) (err error) {
 	return
 }
 
+// ValidateAddSourceResponseBody runs the validations defined on
+// AddSourceResponseBody
+func ValidateAddSourceResponseBody(body *AddSourceResponseBody) (err error) {
+	if body.Source == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("source", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	if body.Source != nil {
+		if err2 := validateSourceRecord(body.Source, "body.source"); err2 != nil {
+			err = goa.MergeErrors(err, err2)
+		}
+	}
+	return
+}
+
+// ValidateRemoveSourceResponseBody runs the validations defined on
+// RemoveSourceResponseBody
+func ValidateRemoveSourceResponseBody(body *RemoveSourceResponseBody) (err error) {
+	if body.Space == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("space", "body"))
+	}
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	return
+}
+
 // ValidateReserveSiteIDResponseBody runs the validations defined on
 // ReserveSiteIDResponseBody
 func ValidateReserveSiteIDResponseBody(body *ReserveSiteIDResponseBody) (err error) {
@@ -2645,6 +3191,54 @@ func ValidateReleaseUDPPortResponseBody(body *ReleaseUDPPortResponseBody) (err e
 // ValidatePlanComparisonFailedResponseBody runs the validations defined on
 // PlanComparisonFailedResponseBody
 func ValidatePlanComparisonFailedResponseBody(body *PlanComparisonFailedResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidatePlanSourceCredentialsResponseBody runs the validations defined on
+// PlanSourceCredentialsResponseBody
+func ValidatePlanSourceCredentialsResponseBody(body *PlanSourceCredentialsResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidatePlanInvalidInputResponseBody runs the validations defined on
+// PlanInvalidInputResponseBody
+func ValidatePlanInvalidInputResponseBody(body *PlanInvalidInputResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}
@@ -3026,6 +3620,174 @@ func ValidateUnmapSpaceInvalidInputResponseBody(body *UnmapSpaceInvalidInputResp
 	return
 }
 
+// ValidateListSourcesInvalidInputResponseBody runs the validations defined on
+// ListSourcesInvalidInputResponseBody
+func ValidateListSourcesInvalidInputResponseBody(body *ListSourcesInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateAddSourceInvalidInputResponseBody runs the validations defined on
+// AddSourceInvalidInputResponseBody
+func ValidateAddSourceInvalidInputResponseBody(body *AddSourceInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateAddSourceCollisionResponseBody runs the validations defined on
+// AddSourceCollisionResponseBody
+func ValidateAddSourceCollisionResponseBody(body *AddSourceCollisionResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateRemoveSourceInvalidInputResponseBody runs the validations defined on
+// RemoveSourceInvalidInputResponseBody
+func ValidateRemoveSourceInvalidInputResponseBody(body *RemoveSourceInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateListSpaceObservationsInvalidInputResponseBody runs the validations
+// defined on ListSpaceObservationsInvalidInputResponseBody
+func ValidateListSpaceObservationsInvalidInputResponseBody(body *ListSpaceObservationsInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateListSpaceObservationsSourceCredentialsResponseBody runs the
+// validations defined on ListSpaceObservationsSourceCredentialsResponseBody
+func ValidateListSpaceObservationsSourceCredentialsResponseBody(body *ListSpaceObservationsSourceCredentialsResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateListSpaceObservationsSourceFailedResponseBody runs the validations
+// defined on ListSpaceObservationsSourceFailedResponseBody
+func ValidateListSpaceObservationsSourceFailedResponseBody(body *ListSpaceObservationsSourceFailedResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
 // ValidateReserveSiteIDInvalidInputResponseBody runs the validations defined
 // on ReserveSiteIDInvalidInputResponseBody
 func ValidateReserveSiteIDInvalidInputResponseBody(body *ReserveSiteIDInvalidInputResponseBody) (err error) {
@@ -3221,6 +3983,54 @@ func ValidateAllocateSubnetPoolInvalidInputResponseBody(body *AllocateSubnetPool
 // ValidateAllocateSubnetPoolExhaustedResponseBody runs the validations defined
 // on AllocateSubnetPoolExhaustedResponseBody
 func ValidateAllocateSubnetPoolExhaustedResponseBody(body *AllocateSubnetPoolExhaustedResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateAllocateSubnetPoolSourceCredentialsResponseBody runs the validations
+// defined on AllocateSubnetPoolSourceCredentialsResponseBody
+func ValidateAllocateSubnetPoolSourceCredentialsResponseBody(body *AllocateSubnetPoolSourceCredentialsResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateAllocateSubnetPoolSourceFailedResponseBody runs the validations
+// defined on AllocateSubnetPoolSourceFailedResponseBody
+func ValidateAllocateSubnetPoolSourceFailedResponseBody(body *AllocateSubnetPoolSourceFailedResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}
@@ -3469,6 +4279,11 @@ func ValidateComparisonEntryResponseBody(body *ComparisonEntryResponseBody) (err
 			}
 		}
 	}
+	if body.Origin != nil {
+		if !(*body.Origin == "sources") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.origin", *body.Origin, []any{"sources"}))
+		}
+	}
 	return
 }
 
@@ -3505,6 +4320,11 @@ func validateComparisonEntryResponseBody(body *ComparisonEntryResponseBody, path
 			if err2 := validateViaMapping(e, path+".mappings[*]"); err2 != nil {
 				err = goa.MergeErrors(err, err2)
 			}
+		}
+	}
+	if body.Origin != nil {
+		if !(*body.Origin == "sources") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".origin", *body.Origin, []any{"sources"}))
 		}
 	}
 	return
@@ -3694,8 +4514,8 @@ func ValidateRegistryEventResponse(body *RegistryEventResponse) (err error) {
 		}
 	}
 	if body.Kind != nil {
-		if !(*body.Kind == "site_id" || *body.Kind == "subnet_pool" || *body.Kind == "service_address" || *body.Kind == "udp_port" || *body.Kind == "tenant" || *body.Kind == "address_space" || *body.Kind == "site_mapping") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.kind", *body.Kind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping"}))
+		if !(*body.Kind == "site_id" || *body.Kind == "subnet_pool" || *body.Kind == "service_address" || *body.Kind == "udp_port" || *body.Kind == "tenant" || *body.Kind == "address_space" || *body.Kind == "site_mapping" || *body.Kind == "source") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.kind", *body.Kind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping", "source"}))
 		}
 	}
 	if body.Before != nil {
@@ -3735,8 +4555,8 @@ func validateRegistryEventResponse(body *RegistryEventResponse, path string) (er
 		}
 	}
 	if body.Kind != nil {
-		if !(*body.Kind == "site_id" || *body.Kind == "subnet_pool" || *body.Kind == "service_address" || *body.Kind == "udp_port" || *body.Kind == "tenant" || *body.Kind == "address_space" || *body.Kind == "site_mapping") {
-			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".kind", *body.Kind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping"}))
+		if !(*body.Kind == "site_id" || *body.Kind == "subnet_pool" || *body.Kind == "service_address" || *body.Kind == "udp_port" || *body.Kind == "tenant" || *body.Kind == "address_space" || *body.Kind == "site_mapping" || *body.Kind == "source") {
+			err = goa.MergeErrors(err, goa.InvalidEnumValueError(path+".kind", *body.Kind, []any{"site_id", "subnet_pool", "service_address", "udp_port", "tenant", "address_space", "site_mapping", "source"}))
 		}
 	}
 	if body.Before != nil {
@@ -3879,6 +4699,71 @@ func validateSpaceMappingResponse(body *SpaceMappingResponse, path string) (err 
 	}
 	if body.PoolCount == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("pool_count", path))
+	}
+	return
+}
+
+// ValidateSourceRecord runs the validations defined on SourceRecord
+func ValidateSourceRecord(body *SourceRecord) (err error) {
+	if body.Space == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("space", "body"))
+	}
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Type == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("type", "body"))
+	}
+	if body.Settings == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("settings", "body"))
+	}
+	return
+}
+
+// validateSourceRecord checks SourceRecord and reports errors using the path
+// supplied by its caller
+func validateSourceRecord(body *SourceRecord, path string) (err error) {
+	if body.Space == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("space", path))
+	}
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", path))
+	}
+	if body.Type == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("type", path))
+	}
+	if body.Settings == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("settings", path))
+	}
+	return
+}
+
+// ValidateSpaceObservationResponse runs the validations defined on
+// SpaceObservation
+func ValidateSpaceObservationResponse(body *SpaceObservationResponse) (err error) {
+	if body.Source == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("source", "body"))
+	}
+	if body.Prefix == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("prefix", "body"))
+	}
+	if body.Resource == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("resource", "body"))
+	}
+	return
+}
+
+// validateSpaceObservationResponse checks SpaceObservation and reports errors
+// using the path supplied by its caller
+func validateSpaceObservationResponse(body *SpaceObservationResponse, path string) (err error) {
+	if body.Source == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("source", path))
+	}
+	if body.Prefix == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("prefix", path))
+	}
+	if body.Resource == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("resource", path))
 	}
 	return
 }

@@ -35,11 +35,15 @@ const (
 	commandTenantReserve  = commandTenant + " reserve"
 	commandTenantRelease  = commandTenant + " release"
 	commandSpace          = "space"
+	commandSource         = "source"
 	commandSpaceList      = commandSpace + " " + commandList
 	commandSpaceReserve   = commandSpace + " reserve"
 	commandSpaceRelease   = commandSpace + " release"
 	commandSpaceMap       = commandSpace + " map"
 	commandSpaceUnmap     = commandSpace + " unmap"
+	commandSourceList     = commandSource + " " + commandList
+	commandSourceAdd      = commandSource + " add"
+	commandSourceRemove   = commandSource + " remove"
 	commandPort           = "port"
 	commandPortList       = commandPort + " " + commandList
 	commandPortReserve    = commandPort + " reserve"
@@ -182,6 +186,8 @@ type outputEnvelope struct {
 	Mappings         []mappingOutput         `json:"mappings,omitempty"`
 	Tenants          *[]tenantOutput         `json:"tenants,omitempty"`
 	Spaces           *[]spaceOutput          `json:"spaces,omitempty"`
+	Source           *sourceOutput           `json:"source,omitempty"`
+	Sources          *[]sourceOutput         `json:"sources,omitempty"`
 	SiteIDs          *[]siteIDOutput         `json:"site_ids,omitempty"`
 	SubnetPools      *[]subnetPoolOutput     `json:"subnet_pools,omitempty"`
 	ServiceAddresses *[]serviceAddressOutput `json:"service_addresses,omitempty"`
@@ -246,6 +252,9 @@ func renderHuman(writer io.Writer, result *outputEnvelope) error {
 	}
 	if result.Spaces != nil {
 		return renderSpaces(writer, *result.Spaces)
+	}
+	if result.Sources != nil {
+		return renderSources(writer, *result.Sources)
 	}
 	if result.ServiceAddresses != nil {
 		return renderServiceAddresses(writer, *result.ServiceAddresses)
@@ -444,6 +453,7 @@ func sanitizeOutput(input *outputEnvelope, output *sanitize.Sanitizer) *outputEn
 		reservationMetadataOutput: sanitizeMetadata(input.reservationMetadataOutput, output),
 	}
 	sanitizeScopeLists(input, result, output)
+	sanitizeSourceFields(input, result, output)
 	if input.SiteIDs != nil {
 		entries := make([]siteIDOutput, len(*input.SiteIDs))
 		for index, entry := range *input.SiteIDs {
@@ -537,6 +547,7 @@ func registerOutputIdentities(input *outputEnvelope, output *sanitize.Sanitizer)
 	output.Value(kindHostname, input.Device)
 	output.Value(kindOwner, input.Owner)
 	registerSpaceIdentities(input, output)
+	sanitizeSourceFields(input, &outputEnvelope{}, output)
 	if input.SiteIDs != nil {
 		for _, entry := range *input.SiteIDs {
 			output.Value(kindSite, entry.Site)

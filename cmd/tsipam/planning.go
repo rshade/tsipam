@@ -4,8 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
+
+	"github.com/rshade/tsacl/pkg/policycore/sanitize"
 
 	ipamclient "github.com/rshade/tsipam/gen/http/ipam/client"
 	ipam "github.com/rshade/tsipam/gen/ipam"
@@ -20,7 +24,10 @@ const (
 var errRegistryDrift = errors.New("registry differs from live allocations")
 
 func newPlanningCommand(state *commandState, name string, collect liveSnapshotFunc) *cobra.Command {
-	var tailnetFlag string
+	var (
+		tailnetFlag string
+		only        []string
+	)
 	summary := "Compare registry allocations with live state (read-only)."
 	if name == commandCheck {
 		summary = "Check registry allocations against live state; exit 1 on drift."
@@ -38,15 +45,18 @@ func newPlanningCommand(state *commandState, name string, collect liveSnapshotFu
 			"Comparison identities are redacted by --sanitize identity or strict.",
 		Args: cobra.NoArgs, SilenceErrors: true, SilenceUsage: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return executePlanning(cmd, state, collect, tailnetFlag)
+			return executePlanning(cmd, state, collect, tailnetFlag, only)
 		},
 	}
 	addRegistryFlags(cmd, &tailnetFlag)
+	cmd.Flags().StringArrayVar(&only, "only", nil,
+		"compare only tailnet, or a space with sources as name or tenant/space (repeatable); "+
+			"what it leaves out is listed under excluded, and without tailnet no Tailscale variable is needed")
 	return cmd
 }
 
 func executePlanning(
-	cmd *cobra.Command, state *commandState, collect liveSnapshotFunc, tailnetFlag string,
+	cmd *cobra.Command, state *commandState, collect liveSnapshotFunc, tailnetFlag string, only []string,
 ) error {
 	tailnet := resolveTailnetWithEnv(tailnetFlag, state.getenv)
 	liveTailnet := state.getenv("TAILSCALE_TAILNET")
@@ -55,10 +65,15 @@ func executePlanning(
 		return err
 	}
 	registerSweepValue(outputSanitizer, kindTailnet, liveTailnet)
-	if liveTailnet == "" {
+	registerOnlyValues(outputSanitizer, only)
+	readsTailnet := len(only) == 0 || slices.Contains(only, "tailnet")
+	if !readsTailnet {
+		liveTailnet = ""
+	}
+	if readsTailnet && liveTailnet == "" {
 		return &credentialsError{err: errors.New("TAILSCALE_TAILNET is required")}
 	}
-	if collect == nil {
+	if readsTailnet && collect == nil {
 		// Collection runs behind the loopback, which keeps no Go types, so a
 		// missing credential is reported before the call.
 		if err = checkLiveCredentials(state.getenv); err != nil {
@@ -73,7 +88,9 @@ func executePlanning(
 	target.collectLive = collect
 	var report *ipam.ComparisonReport
 	err = target.run(cmd.Context(), func(ctx context.Context, client *ipamclient.Client) error {
-		result, callErr := client.Plan()(ctx, &ipam.PlanPayload{Tailnet: tailnet, LiveTailnet: liveTailnet})
+		result, callErr := client.Plan()(ctx, &ipam.PlanPayload{
+			Tailnet: tailnet, LiveTailnet: nonEmptyStringPtr(liveTailnet), Only: only,
+		})
 		if callErr != nil {
 			return callErr
 		}
@@ -95,4 +112,20 @@ func executePlanning(
 		return &driftError{sentinel: errRegistryDrift, count: report.DriftCount}
 	}
 	return nil
+}
+
+// registerOnlyValues registers the tenant and space each --only value names, so
+// that a value naming nothing in the registry is still redacted.
+func registerOnlyValues(sanitizer *sanitize.Sanitizer, only []string) {
+	for _, value := range only {
+		if value == "tailnet" {
+			continue
+		}
+		if tenant, space, named := strings.Cut(value, "/"); named {
+			registerSweepValue(sanitizer, kindTenant, tenant)
+			registerSweepValue(sanitizer, kindSpace, space)
+			continue
+		}
+		registerSweepValue(sanitizer, kindSpace, value)
+	}
 }

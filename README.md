@@ -44,6 +44,9 @@ space before it is advertised and compares those reservations with live use.
     - [`space release <space>`](#space-release-space)
     - [`space map <space> <site-id>`](#space-map-space-site-id)
     - [`space unmap <space> <site-id>`](#space-unmap-space-site-id)
+    - [`source add <space> <name>`](#source-add-space-name)
+    - [`source remove <space> <name>`](#source-remove-space-name)
+    - [`source list [space]`](#source-list-space)
     - [`service reserve <address> <service-name>`](#service-reserve-address-service-name)
     - [`service release <address>`](#service-release-address)
     - [`service list`](#service-list)
@@ -265,6 +268,18 @@ IDs, states, counts, and exclusions remain visible. A fixed
 `TAILSCALE_SANITIZE_KEY` produces stable placeholders scoped to the registry
 alias, including for live evidence. API error bodies are omitted from diagnostics;
 errors retain the collection operation and HTTP status when available.
+
+A space that declares [sources](#source-add-space-name) is also compared with
+them: each such row carries `origin=sources`. Every declared source is read by
+default. `--only` limits a run to `tailnet`, or to a space with sources (named by
+its name in the default tenant, or as `tenant/space`), and lists what it left out
+under `excluded`. Without `tailnet` it needs no Tailscale variable. A value that
+names no space with sources exits 2. See
+[Check AWS VPCs against the registry](./docs/how-to/check-aws-vpcs.md).
+
+```bash
+tsipam check --only acme/prod --registry-dir /etc/tsipam --tailnet production
+```
 
 #### `check-policy <acl-file>`
 
@@ -631,6 +646,47 @@ space maps it, so unmap first.
 tsipam space unmap corp 3 --tenant acme --yes \
   --registry-dir /etc/tsipam --tailnet production
 ```
+
+#### `source add <space> <name>`
+
+Declares a read-only live source on a named space of `--tenant`. `--type` names
+its plugin, and each `--set key=value` gives a setting; `aws-vpc` requires
+`region` and accepts `vpc`, `resource` (`vpc` or `subnet`), and `profile`. It
+checks the declaration and contacts nothing: an unknown type or setting, a
+repeated or missing one, and a source in the `tailnet` space exit 2, and the error
+never echoes a setting value. Credentials are never settings; a source takes them
+from its provider's standard environment. An exact repeat changes nothing; the
+same name with another type or other settings exits 1. A space with a source
+cannot be released.
+
+```bash
+tsipam source add prod use1 --tenant acme --type aws-vpc --set region=us-east-1 \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `source remove <space> <name>`
+
+Removes a declaration. The space's pools are unchanged, and removing an absent
+source is a no-op. Every removal needs [approval](#preview-approve-and-retry).
+
+```bash
+tsipam source remove prod use1 --tenant acme --yes \
+  --registry-dir /etc/tsipam --tailnet production
+```
+
+#### `source list [space]`
+
+Lists declarations by tenant (the default first), then space, then name, with
+their type and settings, and reads nothing but the registry. `--tenant` limits it
+to one tenant, and the space, given by position or `--space`, to one space. JSON
+carries a `sources` array, empty when there are none.
+
+```bash
+tsipam source list --tenant acme --registry-dir /etc/tsipam --tailnet production
+```
+
+Human output is tab-separated: `<space>` (or `<tenant>/<space>`), the name,
+`type=<type>`, and `settings=` with `name=value` pairs in name order.
 
 #### `service reserve <address> <service-name>`
 

@@ -397,9 +397,13 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		"SchemaVersion", "Tool", "Sanitization", "Command", "Status", "Message", "Tailnet",
 		"Changed", "ID", "CIDR", "Address", "Site", "Service", "SiteIDs", "SubnetPools",
 		"ServiceAddresses", "Port", "Device", "UDPPorts", "Devices", "Subnets", "Supernets", "FreeBlocks", "BlockInfo",
-		"Comparison", "PolicyComparison", "Events", "Usage", "Mappings", "Tenants", "Spaces",
+		"Comparison", "PolicyComparison", "Events", "Usage", "Mappings", "Tenants", "Spaces", "Source", "Sources",
 	); len(missing) != 0 {
 		t.Errorf("outputEnvelope fields without an explicit sanitization decision: %v", missing)
+	}
+	sourceMissing := sanitize.UnhandledFields[sourceOutput]("Tenant", "Space", "Name", "Type", "Settings")
+	if len(sourceMissing) != 0 {
+		t.Errorf("sourceOutput fields without an explicit sanitization decision: %v", sourceMissing)
 	}
 	if missing := sanitize.UnhandledFields[siteIDOutput]("ID", "Site"); len(missing) != 0 {
 		t.Errorf("siteIDOutput fields without an explicit sanitization decision: %v", missing)
@@ -409,7 +413,7 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 	); len(missing) != 0 {
 		t.Errorf("eventOutput fields without an explicit sanitization decision: %v", missing)
 	}
-	if missing := sanitize.UnhandledFields[eventValueOutput]("Target", "Usage"); len(missing) != 0 {
+	if missing := sanitize.UnhandledFields[eventValueOutput]("Target", "Usage", "Settings"); len(missing) != 0 {
 		t.Errorf("eventValueOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[comparisonOutput](
@@ -418,7 +422,7 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		t.Errorf("comparisonOutput fields without an explicit sanitization decision: %v", missing)
 	}
 	if missing := sanitize.UnhandledFields[comparisonEntryOutput](
-		"Kind", "State", "Key", "Expected", "Observed", "Routes", "Mappings",
+		"Kind", "State", "Key", "Expected", "Observed", "Routes", "Mappings", "Origin",
 	); len(missing) != 0 {
 		t.Errorf("comparisonEntryOutput fields without an explicit sanitization decision: %v", missing)
 	}

@@ -107,7 +107,7 @@ func planOverLoopback(
 	}, opts...)
 	return loopback.Run(ctx, handler, nil, func(ctx context.Context, client *ipamclient.Client) error {
 		_, err := client.Plan()(ctx, &ipam.PlanPayload{
-			Tailnet: "alias", LiveTailnet: env["TAILSCALE_TAILNET"],
+			Tailnet: "alias", LiveTailnet: new(env["TAILSCALE_TAILNET"]),
 		})
 		return err
 	})

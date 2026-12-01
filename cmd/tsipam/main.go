@@ -65,6 +65,7 @@ type commandState struct {
 	sanitizeResolution sanitize.Resolution
 	logger             diagnostics.Logger
 	getenv             func(string) string
+	lookupPlugin       pluginLookup
 	sanitizer          *sanitize.Sanitizer
 	// argv is the normalized command line, for failures raised before the
 	// command that would register its own identities runs.
@@ -289,12 +290,20 @@ func registerIdentities(sanitizer *sanitize.Sanitizer, identities registry.Ident
 	for _, actor := range identities.Actors {
 		registerSweepValue(sanitizer, kindOwner, actor)
 	}
+	for _, source := range identities.Sources {
+		registerSweepValue(sanitizer, kindSource, source)
+	}
+	for _, value := range identities.SettingValues {
+		registerSweepValue(sanitizer, kindSetting, value)
+	}
 }
 
 type commandDependencies struct {
 	getenv      func(string) string
 	listDevices devicesListFunc
 	collectLive liveSnapshotFunc
+	// lookupPlugin finds source plugins; nil is the compiled-in catalog.
+	lookupPlugin pluginLookup
 }
 
 func main() { os.Exit(realMain()) }
@@ -409,6 +418,9 @@ const (
 	kindPort     = "port"
 	kindAddress  = "address"
 	kindUsage    = "usage"
+	kindSource   = "source"
+	kindSetting  = "setting"
+	kindResource = "resource"
 
 	svcSelectorToken = "svc:"
 )
@@ -588,6 +600,7 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 	}
 	state.sanitizeLevel = string(sanitize.Off)
 	state.getenv = deps.getenv
+	state.lookupPlugin = deps.lookupPlugin
 	root := &cobra.Command{
 		Use:     toolName,
 		Short:   "Allocate and plan Tailscale address space.",
@@ -675,6 +688,7 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 	root.AddCommand(newSiteIDCommand(state))
 	root.AddCommand(newTenantCommand(state))
 	root.AddCommand(newSpaceCommand(state))
+	root.AddCommand(newSourceCommand(state))
 	root.AddCommand(newSubnetCommand(state, deps.listDevices))
 	root.AddCommand(newServiceCommand(state))
 	root.AddCommand(newUDPPortCommand(state))

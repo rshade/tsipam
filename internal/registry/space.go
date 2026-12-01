@@ -46,12 +46,14 @@ type TenantEntry struct {
 }
 
 // SpaceEntry is one stored address space. Sites binds each mapped site ID to
-// the site its routes serve.
+// the site its routes serve. Sources holds its live-source declarations, by
+// name.
 type SpaceEntry struct {
 	ReservationMetadata
 
-	Sites map[string]string
-	Pools map[string]PoolEntry
+	Sites   map[string]string
+	Pools   map[string]PoolEntry
+	Sources map[string]SourceEntry
 }
 
 // NormalizeTenantName validates a tenant name. "" is the default tenant.

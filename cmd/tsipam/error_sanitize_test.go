@@ -1286,3 +1286,39 @@ func TestMalformedTenantsLeakNothingOnListing(t *testing.T) {
 		}
 	}
 }
+
+// TestInvalidSourceSanitizesItsIdentities covers a hand-written credential in a
+// source's settings: space list refuses the space map, and under identity
+// sanitization stderr keeps the source type and setting name but no tenant,
+// space, source name, or setting value.
+func TestInvalidSourceSanitizesItsIdentities(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	path := filepath.Join(dir, localTailnet+".ipam.hujson")
+	content := `{"tenants": {"acme-secret-tenant": {"addressSpaces": {"prod-secret-space": {"sources": {
+		"secret-source-name": {"type": "aws-vpc", "settings": {"region": "eu-north-1", "secret_access_key": "SECRET-KEY-VALUE"}},
+	}}}}}}`
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatalf("seeding fixture: %v", err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := runCLI(context.Background(), []string{
+		commandSpace, commandList, "--tenant", "acme-secret-tenant", "--registry-dir", dir, "--sanitize", "identity",
+	}, fixedKeyGetenv, &stdout, &stderr, nil)
+	if code != exitUsage || stdout.Len() != 0 {
+		t.Fatalf("exit = %d, stdout %q; want %d with empty stdout", code, stdout.String(), exitUsage)
+	}
+	stderrText := failureText(t, stderr.String())
+	for _, secret := range []string{
+		"acme-secret-tenant", "prod-secret-space", "secret-source-name", "SECRET-KEY-VALUE", "eu-north-1",
+	} {
+		if strings.Contains(stderrText, secret) {
+			t.Errorf("sanitized stderr leaks %q: %s", secret, stderrText)
+		}
+	}
+	for _, visible := range []string{"aws-vpc", "secret_access_key"} {
+		if !strings.Contains(stderrText, visible) {
+			t.Errorf("sanitized stderr lost %q: %s", visible, stderrText)
+		}
+	}
+}

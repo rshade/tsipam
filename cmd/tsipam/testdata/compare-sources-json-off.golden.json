@@ -1,0 +1,68 @@
+{
+  "schema_version": "2",
+  "tool": "tsipam",
+  "command": "plan",
+  "status": "drift",
+  "message": "found 3 allocation drift(s)",
+  "tailnet": "compare-alias",
+  "comparison": {
+    "live_tailnet": "",
+    "drift_count": 3,
+    "entries": [
+      {
+        "tenant": "acme",
+        "space": "prod",
+        "kind": "subnet_pool",
+        "state": "matched",
+        "key": "10.10.0.0/16",
+        "expected": "east-private",
+        "observed": [
+          "use1-private/vpc-0aaa1111"
+        ],
+        "routes": [],
+        "origin": "sources"
+      },
+      {
+        "tenant": "acme",
+        "space": "prod",
+        "kind": "subnet_pool",
+        "state": "reserved_but_unadvertised",
+        "key": "10.30.0.0/16",
+        "expected": "spare-private",
+        "observed": [],
+        "routes": [],
+        "origin": "sources"
+      },
+      {
+        "tenant": "acme",
+        "space": "prod",
+        "kind": "subnet_pool",
+        "state": "conflict",
+        "key": "10.60.0.0/16",
+        "expected": "held-private",
+        "observed": [
+          "use1-private/vpc-0bbb2222"
+        ],
+        "routes": [],
+        "origin": "sources"
+      },
+      {
+        "tenant": "acme",
+        "space": "prod",
+        "kind": "subnet_pool",
+        "state": "unreserved_but_live",
+        "key": "172.31.0.0/16",
+        "observed": [
+          "use1-private/vpc-0ccc3333"
+        ],
+        "routes": [],
+        "origin": "sources"
+      }
+    ],
+    "excluded": [
+      "sources:globex/prod",
+      "tailnet",
+      "udp_port"
+    ]
+  }
+}

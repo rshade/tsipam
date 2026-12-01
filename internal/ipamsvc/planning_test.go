@@ -33,7 +33,7 @@ func TestPlanUsesOneRegistrySnapshot(t *testing.T) {
 		}
 		return devices.Snapshot{}, nil
 	}}
-	got, err := svc.Plan(t.Context(), &ipam.PlanPayload{Tailnet: "alias", LiveTailnet: "live.example.com"})
+	got, err := svc.Plan(t.Context(), &ipam.PlanPayload{Tailnet: "alias", LiveTailnet: new("live.example.com")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestPlanReportsSpaceIdentities(t *testing.T) {
 	) (devices.Snapshot, error) {
 		return devices.Snapshot{}, nil
 	}}
-	got, err := svc.Plan(t.Context(), &ipam.PlanPayload{Tailnet: "alias", LiveTailnet: "live.example.com"})
+	got, err := svc.Plan(t.Context(), &ipam.PlanPayload{Tailnet: "alias", LiveTailnet: new("live.example.com")})
 	if err != nil {
 		t.Fatal(err)
 	}

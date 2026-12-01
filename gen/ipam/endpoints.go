@@ -26,6 +26,10 @@ type Endpoints struct {
 	ReleaseSpace          goa.Endpoint
 	MapSpace              goa.Endpoint
 	UnmapSpace            goa.Endpoint
+	ListSources           goa.Endpoint
+	AddSource             goa.Endpoint
+	RemoveSource          goa.Endpoint
+	ListSpaceObservations goa.Endpoint
 	ListSiteIds           goa.Endpoint
 	ReserveSiteID         goa.Endpoint
 	ReleaseSiteID         goa.Endpoint
@@ -55,6 +59,10 @@ func NewEndpoints(s Service) *Endpoints {
 		ReleaseSpace:          NewReleaseSpaceEndpoint(s),
 		MapSpace:              NewMapSpaceEndpoint(s),
 		UnmapSpace:            NewUnmapSpaceEndpoint(s),
+		ListSources:           NewListSourcesEndpoint(s),
+		AddSource:             NewAddSourceEndpoint(s),
+		RemoveSource:          NewRemoveSourceEndpoint(s),
+		ListSpaceObservations: NewListSpaceObservationsEndpoint(s),
 		ListSiteIds:           NewListSiteIdsEndpoint(s),
 		ReserveSiteID:         NewReserveSiteIDEndpoint(s),
 		ReleaseSiteID:         NewReleaseSiteIDEndpoint(s),
@@ -84,6 +92,10 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.ReleaseSpace = m(e.ReleaseSpace)
 	e.MapSpace = m(e.MapSpace)
 	e.UnmapSpace = m(e.UnmapSpace)
+	e.ListSources = m(e.ListSources)
+	e.AddSource = m(e.AddSource)
+	e.RemoveSource = m(e.RemoveSource)
+	e.ListSpaceObservations = m(e.ListSpaceObservations)
 	e.ListSiteIds = m(e.ListSiteIds)
 	e.ReserveSiteID = m(e.ReserveSiteID)
 	e.ReleaseSiteID = m(e.ReleaseSiteID)
@@ -195,6 +207,42 @@ func NewUnmapSpaceEndpoint(s Service) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
 		p := req.(*UnmapSpacePayload)
 		return s.UnmapSpace(ctx, p)
+	}
+}
+
+// NewListSourcesEndpoint returns an endpoint function that calls the method
+// "list_sources" of service "ipam".
+func NewListSourcesEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListSourcesPayload)
+		return s.ListSources(ctx, p)
+	}
+}
+
+// NewAddSourceEndpoint returns an endpoint function that calls the method
+// "add_source" of service "ipam".
+func NewAddSourceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*AddSourcePayload)
+		return s.AddSource(ctx, p)
+	}
+}
+
+// NewRemoveSourceEndpoint returns an endpoint function that calls the method
+// "remove_source" of service "ipam".
+func NewRemoveSourceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*RemoveSourcePayload)
+		return s.RemoveSource(ctx, p)
+	}
+}
+
+// NewListSpaceObservationsEndpoint returns an endpoint function that calls the
+// method "list_space_observations" of service "ipam".
+func NewListSpaceObservationsEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ListSpaceObservationsPayload)
+		return s.ListSpaceObservations(ctx, p)
 	}
 }
 

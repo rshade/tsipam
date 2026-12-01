@@ -39,6 +39,7 @@ func addRawTenant(tenant *hujson.Object, out *registry.Identities) {
 
 func addRawSpace(space *hujson.Object, out *registry.Identities) {
 	out.Owners = append(out.Owners, foldedStrings(space, ownerKey)...)
+	addRawSources(space, out)
 	for _, sites := range foldedObjects(space, sitesKey) {
 		for i := range sites.Members {
 			id, _ := literalName(sites.Members[i].Name.Value)

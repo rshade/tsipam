@@ -58,7 +58,12 @@ func EncodePlanRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.R
 			return goahttp.ErrInvalidType("ipam", "plan", "*ipam.PlanPayload", v)
 		}
 		values := req.URL.Query()
-		values.Add("live_tailnet", p.LiveTailnet)
+		if p.LiveTailnet != nil {
+			values.Add("live_tailnet", *p.LiveTailnet)
+		}
+		for _, value := range p.Only {
+			values.Add("only", value)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -69,6 +74,8 @@ func EncodePlanRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.R
 // after having been read.
 // DecodePlanResponse may return the following errors:
 //   - "comparison_failed" (type *goa.ServiceError): http.StatusBadGateway
+//   - "source_credentials" (type *goa.ServiceError): http.StatusFailedDependency
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
 //   - error: internal error
 func DecodePlanResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -120,6 +127,34 @@ func DecodePlanResponse(decoder func(*http.Response) goahttp.Decoder, restoreBod
 				return nil, goahttp.ErrValidationError("ipam", "plan", err)
 			}
 			return nil, NewPlanComparisonFailed(&body)
+		case http.StatusFailedDependency:
+			var (
+				body PlanSourceCredentialsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "plan", err)
+			}
+			err = ValidatePlanSourceCredentialsResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "plan", err)
+			}
+			return nil, NewPlanSourceCredentials(&body)
+		case http.StatusBadRequest:
+			var (
+				body PlanInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "plan", err)
+			}
+			err = ValidatePlanInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "plan", err)
+			}
+			return nil, NewPlanInvalidInput(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -1311,6 +1346,515 @@ func DecodeUnmapSpaceResponse(decoder func(*http.Response) goahttp.Decoder, rest
 	}
 }
 
+// BuildListSourcesRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "list_sources" endpoint
+func (c *Client) BuildListSourcesRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ListSourcesPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "list_sources", "*ipam.ListSourcesPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/sources", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListSourcesIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "list_sources", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeListSourcesRequest returns an encoder for requests sent to the ipam
+// list_sources server.
+func EncodeListSourcesRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ListSourcesPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "list_sources", "*ipam.ListSourcesPayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		if p.Space != nil {
+			values.Add("space", *p.Space)
+		}
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeListSourcesResponse returns a decoder for responses returned by the
+// ipam list_sources endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeListSourcesResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - error: internal error
+func DecodeListSourcesResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_sources", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "list_sources", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body []*SourceRecord
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_sources", err)
+			}
+			for _, e := range body {
+				if e != nil {
+					if err2 := validateSourceRecord(e, "body[*]"); err2 != nil {
+						err = goa.MergeErrors(err, err2)
+					}
+				}
+			}
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_sources", err)
+			}
+			res := NewListSourcesSourceRecordOK(body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListSourcesInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_sources", err)
+			}
+			err = ValidateListSourcesInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_sources", err)
+			}
+			return nil, NewListSourcesInvalidInput(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_sources", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "list_sources", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildAddSourceRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "add_source" endpoint
+func (c *Client) BuildAddSourceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+		space   string
+	)
+	{
+		p, ok := v.(*ipam.AddSourcePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "add_source", "*ipam.AddSourcePayload", v)
+		}
+		tailnet = p.Tailnet
+		space = p.Space
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/sources", url.PathEscape(fmt.Sprint(tailnet)), url.PathEscape(fmt.Sprint(space)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: AddSourceIpamPath(tailnet, space), RawPath: rawPath}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "add_source", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeAddSourceRequest returns an encoder for requests sent to the ipam
+// add_source server.
+func EncodeAddSourceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.AddSourcePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "add_source", "*ipam.AddSourcePayload", v)
+		}
+		body := NewAddSourceRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "add_source", err)
+		}
+		return nil
+	}
+}
+
+// DecodeAddSourceResponse returns a decoder for responses returned by the ipam
+// add_source endpoint. restoreBody controls whether the response body should
+// be restored after having been read.
+// DecodeAddSourceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - error: internal error
+func DecodeAddSourceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "add_source", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "add_source", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body AddSourceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "add_source", err)
+			}
+			err = ValidateAddSourceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "add_source", err)
+			}
+			res := NewAddSourceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body AddSourceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "add_source", err)
+			}
+			err = ValidateAddSourceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "add_source", err)
+			}
+			return nil, NewAddSourceInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body AddSourceCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "add_source", err)
+			}
+			err = ValidateAddSourceCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "add_source", err)
+			}
+			return nil, NewAddSourceCollision(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "add_source", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "add_source", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildRemoveSourceRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "remove_source" endpoint
+func (c *Client) BuildRemoveSourceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+		space   string
+		name    string
+	)
+	{
+		p, ok := v.(*ipam.RemoveSourcePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "remove_source", "*ipam.RemoveSourcePayload", v)
+		}
+		tailnet = p.Tailnet
+		space = p.Space
+		name = p.Name
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/sources/%v", url.PathEscape(fmt.Sprint(tailnet)), url.PathEscape(fmt.Sprint(space)), url.PathEscape(fmt.Sprint(name)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: RemoveSourceIpamPath(tailnet, space, name), RawPath: rawPath}
+	req, err := http.NewRequest("DELETE", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "remove_source", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeRemoveSourceRequest returns an encoder for requests sent to the ipam
+// remove_source server.
+func EncodeRemoveSourceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.RemoveSourcePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "remove_source", "*ipam.RemoveSourcePayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeRemoveSourceResponse returns a decoder for responses returned by the
+// ipam remove_source endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeRemoveSourceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - error: internal error
+func DecodeRemoveSourceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "remove_source", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "remove_source", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body RemoveSourceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "remove_source", err)
+			}
+			err = ValidateRemoveSourceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "remove_source", err)
+			}
+			res := NewRemoveSourceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body RemoveSourceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "remove_source", err)
+			}
+			err = ValidateRemoveSourceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "remove_source", err)
+			}
+			return nil, NewRemoveSourceInvalidInput(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "remove_source", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "remove_source", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildListSpaceObservationsRequest instantiates a HTTP request object with
+// method and path set to call the "ipam" service "list_space_observations"
+// endpoint
+func (c *Client) BuildListSpaceObservationsRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+		space   string
+	)
+	{
+		p, ok := v.(*ipam.ListSpaceObservationsPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "list_space_observations", "*ipam.ListSpaceObservationsPayload", v)
+		}
+		tailnet = p.Tailnet
+		space = p.Space
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/observations", url.PathEscape(fmt.Sprint(tailnet)), url.PathEscape(fmt.Sprint(space)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ListSpaceObservationsIpamPath(tailnet, space), RawPath: rawPath}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "list_space_observations", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeListSpaceObservationsRequest returns an encoder for requests sent to
+// the ipam list_space_observations server.
+func EncodeListSpaceObservationsRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ListSpaceObservationsPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "list_space_observations", "*ipam.ListSpaceObservationsPayload", v)
+		}
+		values := req.URL.Query()
+		if p.Tenant != nil {
+			values.Add("tenant", *p.Tenant)
+		}
+		req.URL.RawQuery = values.Encode()
+		return nil
+	}
+}
+
+// DecodeListSpaceObservationsResponse returns a decoder for responses returned
+// by the ipam list_space_observations endpoint. restoreBody controls whether
+// the response body should be restored after having been read.
+// DecodeListSpaceObservationsResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "source_credentials" (type *goa.ServiceError): http.StatusFailedDependency
+//   - "source_failed" (type *goa.ServiceError): http.StatusBadGateway
+//   - error: internal error
+func DecodeListSpaceObservationsResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_space_observations", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "list_space_observations", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body []*SpaceObservationResponse
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_space_observations", err)
+			}
+			for _, e := range body {
+				if e != nil {
+					if err2 := validateSpaceObservationResponse(e, "body[*]"); err2 != nil {
+						err = goa.MergeErrors(err, err2)
+					}
+				}
+			}
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_space_observations", err)
+			}
+			res := NewListSpaceObservationsSpaceObservationOK(body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ListSpaceObservationsInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_space_observations", err)
+			}
+			err = ValidateListSpaceObservationsInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_space_observations", err)
+			}
+			return nil, NewListSpaceObservationsInvalidInput(&body)
+		case http.StatusFailedDependency:
+			var (
+				body ListSpaceObservationsSourceCredentialsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_space_observations", err)
+			}
+			err = ValidateListSpaceObservationsSourceCredentialsResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_space_observations", err)
+			}
+			return nil, NewListSpaceObservationsSourceCredentials(&body)
+		case http.StatusBadGateway:
+			var (
+				body ListSpaceObservationsSourceFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_space_observations", err)
+			}
+			err = ValidateListSpaceObservationsSourceFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "list_space_observations", err)
+			}
+			return nil, NewListSpaceObservationsSourceFailed(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "list_space_observations", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "list_space_observations", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // BuildListSiteIdsRequest instantiates a HTTP request object with method and
 // path set to call the "ipam" service "list_site_ids" endpoint
 func (c *Client) BuildListSiteIdsRequest(ctx context.Context, v any) (*http.Request, error) {
@@ -1935,6 +2479,8 @@ func EncodeAllocateSubnetPoolRequest(encoder func(*http.Request) goahttp.Encoder
 // DecodeAllocateSubnetPoolResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
 //   - "exhausted" (type *goa.ServiceError): http.StatusUnprocessableEntity
+//   - "source_credentials" (type *goa.ServiceError): http.StatusFailedDependency
+//   - "source_failed" (type *goa.ServiceError): http.StatusBadGateway
 //   - error: internal error
 func DecodeAllocateSubnetPoolResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -2000,6 +2546,34 @@ func DecodeAllocateSubnetPoolResponse(decoder func(*http.Response) goahttp.Decod
 				return nil, goahttp.ErrValidationError("ipam", "allocate_subnet_pool", err)
 			}
 			return nil, NewAllocateSubnetPoolExhausted(&body)
+		case http.StatusFailedDependency:
+			var (
+				body AllocateSubnetPoolSourceCredentialsResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "allocate_subnet_pool", err)
+			}
+			err = ValidateAllocateSubnetPoolSourceCredentialsResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "allocate_subnet_pool", err)
+			}
+			return nil, NewAllocateSubnetPoolSourceCredentials(&body)
+		case http.StatusBadGateway:
+			var (
+				body AllocateSubnetPoolSourceFailedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "allocate_subnet_pool", err)
+			}
+			err = ValidateAllocateSubnetPoolSourceFailedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "allocate_subnet_pool", err)
+			}
+			return nil, NewAllocateSubnetPoolSourceFailed(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -2803,6 +3377,7 @@ func unmarshalComparisonEntryResponseBodyToIpamComparisonEntry(v *ComparisonEntr
 		Expected: v.Expected,
 		Tenant:   v.Tenant,
 		Space:    v.Space,
+		Origin:   v.Origin,
 	}
 	res.Observed = make([]string, len(v.Observed))
 	for i, val := range v.Observed {
@@ -2931,6 +3506,14 @@ func unmarshalRegistryEventValueResponseToIpamRegistryEventValue(v *RegistryEven
 		Ticket:      v.Ticket,
 		ReservedAt:  v.ReservedAt,
 	}
+	if v.Settings != nil {
+		res.Settings = make(map[string]string, len(v.Settings))
+		for key, val := range v.Settings {
+			tk := key
+			tv := val
+			res.Settings[tk] = tv
+		}
+	}
 
 	return res
 }
@@ -2981,6 +3564,37 @@ func unmarshalSpaceMappingResponseToIpamSpaceMapping(v *SpaceMappingResponse) *i
 		SiteID:    *v.SiteID,
 		Site:      *v.Site,
 		PoolCount: *v.PoolCount,
+	}
+
+	return res
+}
+
+// unmarshalSourceRecordToIpamSourceRecord builds a value of type
+// *ipam.SourceRecord from a value of type *SourceRecord.
+func unmarshalSourceRecordToIpamSourceRecord(v *SourceRecord) *ipam.SourceRecord {
+	res := &ipam.SourceRecord{
+		Tenant: v.Tenant,
+		Space:  *v.Space,
+		Name:   *v.Name,
+		Type:   *v.Type,
+	}
+	res.Settings = make(map[string]string, len(v.Settings))
+	for key, val := range v.Settings {
+		tk := key
+		tv := val
+		res.Settings[tk] = tv
+	}
+
+	return res
+}
+
+// unmarshalSpaceObservationResponseToIpamSpaceObservation builds a value of
+// type *ipam.SpaceObservation from a value of type *SpaceObservationResponse.
+func unmarshalSpaceObservationResponseToIpamSpaceObservation(v *SpaceObservationResponse) *ipam.SpaceObservation {
+	res := &ipam.SpaceObservation{
+		Source:   *v.Source,
+		Prefix:   *v.Prefix,
+		Resource: *v.Resource,
 	}
 
 	return res

@@ -12,6 +12,7 @@ import (
 	"github.com/rshade/tsipam/internal/devices"
 	"github.com/rshade/tsipam/internal/diagnostics"
 	"github.com/rshade/tsipam/internal/registry"
+	"github.com/rshade/tsipam/internal/sources/collect"
 )
 
 // Service implements ipam.Service against a registry ledger. The HuJSON
@@ -24,6 +25,9 @@ type Service struct {
 	// CollectLive reads a complete live allocation snapshot for the requested tailnet.
 	// nil disables plan while retaining the registry-only methods.
 	CollectLive func(context.Context, string, diagnostics.Logger) (devices.Snapshot, error)
+	// CollectSources reads declared live sources. nil fails every read of a
+	// space that declares one, and leaves the others untouched.
+	CollectSources func(context.Context, []collect.Declaration) ([]collect.Result, error)
 }
 
 var _ ipam.Service = (*Service)(nil)
@@ -163,9 +167,13 @@ func (s *Service) AllocateSubnetPool(
 	if err != nil {
 		return nil, err
 	}
+	read, err := s.readSpaceSources(ctx, p.Tailnet, space)
+	if err != nil {
+		return nil, err
+	}
 	result, err := s.ledger(p.DryRun).AllocateSubnetPool(ctx, p.Tailnet, registry.AllocationRequest{
 		Space: space, Pool: p.Pool, Size: p.Size, Site: p.Site, Usage: stringOrEmpty(p.Usage),
-		LiveTaken: p.LiveTaken, LiveRead: p.LiveRead,
+		LiveTaken: p.LiveTaken, LiveRead: p.LiveRead, SourcesRead: read,
 		ReservationMetadata: metadataFromPayload(p.Owner, p.Description, p.Ticket, p.ReservedAt),
 	})
 	if err != nil {
@@ -347,6 +355,11 @@ func translateSubnetPoolError(err error) error {
 	}
 	if exhausted, ok := errors.AsType[*registry.SubnetPoolExhaustedError](err); ok {
 		return ipam.MakeExhausted(exhausted)
+	}
+	if changed, ok := errors.AsType[*registry.SourcesChangedError](err); ok {
+		failure := ipam.MakeSourceFailed(changed)
+		failure.Temporary = true
+		return failure
 	}
 	if _, ok := errors.AsType[*registry.InvalidInputError](err); ok {
 		return ipam.MakeInvalidInput(err)

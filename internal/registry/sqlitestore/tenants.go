@@ -17,6 +17,7 @@ func (s *snapshot) Tenants() ([]string, error) {
 		UNION SELECT tenant FROM address_spaces WHERE tailnet_id = ?1
 		UNION SELECT tenant FROM space_sites WHERE tailnet_id = ?1
 		UNION SELECT tenant FROM space_pools WHERE tailnet_id = ?1
+		UNION SELECT tenant FROM space_sources WHERE tailnet_id = ?1
 		ORDER BY 1`, func(rows *sql.Rows) error {
 		var name string
 		if err := rows.Scan(&name); err != nil {
@@ -85,7 +86,7 @@ func (s *snapshot) loadTenant(name string) (registry.TenantEntry, bool, error) {
 		return tenant, false, err
 	}
 	for _, load := range []func(string, map[string]registry.SpaceEntry) error{
-		s.loadSpaces, s.loadSpaceSites, s.loadSpacePools,
+		s.loadSpaces, s.loadSpaceSites, s.loadSpacePools, s.loadSpaceSources,
 	} {
 		if err = load(name, tenant.Spaces); err != nil {
 			return tenant, false, err
@@ -114,6 +115,7 @@ func (s *snapshot) loadSpaces(tenant string, spaces map[string]registry.SpaceEnt
 			ReservationMetadata: metadata.value(),
 			Sites:               map[string]string{},
 			Pools:               map[string]registry.PoolEntry{},
+			Sources:             map[string]registry.SourceEntry{},
 		}
 		if err := validateMetadata(entry.ReservationMetadata); err != nil {
 			return fmt.Errorf("space %q: %w", name, err)

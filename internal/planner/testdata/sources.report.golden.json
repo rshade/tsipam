@@ -1,0 +1,107 @@
+{
+  "Entries": [
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.10.0.0/16",
+      "Expected": "east",
+      "Observed": [
+        "use1/vpc-0a1"
+      ],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "10.20.0.0/16",
+      "Expected": "west",
+      "Observed": [
+        "usw2/subnet-0b2"
+      ],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "reserved_but_unadvertised",
+      "Key": "10.30.0.0/16",
+      "Expected": "spare",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "conflict",
+      "Key": "10.60.0.0/16",
+      "Expected": "held",
+      "Observed": [
+        "use1/vpc-0c3"
+      ],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "10.70.4.0/24",
+      "Expected": "",
+      "Observed": [
+        "use1/vpc-0d4"
+      ],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "unreserved_but_live",
+      "Key": "172.31.0.0/16",
+      "Expected": "",
+      "Observed": [
+        "usw2/vpc-0e5"
+      ],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "matched",
+      "Key": "2001:db8:100::/48",
+      "Expected": "east",
+      "Observed": [
+        "use1/vpc-0a1"
+      ],
+      "Routes": [],
+      "Tenant": "acme",
+      "Space": "prod",
+      "Origin": "sources"
+    },
+    {
+      "Kind": "subnet_pool",
+      "State": "external",
+      "Key": "10.70.0.0/16",
+      "Expected": "Boston",
+      "Observed": [],
+      "Routes": [],
+      "Tenant": "globex",
+      "Space": "prod"
+    }
+  ],
+  "DriftCount": 4,
+  "Excluded": [
+    "udp_port"
+  ]
+}

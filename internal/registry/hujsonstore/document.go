@@ -68,7 +68,7 @@ func (doc *document) scopedError(kind registry.MapKind) error {
 		return doc.serviceAddressesErr
 	case registry.MapUDPPorts:
 		return doc.udpPortsErr
-	case registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings:
+	case registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings, registry.MapSources:
 		return doc.allTenantsError()
 	default:
 		return errors.New("unknown registry map")

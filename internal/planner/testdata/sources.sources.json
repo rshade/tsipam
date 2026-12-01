@@ -1,0 +1,10 @@
+{
+  "acme/prod": [
+    {"Prefix": "10.10.0.0/16", "Evidence": "use1/vpc-0a1"},
+    {"Prefix": "2001:db8:100::/56", "Evidence": "use1/vpc-0a1"},
+    {"Prefix": "10.20.4.0/24", "Evidence": "usw2/subnet-0b2"},
+    {"Prefix": "10.60.4.0/24", "Evidence": "use1/vpc-0c3"},
+    {"Prefix": "172.31.0.0/16", "Evidence": "usw2/vpc-0e5"},
+    {"Prefix": "10.70.4.0/24", "Evidence": "use1/vpc-0d4"}
+  ]
+}

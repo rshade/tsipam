@@ -23,6 +23,8 @@ type inputCase struct {
 	extra []string
 	// many is true for a command that takes any number of one input.
 	many bool
+	// optional is true for a command whose inputs may all be left out.
+	optional bool
 }
 
 func (c inputCase) name() string { return strings.Join(c.command, " ") }
@@ -101,6 +103,18 @@ func inputCases() []inputCase {
 		{
 			command: []string{commandSpace, "unmap"}, flags: [][2]string{{"space", "corp"}, {"site-id", "3"}},
 			extra: []string{"--tenant", "acme", "--yes"},
+		},
+		{
+			command: []string{commandSource, "add"}, flags: [][2]string{{"space", "corp"}, {"name", "use1"}},
+			extra: []string{"--type", "aws-vpc", "--set", "region=us-east-1", "--tenant", "acme"},
+		},
+		{
+			command: []string{commandSource, "remove"}, flags: [][2]string{{"space", "corp"}, {"name", "use1"}},
+			extra: []string{"--tenant", "acme", "--yes"},
+		},
+		{
+			command: []string{commandSource, commandList}, flags: [][2]string{{"space", "corp"}},
+			extra: []string{"--tenant", "acme"}, optional: true,
 		},
 		{command: []string{commandCalc, "info"}, flags: [][2]string{{"cidr", "10.0.0.0/24"}}},
 		{
@@ -230,6 +244,9 @@ func TestMissingInputsAreNamed(t *testing.T) {
 	for _, test := range inputCases() {
 		t.Run(test.name(), func(t *testing.T) {
 			t.Parallel()
+			if test.optional {
+				return
+			}
 			names := map[string]bool{}
 			for _, input := range test.flags {
 				names["--"+input[0]] = true

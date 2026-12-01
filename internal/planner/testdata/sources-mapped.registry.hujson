@@ -1,0 +1,15 @@
+{
+	"siteIDs": {"3": "Boston", "4": "Boston"},
+	"tenants": {
+		"acme": {"addressSpaces": {"corp": {
+			// Two site IDs feed one tailnet origin.
+			"sites": {"3": "Boston", "4": "Boston"},
+			"sources": {"use1": {"type": "aws-vpc", "settings": {"region": "us-east-1", "resource": "subnet"}}},
+			"subnetPools": {
+				"10.0.0.0/24": "Boston",
+				"10.1.0.0/24": "Boston",
+				"2001:db8::/48": "Boston",
+			},
+		}}},
+	},
+}

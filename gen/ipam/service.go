@@ -40,6 +40,17 @@ type Service interface {
 	MapSpace(context.Context, *MapSpacePayload) (res *MapSpaceResult, err error)
 	// Remove a site ID's mapping, keeping its reservation and the space's pools.
 	UnmapSpace(context.Context, *UnmapSpacePayload) (res *UnmapSpaceResult, err error)
+	// List source declarations by tenant (the default first), then space, then
+	// name. Reads nothing but the registry.
+	ListSources(context.Context, *ListSourcesPayload) (res []*SourceRecord, err error)
+	// Declare a read-only live source on a named space. Validates the type and
+	// settings and contacts nothing.
+	AddSource(context.Context, *AddSourcePayload) (res *AddSourceResult, err error)
+	// Remove a source declaration. The space's pools are unaffected.
+	RemoveSource(context.Context, *RemoveSourcePayload) (res *RemoveSourceResult, err error)
+	// Read every source of a space and return the prefixes they report, ordered by
+	// prefix, then source, then resource.
+	ListSpaceObservations(context.Context, *ListSpaceObservationsPayload) (res []*SpaceObservation, err error)
 	// ListSiteIds implements list_site_ids.
 	ListSiteIds(context.Context, *ListSiteIdsPayload) (res []*SiteIDReservation, err error)
 	// ReserveSiteID implements reserve_site_id.
@@ -84,7 +95,33 @@ const ServiceName = "ipam"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [24]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
+var MethodNames = [28]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_sources", "add_source", "remove_source", "list_space_observations", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
+
+// AddSourcePayload is the payload type of the ipam service add_source method.
+type AddSourcePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space to declare the source on.
+	Space string
+	// Source name, unique within its space.
+	Name string
+	// Plugin type, such as aws-vpc.
+	Type string
+	// Settings, by name.
+	Settings map[string]string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// AddSourceResult is the result type of the ipam service add_source method.
+type AddSourceResult struct {
+	// The declaration as stored.
+	Source *SourceRecord
+	// False when the same declaration was already present.
+	Changed bool
+}
 
 // AllocateSubnetPoolPayload is the payload type of the ipam service
 // allocate_subnet_pool method.
@@ -180,6 +217,9 @@ type ComparisonEntry struct {
 	Space *string
 	// 4via6 identities, ordered by site ID.
 	Mappings []*ViaMapping
+	// Set to sources for a row compared with a space's sources; absent for a row
+	// compared with the tailnet.
+	Origin *string
 }
 
 // ComparisonReport is the result type of the ipam service plan method.
@@ -190,7 +230,8 @@ type ComparisonReport struct {
 	DriftCount int
 	// Deterministically ordered comparison entries.
 	Entries []*ComparisonEntry
-	// Allocation kinds with no live counterpart: udp_port.
+	// Allocation kinds with no live counterpart (udp_port), and the origins --only
+	// left out: tailnet, or sources:<space> and sources:<tenant>/<space>.
 	Excluded []string
 }
 
@@ -223,6 +264,28 @@ type ListSiteIdsPayload struct {
 	// Routing/storage key for the registry. May be a synthetic alias, not
 	// necessarily the live Tailscale tailnet name.
 	Tailnet string
+}
+
+// ListSourcesPayload is the payload type of the ipam service list_sources
+// method.
+type ListSourcesPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Limit the list to one tenant; every tenant when absent.
+	Tenant *string
+	// Limit the list to one space of the tenant.
+	Space *string
+}
+
+// ListSpaceObservationsPayload is the payload type of the ipam service
+// list_space_observations method.
+type ListSpaceObservationsPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space whose sources to read.
+	Space string
 }
 
 // ListSpacesPayload is the payload type of the ipam service list_spaces method.
@@ -297,8 +360,12 @@ type MapSpaceResult struct {
 type PlanPayload struct {
 	// Routing/storage key for the registry.
 	Tailnet string
-	// Tailscale tailnet whose live allocations are collected.
-	LiveTailnet string
+	// Tailscale tailnet whose live allocations are collected; required unless only
+	// leaves the tailnet out.
+	LiveTailnet *string
+	// Origins to read and report: tailnet, a space of the default tenant by name,
+	// or tenant/space. Every origin when absent.
+	Only []string
 }
 
 // One effective authored CIDR and its containing reservations.
@@ -374,7 +441,7 @@ type RegistryEvent struct {
 // A reservation's stored value before or after a change.
 type RegistryEventValue struct {
 	// Site of a site ID, subnet pool, or site mapping, service of an address, or
-	// device of a UDP port; empty for a tenant or space.
+	// device of a UDP port, or type of a source; empty for a tenant or space.
 	Target string
 	// Set to external when no tailnet route may use the pool.
 	Usage *string
@@ -386,6 +453,8 @@ type RegistryEventValue struct {
 	Ticket *string
 	// RFC 3339 timestamp this reservation's metadata was recorded.
 	ReservedAt *string
+	// Settings of a source, whose target is its type.
+	Settings map[string]string
 }
 
 // ReleaseServiceAddressPayload is the payload type of the ipam service
@@ -521,6 +590,34 @@ type ReleaseUDPPortResult struct {
 	// Canonical decimal UDP port released.
 	Port string
 	// False when the site and port were not reserved.
+	Changed bool
+}
+
+// RemoveSourcePayload is the payload type of the ipam service remove_source
+// method.
+type RemoveSourcePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space that declares the source.
+	Space string
+	// Source to remove.
+	Name string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// RemoveSourceResult is the result type of the ipam service remove_source
+// method.
+type RemoveSourceResult struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space.
+	Space string
+	// Source name.
+	Name string
+	// False when the space did not declare the source.
 	Changed bool
 }
 
@@ -794,6 +891,20 @@ type SiteIDReservation struct {
 	ReservedAt *string
 }
 
+// A live-source declaration of a named address space.
+type SourceRecord struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space that declares the source.
+	Space string
+	// Source name, unique within its space.
+	Name string
+	// Plugin type, such as aws-vpc.
+	Type string
+	// Validated settings, by name.
+	Settings map[string]string
+}
+
 // A site ID a space maps, and the site its routes serve.
 type SpaceMapping struct {
 	// Decimal site ID.
@@ -802,6 +913,16 @@ type SpaceMapping struct {
 	Site string
 	// Number of the site's IPv4 pools in the space.
 	PoolCount int
+}
+
+// One prefix a source of a space reports in use.
+type SpaceObservation struct {
+	// Source that reported it.
+	Source string
+	// Canonical CIDR prefix.
+	Prefix string
+	// Provider resource that holds it, such as a VPC ID.
+	Resource string
 }
 
 // A named address space of one tenant.
@@ -920,14 +1041,19 @@ func MakeComparisonFailed(err error) *goa.ServiceError {
 	return goa.NewServiceError(err, "comparison_failed", false, false, false)
 }
 
-// MakePolicyCheckFailed builds a goa.ServiceError from an error.
-func MakePolicyCheckFailed(err error) *goa.ServiceError {
-	return goa.NewServiceError(err, "policy_check_failed", false, false, false)
+// MakeSourceCredentials builds a goa.ServiceError from an error.
+func MakeSourceCredentials(err error) *goa.ServiceError {
+	return goa.NewServiceError(err, "source_credentials", false, false, false)
 }
 
 // MakeInvalidInput builds a goa.ServiceError from an error.
 func MakeInvalidInput(err error) *goa.ServiceError {
 	return goa.NewServiceError(err, "invalid_input", false, false, false)
+}
+
+// MakePolicyCheckFailed builds a goa.ServiceError from an error.
+func MakePolicyCheckFailed(err error) *goa.ServiceError {
+	return goa.NewServiceError(err, "policy_check_failed", false, false, false)
 }
 
 // MakeUnsupported builds a goa.ServiceError from an error.
@@ -938,6 +1064,11 @@ func MakeUnsupported(err error) *goa.ServiceError {
 // MakeCollision builds a goa.ServiceError from an error.
 func MakeCollision(err error) *goa.ServiceError {
 	return goa.NewServiceError(err, "collision", false, false, false)
+}
+
+// MakeSourceFailed builds a goa.ServiceError from an error.
+func MakeSourceFailed(err error) *goa.ServiceError {
+	return goa.NewServiceError(err, "source_failed", false, false, false)
 }
 
 // MakeExhausted builds a goa.ServiceError from an error.

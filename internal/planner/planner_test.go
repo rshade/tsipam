@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/rshade/tsipam/internal/devices"
@@ -26,7 +28,7 @@ func TestCompareAllocations(t *testing.T) {
 
 func TestCompareSpaceFixtures(t *testing.T) {
 	t.Parallel()
-	for _, stem := range []string{"tenants", "two-sites", "external", "attribution"} {
+	for _, stem := range []string{"tenants", "two-sites", "external", "attribution", "sources", "sources-mapped"} {
 		t.Run(stem, func(t *testing.T) {
 			t.Parallel()
 			assertFixtureGolden(t, stem)
@@ -59,18 +61,46 @@ func assertFixtureGolden(t *testing.T, stem string) {
 	if err = json.Unmarshal(inventory, &live); err != nil {
 		t.Fatal(err)
 	}
-	got, err := planner.Compare(reg, live)
+	observed := fixtureObservations(t, stem)
+	got, err := planner.CompareOrigins(reg, planner.Origins{Tailnet: live, Sources: observed})
 	if err != nil {
 		t.Fatal(err)
 	}
 	assertReportGolden(t, stem, got)
 	slices.Reverse(live.Devices)
 	slices.Reverse(live.Services)
-	reordered, err := planner.Compare(reg, live)
+	for _, observations := range observed {
+		slices.Reverse(observations)
+	}
+	reordered, err := planner.CompareOrigins(reg, planner.Origins{Tailnet: live, Sources: observed})
 	if err != nil {
 		t.Fatal(err)
 	}
 	assertReportGolden(t, stem, reordered)
+}
+
+// fixtureObservations reads <stem>.sources.json, which maps tenant/space to the
+// observations of its sources. A fixture without one declares no sources.
+func fixtureObservations(t *testing.T, stem string) map[registry.SpaceRef][]planner.SourceObservation {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", stem+".sources.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bySpace map[string][]planner.SourceObservation
+	//nolint:musttag // this offline fixture uses internal Go field names, not the public wire contract
+	if err = json.Unmarshal(raw, &bySpace); err != nil {
+		t.Fatal(err)
+	}
+	out := make(map[registry.SpaceRef][]planner.SourceObservation, len(bySpace))
+	for key, observations := range bySpace {
+		tenant, space, _ := strings.Cut(key, "/")
+		out[registry.SpaceRef{Tenant: tenant, Name: space}] = observations
+	}
+	return out
 }
 
 func assertReportGolden(t *testing.T, stem string, report planner.Report) {
@@ -283,5 +313,78 @@ func TestCompareEmpty(t *testing.T) {
 	got, err := planner.Compare(registry.Allocations{}, devices.Snapshot{})
 	if err != nil || got.DriftCount != 0 || got.Entries == nil || len(got.Entries) != 0 {
 		t.Fatalf("empty comparison = %#v, %v; want non-nil empty entries", got, err)
+	}
+}
+
+func loadFixture(t *testing.T, stem string) registry.Allocations {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", stem+".registry.hujson"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err = os.WriteFile(hujsonstore.Path(dir, "example.ts.net"), raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reg, err := registry.NewLedger(hujsonstore.New(dir, nil), nil).LoadForPlanning(t.Context(), "example.ts.net")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return reg
+}
+
+func TestOnlyComparesTheChosenOriginsAndSaysWhatItLeftOut(t *testing.T) {
+	t.Parallel()
+	reg := loadFixture(t, "sources")
+	acmeProd := registry.SpaceRef{Tenant: "acme", Name: "prod"}
+	for name, check := range map[string]struct {
+		only     planner.Selection
+		sources  map[registry.SpaceRef][]planner.SourceObservation
+		excluded []string
+		origins  []string
+	}{
+		"the tailnet": {
+			only:     planner.Selection{Tailnet: true},
+			excluded: []string{"sources:acme/prod", "udp_port"},
+		},
+		"one space": {
+			only:     planner.Selection{Spaces: map[registry.SpaceRef]bool{acmeProd: true}},
+			sources:  fixtureObservations(t, "sources"),
+			excluded: []string{"tailnet", "udp_port"},
+			origins:  []string{planner.OriginSources},
+		},
+	} {
+		report, err := planner.CompareOrigins(reg, planner.Origins{Sources: check.sources, Only: &check.only})
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if !slices.Equal(report.Excluded, check.excluded) {
+			t.Errorf("%s: excluded = %v, want %v", name, report.Excluded, check.excluded)
+		}
+		var origins []string
+		for _, entry := range report.Entries {
+			if !slices.Contains(origins, entry.Origin) {
+				origins = append(origins, entry.Origin)
+			}
+		}
+		if !slices.Equal(origins, check.origins) {
+			t.Errorf("%s: entry origins = %q, want %q", name, origins, check.origins)
+		}
+	}
+}
+
+func TestUnreadSourcesFailTheComparison(t *testing.T) {
+	t.Parallel()
+	reg := loadFixture(t, "sources")
+	if _, err := planner.Compare(reg, devices.Snapshot{}); err == nil {
+		t.Error("a tailnet-only comparison of a registry with sources passed")
+	}
+	empty := map[registry.SpaceRef][]planner.SourceObservation{{Tenant: "acme", Name: "prod"}: nil}
+	report, err := planner.CompareOrigins(reg, planner.Origins{Sources: empty})
+	if err != nil {
+		t.Fatalf("an empty network was refused: %v", err)
+	}
+	if report.DriftCount != 4 {
+		t.Errorf("drift = %d, want every routed pool of acme/prod unused", report.DriftCount)
 	}
 }

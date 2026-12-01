@@ -331,6 +331,20 @@ Collision and drift keep their current mapping, because goa
 A missing credential is reported as `comparison_failed` or `invalid_input`
 with the text `server has no Tailscale API credentials configured`.
 
+### Server-side source reads
+
+`add-live-sources` puts source collection in `ipamsvc` (its D5), so the server
+needs no second path: `plan`, `check`, `subnet allocate`, and
+`list_space_observations` read a space's sources inside the request, with the
+credentials of the server host's provider environment (for `aws-vpc`, the AWS
+credential chain of the pod or VM). `live_tailnet` is already optional there.
+
+A declaration therefore chooses which account and region the server reads with
+its own credentials, so `add_source` and `remove_source` need `admin`, not
+`reserve`. Reading declarations and the sources themselves needs `read`. A
+missing provider credential on the server is `source_credentials`, whose text
+says the server has none configured, as for a missing Tailscale credential.
+
 ### Sanitizer seeding in remote mode
 
 `list_identities` (new, `GET /tailnet/{tailnet}/ipam/identities`, needs

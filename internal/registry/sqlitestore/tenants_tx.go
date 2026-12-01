@@ -12,7 +12,7 @@ var (
 	errAbsentTenant = errors.New("tenant does not exist")
 	errAbsentSpace  = errors.New("address space does not exist")
 	errTenantInUse  = errors.New("tenant has address spaces")
-	errSpaceInUse   = errors.New("address space has pools or site mappings")
+	errSpaceInUse   = errors.New("address space has pools, site mappings, or sources")
 )
 
 func (t *writeTx) PutTenant(name string, metadata registry.ReservationMetadata) error {
@@ -96,7 +96,7 @@ func (t *writeTx) DeleteAddressSpace(ref registry.SpaceRef) (bool, error) {
 	if !exists {
 		return false, nil
 	}
-	if len(space.Pools) > 0 || len(space.Sites) > 0 {
+	if len(space.Pools) > 0 || len(space.Sites) > 0 || len(space.Sources) > 0 {
 		return false, errSpaceInUse
 	}
 	if err = t.exec(`DELETE FROM address_spaces WHERE tailnet_id = ? AND tenant = ? AND name = ?`,

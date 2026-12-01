@@ -26,6 +26,9 @@ const (
 	// MapSiteMappings is the event kind of a space's site mapping. It validates
 	// as part of MapTenants.
 	MapSiteMappings
+	// MapSources is the event kind of a space's live-source declaration. It
+	// validates as part of MapTenants.
+	MapSources
 )
 
 // TxOptions controls one View or Update.
@@ -102,8 +105,9 @@ type Allocations struct {
 //     tenant that maps it invalid.
 //  11. Containment. A put inside an absent tenant or space is an error, except
 //     that PutAddressSpace adds DefaultTenant when it is absent. Deleting a
-//     tenant that has spaces, or a space that has pools or mappings, is an
-//     error. PutSiteMapping is an error when another space maps the ID.
+//     tenant that has spaces, or a space that has pools, mappings, or sources,
+//     is an error. PutSiteMapping is an error when another space maps the ID.
+//     PutSource in the default space is an error.
 //
 // A backend that also implements HistoryReader records one event per Put or
 // effective Delete, in the same transaction as the mutation. Callers therefore
@@ -149,6 +153,8 @@ type Tx interface {
 	DeleteAddressSpace(space SpaceRef) (bool, error)
 	PutSiteMapping(space SpaceRef, id, site string) error
 	DeleteSiteMapping(space SpaceRef, id string) (bool, error)
+	PutSource(space SpaceRef, name string, entry SourceEntry) error
+	DeleteSource(space SpaceRef, name string) (bool, error)
 }
 
 type afterSuccessKey struct{}

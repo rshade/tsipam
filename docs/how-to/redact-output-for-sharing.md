@@ -33,6 +33,9 @@ Redacted, on stdout and stderr alike:
 - Tailnet names and registry aliases
 - Site labels, service identities, reservation owners
 - Tenant and space names. The default tenant's name, `default`, stays visible.
+- Source names, setting values such as a region or VPC ID, and the resource
+  identifiers a source reports. Source types and setting names stay visible, and
+  so do values a plugin publishes as a choice, such as `resource=subnet`.
 - The site and CIDR in a 4via6 label, and its via route. The label keeps its
   `4via6:<site-id>:` prefix, so a reader can still see which site ID it is.
 - Device names, addresses, advertised routes, enabled routes, users, and hostnames

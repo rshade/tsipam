@@ -1,0 +1,6 @@
+{
+  "acme/corp": [
+    {"Prefix": "10.0.0.0/24", "Evidence": "use1/subnet-0a"},
+    {"Prefix": "2001:db8::/64", "Evidence": "use1/subnet-0b"}
+  ]
+}

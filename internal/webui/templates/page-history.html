@@ -24,4 +24,4 @@
 </div>
 {{end}}
 {{end}}
-{{define "event-value"}}{{with .}}{{.Target}}{{if .External}} <span class="state ext">external</span>{{end}}{{with .Owner}}<div class="quiet">owner {{.}}</div>{{end}}{{with .Ticket}}<div class="quiet">ticket {{.}}</div>{{end}}{{with .Description}}<div class="quiet">description {{.}}</div>{{end}}{{with .ReservedAt}}<div class="quiet">reserved {{.}}</div>{{end}}{{else}}<span class="quiet">none</span>{{end}}{{end}}
+{{define "event-value"}}{{with .}}{{.Target}}{{if .External}} <span class="state ext">external</span>{{end}}{{with .Owner}}<div class="quiet">owner {{.}}</div>{{end}}{{with .Ticket}}<div class="quiet">ticket {{.}}</div>{{end}}{{with .Description}}<div class="quiet">description {{.}}</div>{{end}}{{with .ReservedAt}}<div class="quiet">reserved {{.}}</div>{{end}}{{with .Settings}}<div class="quiet">settings {{.}}</div>{{end}}{{else}}<span class="quiet">none</span>{{end}}{{end}}

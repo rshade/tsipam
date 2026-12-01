@@ -259,6 +259,11 @@ func nextFreeOutput(
 		}
 		liveTaken = live.taken(devices)
 	}
+	observed, err := listSourceTaken(ctx, client, tailnet, space)
+	if err != nil {
+		return nil, err
+	}
+	liveTaken = append(liveTaken, observed...)
 	blocks := nextFreeBlocks(
 		search.pool, search.size, nextFreeTaken(reservations, liveTaken), search.count, search.all,
 	)
@@ -292,6 +297,35 @@ func listSubnetPoolReservations(
 		return nil, fmt.Errorf("unexpected list_subnet_pools result type %T", result)
 	}
 	return reservations, nil
+}
+
+// listSourceTaken returns the prefixes a named space's sources report, as the
+// server reads them for subnet allocate. The default space declares none.
+func listSourceTaken(
+	ctx context.Context, client *ipamclient.Client, tailnet string, space registry.SpaceRef,
+) ([]netip.Prefix, error) {
+	if space.IsDefault() {
+		return nil, nil
+	}
+	result, err := client.ListSpaceObservations()(ctx, &ipam.ListSpaceObservationsPayload{
+		Tailnet: tailnet, Tenant: tenantPointer(space), Space: space.Name,
+	})
+	if err != nil {
+		return nil, err
+	}
+	observations, ok := result.([]*ipam.SpaceObservation)
+	if !ok {
+		return nil, fmt.Errorf("unexpected list_space_observations result type %T", result)
+	}
+	taken := make([]netip.Prefix, 0, len(observations))
+	for _, observation := range observations {
+		prefix, parseErr := netip.ParsePrefix(observation.Prefix)
+		if parseErr != nil {
+			return nil, fmt.Errorf("source observation %q: %w", observation.Prefix, parseErr)
+		}
+		taken = append(taken, prefix)
+	}
+	return taken, nil
 }
 
 // deviceRoutes parses every advertised route, dropping any that do not parse.

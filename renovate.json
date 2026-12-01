@@ -22,6 +22,11 @@
       "description": "gen/ records the goa version, so the module and the generator must move together; run mise run gen on the PR",
       "matchPackageNames": ["goa.design/goa/v3", "goa.design/goa/v3/**"],
       "groupName": "goa"
+    },
+    {
+      "description": "the AWS SDK releases its modules together and often; one PR keeps them in step",
+      "matchPackageNames": ["github.com/aws/aws-sdk-go-v2", "github.com/aws/aws-sdk-go-v2/**", "github.com/aws/smithy-go"],
+      "groupName": "aws-sdk-go-v2"
     }
   ]
 }

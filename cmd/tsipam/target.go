@@ -18,6 +18,9 @@ import (
 	"github.com/rshade/tsipam/internal/loopback"
 	"github.com/rshade/tsipam/internal/registry"
 	"github.com/rshade/tsipam/internal/registry/backend"
+	"github.com/rshade/tsipam/internal/sources"
+	"github.com/rshade/tsipam/internal/sources/catalog"
+	"github.com/rshade/tsipam/internal/sources/collect"
 )
 
 const (
@@ -29,6 +32,10 @@ const (
 
 type liveSnapshotFunc func(context.Context, string, diagnostics.Logger) (devices.Snapshot, error)
 
+// pluginLookup finds the plugin of a source type. Tests pass a fake; nil is
+// the compiled-in catalog.
+type pluginLookup func(sourceType string) (sources.Plugin, bool)
+
 // registryTarget is where a registry-backed command sends its requests. It is
 // the one place commands reach server code (see boundary_test.go).
 type registryTarget struct {
@@ -36,6 +43,8 @@ type registryTarget struct {
 	logger   diagnostics.Logger
 	// collectLive reads live allocations for plan and check; nil elsewhere.
 	collectLive liveSnapshotFunc
+	// lookupPlugin finds source plugins; nil is the compiled-in catalog.
+	lookupPlugin pluginLookup
 }
 
 func addRegistryFlags(cmd *cobra.Command, tailnet *string) {
@@ -54,7 +63,7 @@ func (s *commandState) registryTarget(cmd *cobra.Command) (registryTarget, error
 	if err != nil {
 		return registryTarget{}, err
 	}
-	return registryTarget{selector: selector, logger: s.logger}, nil
+	return registryTarget{selector: selector, logger: s.logger, lookupPlugin: s.lookupPlugin}, nil
 }
 
 // resolveRegistry applies the selection order: an explicit flag, then
@@ -97,11 +106,19 @@ func (t registryTarget) run(ctx context.Context, fn func(context.Context, *ipamc
 	}
 	defer closeStore()
 	handler := ipamhttp.NewHandler(&ipamsvc.Service{
-		Ledger:      ledger,
-		Logger:      t.logger,
-		CollectLive: t.collectLive,
+		Ledger:         ledger,
+		Logger:         t.logger,
+		CollectLive:    t.collectLive,
+		CollectSources: collect.Collector{Lookup: t.plugins()}.Collect,
 	}, ipamhttp.WithTracerProvider(trace.SpanFromContext(ctx).TracerProvider()))
 	return loopback.Run(ctx, handler, t.logger, fn)
+}
+
+func (t registryTarget) plugins() collect.Lookup {
+	if t.lookupPlugin != nil {
+		return collect.Lookup(t.lookupPlugin)
+	}
+	return catalog.Lookup
 }
 
 // locations lists the filesystem names that identify the registry, for the

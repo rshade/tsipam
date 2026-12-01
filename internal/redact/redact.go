@@ -29,6 +29,8 @@ const (
 	KindPort     = "port"
 	KindAddress  = "address"
 	KindUsage    = "usage"
+	KindSource   = "source"
+	KindSetting  = "setting"
 )
 
 const toolName = "tsipam"
@@ -47,6 +49,8 @@ func EventKinds(event string) (string, string) {
 		return KindTenant, ""
 	case registry.MapAddressSpaces.String():
 		return KindSpace, ""
+	case registry.MapSources.String():
+		return KindSource, ""
 	default:
 		return "", KindSite
 	}

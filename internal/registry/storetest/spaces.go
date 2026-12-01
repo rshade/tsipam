@@ -97,6 +97,9 @@ func normalized(tenant registry.TenantEntry) registry.TenantEntry {
 		if len(space.Pools) == 0 {
 			space.Pools = nil
 		}
+		if len(space.Sources) == 0 {
+			space.Sources = nil
+		}
 		if tenant.Spaces == nil {
 			tenant.Spaces = map[string]registry.SpaceEntry{}
 		}
@@ -442,6 +445,7 @@ func mutateSpaces(tx registry.Tx) error {
 		tx.PutAddressSpace(acmeCorp, registry.ReservationMetadata{Owner: "changed"}),
 		tx.PutSiteMapping(acmeCorp, "4", chicago),
 		tx.PutSubnetPool(acmeCorp, "10.3.0.0/16", routed(boston)),
+		tx.PutSource(acmeCorp, use1, eastSource()),
 	)
 }
 
@@ -475,6 +479,9 @@ func spacesRehearsal(t *testing.T, store registry.Store) {
 		tenant, _, err := tx.Tenant(acme)
 		if tenant.Spaces[corp].Sites["4"] != chicago {
 			t.Error("the rehearsal did not see its own mapping")
+		}
+		if !tenant.Spaces[corp].Sources[use1].Equal(eastSource()) {
+			t.Error("the rehearsal did not see its own source")
 		}
 		return err
 	}); err != nil {

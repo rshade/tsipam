@@ -195,6 +195,8 @@ func identityValues(ctx context.Context, db querier, tailnet string) registry.Id
 	out.Services = column("SELECT DISTINCT service FROM service_addresses")
 	out.Devices = column("SELECT DISTINCT device FROM udp_ports")
 	out.Actors = column("SELECT DISTINCT actor FROM events")
+	out.Sources = column("SELECT DISTINCT name FROM " + tableSpaceSources)
+	out.SettingValues = sourceSettingValues(ctx, db, tailnet)
 	addEventIdentities(ctx, db, tailnet, &out)
 	return out
 }
@@ -268,5 +270,8 @@ func addEventIdentity(out *registry.Identities, kindName, key string, stored sql
 		out.Spaces = append(out.Spaces, key)
 	case registry.MapSiteMappings:
 		out.Sites = append(out.Sites, value.Target)
+	case registry.MapSources:
+		out.Sources = append(out.Sources, key)
+		out.SettingValues = append(out.SettingValues, registry.IdentitySettingValues(value.Target, value.Settings)...)
 	}
 }

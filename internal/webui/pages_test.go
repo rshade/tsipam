@@ -437,3 +437,31 @@ func TestSanitizedFiltersMatchWhatIsShown(t *testing.T) {
 	matched := get(t, handler, page[1]+"?owner="+placeholder)
 	wantText(t, matched.body, "OPS-1")
 }
+
+func TestHistoryShowsSourceSettings(t *testing.T) {
+	t.Parallel()
+	event := []*ipam.RegistryEvent{{
+		At: "2026-11-25T12:00:00Z", Action: "reserve", Kind: "source", Key: "use1",
+		Tenant: new("acme"), Space: new("corp"),
+		After: &ipam.RegistryEventValue{
+			Target: "aws-vpc", Settings: map[string]string{"region": "us-east-1", "resource": "subnet"},
+		},
+	}}
+	for level, check := range map[sanitize.Level]struct{ want, not []string }{
+		sanitize.Off:      {want: []string{"aws-vpc", "settings region=us-east-1,resource=subnet"}},
+		sanitize.Identity: {want: []string{"aws-vpc", "resource=subnet"}, not: []string{"us-east-1", "use1"}},
+		sanitize.Strict:   {want: []string{"aws-vpc", "resource=subnet"}, not: []string{"us-east-1", "use1"}},
+	} {
+		opts := everything(t)
+		opts.history, opts.level, opts.keyHex = event, level, strings.Repeat("ab", 32)
+		handler := server(t, seeded(t, twoTenants(t)), opts)
+		// The alias in a page's path is itself redacted, so the overview gives it.
+		link := regexp.MustCompile(`href="(/ui/[^/"]+/history)"`).FindStringSubmatch(get(t, handler, "/").body)
+		if link == nil {
+			t.Fatalf("%s: the overview links to no history page", level)
+		}
+		got := get(t, handler, link[1])
+		wantText(t, got.body, check.want...)
+		wantNoText(t, got.body, check.not...)
+	}
+}

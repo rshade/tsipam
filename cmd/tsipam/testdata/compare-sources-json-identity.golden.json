@@ -1,0 +1,74 @@
+{
+  "schema_version": "2",
+  "tool": "tsipam",
+  "sanitization": {
+    "level": "identity",
+    "scheme": "hmac-sha256-v1",
+    "scope": "tailnet",
+    "key_id": "sk1_no67li5dhj2da3z6o244tkhrpq"
+  },
+  "command": "plan",
+  "status": "drift",
+  "message": "found 3 allocation drift(s)",
+  "tailnet": "tailnet-72padakxy6dm62vqcuooc2su2i",
+  "comparison": {
+    "live_tailnet": "",
+    "drift_count": 3,
+    "entries": [
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-ptsvfj5otrrnrjyvxwccjlihe4",
+        "kind": "subnet_pool",
+        "state": "matched",
+        "key": "cidr-vtio2z3o76pojgunkgmzy6e46u",
+        "expected": "site-inq4pllk45cfsal7kw3a7pmzfm",
+        "observed": [
+          "source-6snrk3zuewxb5r6hjhlolqlys4/resource-gdhjh662nznp7mdlkqazg4bqqq"
+        ],
+        "routes": [],
+        "origin": "sources"
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-ptsvfj5otrrnrjyvxwccjlihe4",
+        "kind": "subnet_pool",
+        "state": "reserved_but_unadvertised",
+        "key": "cidr-t23gzd6ahgb3kzjsinhdzjijoy",
+        "expected": "site-rho2mdybr3uperdwnim56ioh4a",
+        "observed": [],
+        "routes": [],
+        "origin": "sources"
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-ptsvfj5otrrnrjyvxwccjlihe4",
+        "kind": "subnet_pool",
+        "state": "conflict",
+        "key": "cidr-gkty6jwxg5t2u3b4y4oltoptca",
+        "expected": "site-ovfjbhpuzzluzfweecpuerwt5i",
+        "observed": [
+          "source-6snrk3zuewxb5r6hjhlolqlys4/resource-qksojrnwizszdscopvfgrivopi"
+        ],
+        "routes": [],
+        "origin": "sources"
+      },
+      {
+        "tenant": "tenant-urwhxx4ih26rhj464pycv52hvu",
+        "space": "space-ptsvfj5otrrnrjyvxwccjlihe4",
+        "kind": "subnet_pool",
+        "state": "unreserved_but_live",
+        "key": "cidr-ptd77hc2y2wqrfmrfislu366qy",
+        "observed": [
+          "source-6snrk3zuewxb5r6hjhlolqlys4/resource-z47chwsqojbmfbnwuekedm2qhi"
+        ],
+        "routes": [],
+        "origin": "sources"
+      }
+    ],
+    "excluded": [
+      "sources:tenant-sfv4qewfq6to4gt626gx7f4fxq/space-ptsvfj5otrrnrjyvxwccjlihe4",
+      "tailnet",
+      "udp_port"
+    ]
+  }
+}

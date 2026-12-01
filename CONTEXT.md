@@ -44,7 +44,9 @@ Crossing one of these is a bug, not a trade-off.
 
 - **Never writes to a network it plans.** That covers the tailnet and every
   on-prem or cloud network with a pool in the registry. The only Tailscale API
-  calls are device and Service listings. `tsipam` writes nothing but its own
+  calls are device and Service listings, and a live source only describes the
+  network it reads: `aws-vpc` calls `ec2:DescribeVpcs` and `ec2:DescribeSubnets`
+  and nothing else, a fact its two-method client enforces at compile time. `tsipam` writes nothing but its own
   registry: the HuJSON file and its lock, or the SQLite database. It only reads
   the policy file `check-policy` compares. Writing to any network waits for a
   plugin boundary and its own decision. `tsipam serve` joins the tailnet as a
@@ -92,8 +94,9 @@ Crossing one of these is a bug, not a trade-off.
   `viper`). `github.com/rshade/ax-go` is the CLI runtime: the root package and
   `mcp` in `cmd/tsipam` only, and `axtest` in tests only. It brings the
   OpenTelemetry SDK, the MCP Go SDK, and zerolog, and it has one maintainer.
-  `goa` is a deliberate framework dependency. Adding another needs the same
-  explicit decision.
+  `goa` is a deliberate framework dependency, and `aws-sdk-go-v2` (`config` and
+  `service/ec2`) is the deliberate client of the `aws-vpc` source. Adding another
+  needs the same explicit decision.
 - **No real identities in the repo.** Fixtures use `example.com` and
   `example.ts.net`. CI's gitleaks rule rejects any other MagicDNS name.
 
@@ -103,6 +106,7 @@ Crossing one of these is a bug, not a trade-off.
 | --- | --- | --- |
 | Declared intent | `<registry-dir>/<tailnet>.ipam.hujson`, comment-preserving HuJSON (the default), or a SQLite database (`sqlite://<path>`) | `tsipam` (`internal/registry`) |
 | Live use | Tailscale API device and Service listings, read through `tscli` | The tailnet |
+| Live use beyond the tailnet | The sources a space declares, read through compiled-in plugins with the caller's provider credentials | The network each source reads |
 | Policy membership | The tailnet policy file passed to `check-policy` | The operator |
 | Caller identity and permissions (`serve` only) | `WhoIsForService` and grant app capabilities | The tailnet policy |
 
@@ -118,8 +122,10 @@ literal `local`.
   machine reaches the same commands as tools over the stdio of
   `tsipam mcp-server`. Planned: HTTPS requests from tailnet callers to
   `tsipam serve` through `svc:tsipam`.
-- **Outbound:** read-only Tailscale API calls; reads and writes of the local
-  registry; stdout and stderr per the AX conventions in
+- **Outbound:** read-only Tailscale API calls; read-only calls to the networks
+  a space's sources observe (for `aws-vpc`, the EC2 API of one region), with the
+  credentials of the provider's standard environment; reads and writes of the
+  local registry; stdout and stderr per the AX conventions in
   [`docs/reference/ax-conventions.md`](docs/reference/ax-conventions.md).
   Planned: in remote mode, HTTPS requests to the server instead of the local
   registry and API.

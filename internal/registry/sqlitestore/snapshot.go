@@ -43,7 +43,7 @@ func (s *snapshot) require(kinds []registry.MapKind) error {
 			_, err = s.ServiceAddresses()
 		case registry.MapUDPPorts:
 			_, err = s.UDPPorts()
-		case registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings:
+		case registry.MapTenants, registry.MapAddressSpaces, registry.MapSiteMappings, registry.MapSources:
 			err = s.allTenants()
 		default:
 			err = errors.New("unknown registry map")

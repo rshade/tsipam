@@ -1,0 +1,6 @@
+registry="compare-alias" live_tailnet=""
+subnet_pool	matched	10.10.0.0/16	expected="east-private"	observed=["use1-private/vpc-0aaa1111"]	routes=[]	tenant="acme"	space="prod"	origin=sources
+subnet_pool	reserved_but_unadvertised	10.30.0.0/16	expected="spare-private"	observed=[]	routes=[]	tenant="acme"	space="prod"	origin=sources
+subnet_pool	conflict	10.60.0.0/16	expected="held-private"	observed=["use1-private/vpc-0bbb2222"]	routes=[]	tenant="acme"	space="prod"	origin=sources
+subnet_pool	unreserved_but_live	172.31.0.0/16	expected=""	observed=["use1-private/vpc-0ccc3333"]	routes=[]	tenant="acme"	space="prod"	origin=sources
+drift_count=3 excluded=sources:globex/prod,tailnet,udp_port (not compared)
