@@ -523,3 +523,14 @@ space and for a mapped space, and none for a space compared with no live state.
   and `calc next-free 10.0.0.0/16 --size 24` runs with each `--space`
 - **THEN** `Boston` returns `10.0.1.0/24`, `Lab` returns `10.0.0.0/24`, and no
   live read occurs
+
+### Requirement: Calc next-free reads a space's sources
+
+In a space that declares sources, `calc next-free` SHALL exclude their same-family
+prefixes and SHALL exit 2 with empty stdout when any of them cannot be read.
+
+#### Scenario: The suggestion matches the allocation
+
+- **WHEN** `calc next-free` and then `subnet allocate` run with the same pool,
+  size, tenant, and space, and nothing else changes
+- **THEN** both name the same block
