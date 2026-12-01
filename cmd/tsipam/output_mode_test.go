@@ -192,6 +192,11 @@ func TestEveryLeafPublishesItsRunVaryingFields(t *testing.T) {
 		if contract.stamps {
 			want = append([]string{"data.reserved_at"}, meta...)
 		}
+		// ui's address differs in every run, its port and its secret, and so
+		// does the message that gives it.
+		if name == commandUI {
+			want = append([]string{"data.message", "data.url"}, meta...)
+		}
 		if got := publishedFields(t, name); !slices.Equal(got, want) {
 			t.Errorf("%s publishes %v, want %v", name, got, want)
 		}

@@ -206,6 +206,10 @@ type outputEnvelope struct {
 	Counts   *transferCountsOutput `json:"counts,omitempty"`
 	Import   *importOutput         `json:"import,omitempty"`
 
+	// URL opens the pages ui serves. Sanitization keeps it: a loopback
+	// address and the run's secret identify nothing in the tailnet.
+	URL string `json:"url,omitempty"`
+
 	// messageBuilder, when set, renders Message from this envelope's own
 	// exported fields at emit time instead of Message being pre-formatted
 	// with raw values. emitOutput calls it after any sanitization has run,
@@ -450,6 +454,7 @@ func sanitizeOutput(input *outputEnvelope, output *sanitize.Sanitizer) *outputEn
 		Message:                   output.Text(input.Message),
 		messageBuilder:            input.messageBuilder,
 		supernetsFromRegistry:     input.supernetsFromRegistry,
+		URL:                       input.URL,
 		Tailnet:                   output.Value(kindTailnet, input.Tailnet),
 		Changed:                   input.Changed,
 		ID:                        input.ID,

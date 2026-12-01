@@ -622,6 +622,7 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 			"  tsipam port reserve 41642 branch-fw01 --site branch-office\n" +
 			"  tsipam site-id list -format json\n" +
 			"  tsipam devices list -verbose\n" +
+			"  tsipam ui\n" +
 			"  tsipam -schema",
 		Args:          cobra.NoArgs,
 		SilenceErrors: true,
@@ -697,6 +698,7 @@ func newRootCommandWithDependencies(state *commandState, deps commandDependencie
 	root.AddCommand(newPlanningCommand(state, commandCheck, deps.collectLive))
 	root.AddCommand(newPolicyCheckCommand(state))
 	root.AddCommand(newRegistryCommand(state))
+	root.AddCommand(newUICommand(state))
 	root.InitDefaultHelpFlag()
 	return root
 }

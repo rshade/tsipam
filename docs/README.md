@@ -16,6 +16,7 @@ and flags; `tsipam --help` and `tsipam -schema` are authoritative.
 - [Check AWS VPCs against the registry](how-to/check-aws-vpcs.md)
 - [Redact output for sharing](how-to/redact-output-for-sharing.md)
 - [Use tsipam from an MCP client](how-to/use-from-an-mcp-client.md)
+- [Look at a registry in a browser](how-to/use-the-web-ui.md)
 - [Run a SQLite registry](how-to/run-a-sqlite-registry.md)
 - [Export and import a registry](how-to/export-and-import-a-registry.md)
 - [Smoke-test a release](how-to/release-smoke.md)

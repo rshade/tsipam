@@ -284,12 +284,13 @@ func assertToolHints(t *testing.T, tools []mcpTool) {
 	}
 }
 
-// TestEveryLeafButCheckIsPinned ties the pinned list to the command tree.
-func TestEveryLeafButCheckIsPinned(t *testing.T) {
+// TestEveryLeafButCheckAndUIIsPinned ties the pinned list to the command tree.
+// check's report is plan's result, and ui opens a listener.
+func TestEveryLeafButCheckAndUIIsPinned(t *testing.T) {
 	t.Parallel()
 	var want []string
 	for _, name := range leafNames() {
-		if name != commandCheck {
+		if name != commandCheck && name != commandUI {
 			want = append(want, toolName+"-"+strings.ReplaceAll(name, " ", "-"))
 		}
 	}

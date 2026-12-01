@@ -1,6 +1,6 @@
 {{define "content"}}
 {{if .View.Unlisted}}
-<p class="notice"><strong>Tenants could not be listed.</strong> Only the default tenant is shown. Run tsipam tenant list on the server to see why.</p>
+<p class="notice"><strong>Tenants could not be listed.</strong> Only the default tenant is shown. Run tsipam tenant list{{if not .Local}} on the server{{end}} to see why.</p>
 {{end}}
 {{range .View.Tenants}}
 <section class="tenant">

@@ -419,7 +419,7 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		"Changed", "ID", "CIDR", "Address", "Site", "Service", "SiteIDs", "SubnetPools",
 		"ServiceAddresses", "Port", "Device", "UDPPorts", "Devices", "Subnets", "Supernets", "FreeBlocks", "BlockInfo",
 		"Comparison", "PolicyComparison", "Events", "Usage", "Mappings", "Tenants", "Spaces", "Source", "Sources",
-		"Document", "Counts", "Import",
+		"Document", "Counts", "Import", "URL",
 	); len(missing) != 0 {
 		t.Errorf("outputEnvelope fields without an explicit sanitization decision: %v", missing)
 	}

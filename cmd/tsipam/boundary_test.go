@@ -46,6 +46,7 @@ func packageRoles() map[string]string {
 		"internal/devices":              roleServer,
 		"internal/ipamhttp":             roleServer,
 		"internal/ipamsvc":              roleServer,
+		"internal/localui":              roleServer,
 		"internal/planner":              roleServer,
 		"internal/policycheck":          roleServer,
 		"internal/registry/backend":     roleServer,
@@ -65,12 +66,15 @@ func commandExceptions() map[string][]string {
 	return map[string][]string{
 		"target.go": {
 			"internal/devices",
+			"internal/ipamconn",
 			"internal/ipamhttp",
 			"internal/ipamsvc",
+			"internal/localui",
 			"internal/loopback",
 			"internal/registry/backend",
 			"internal/sources/catalog",
 			"internal/sources/collect",
+			"internal/webui",
 		},
 		// devices list reads the Tailscale API from the caller's machine.
 		"devices.go": {"internal/devices"},

@@ -48,7 +48,8 @@ stdin. Nothing stays running.
 tsipam __schema --as=mcp | jq -r '.tools[].name'
 ```
 
-Every leaf command except `check` is a tool, named by its path with hyphens:
+Every leaf command except `check` and `ui` is a tool, named by its path with
+hyphens:
 `tsipam-site-id-reserve`, `tsipam-calc-split`, `tsipam-plan`, and so on. The
 tenant and space commands are tools too, as in `tsipam-tenant-reserve`,
 `tsipam-space-list`, and `tsipam-space-map`. Each

@@ -25,6 +25,10 @@ type Config struct {
 	Tailnets func(context.Context) ([]string, error)
 	// Drift is nil when the server has no drift targets.
 	Drift DriftSource
+	// Local is true for a host that serves the person who started it, such as
+	// tsipam ui. It has no grants, scheduled comparison, or operator, so pages
+	// that fall short suggest what that person can do.
+	Local bool
 	// Redact replaces identities when the server is sanitized.
 	Redact *redact.Set
 	// BlockSizes are the prefix lengths free blocks are counted at.
@@ -146,6 +150,12 @@ type failure struct {
 }
 
 func (s *server) fail(w http.ResponseWriter, status int) {
+	s.render(w, status, "failure", s.failurePage(status, ""))
+}
+
+// failurePage describes a refusal or an error. read names the page whose read
+// failed.
+func (s *server) failurePage(status int, read string) failure {
 	page := failure{Status: status}
 	switch status {
 	case http.StatusForbidden:
@@ -159,7 +169,23 @@ func (s *server) fail(w http.ResponseWriter, status int) {
 		page.Title = "The registry could not be read"
 		page.Message = "Try again later. If it keeps failing, ask the server's operator."
 	}
-	s.render(w, status, "failure", page)
+	switch {
+	case !s.cfg.Local:
+	case status == http.StatusForbidden:
+		page.Message = "This run shows one registry, and it has no such page or tenant. Start from the overview."
+	case status == http.StatusInternalServerError:
+		page.Message = "Try again. To see why, run " + listCommand(read) + " with the same registry flags."
+	}
+	return page
+}
+
+// listCommand is the command that reads what a page reads, and prints why it
+// cannot.
+func listCommand(page string) string {
+	if page == "history" {
+		return "tsipam registry history"
+	}
+	return "tsipam subnet list"
 }
 
 // readFailed answers a list error: a refusal as 403, anything else as 500.
@@ -169,5 +195,5 @@ func (s *server) readFailed(w http.ResponseWriter, page string, err error) {
 		return
 	}
 	diagnostics.Warn(s.cfg.Logger, "web page could not read the registry", "page", page)
-	s.fail(w, http.StatusInternalServerError)
+	s.render(w, http.StatusInternalServerError, "failure", s.failurePage(http.StatusInternalServerError, page))
 }

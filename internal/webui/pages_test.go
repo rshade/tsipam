@@ -465,3 +465,67 @@ func TestHistoryShowsSourceSettings(t *testing.T) {
 		wantNoText(t, got.body, check.not...)
 	}
 }
+
+type brokenHistory struct{ webui.API }
+
+func (brokenHistory) ListHistory(context.Context, *ipam.ListHistoryPayload) ([]*ipam.RegistryEvent, error) {
+	return nil, errors.New("database is locked")
+}
+
+// A server and a local host fail and fall short for different reasons, so each
+// page tells its reader what that reader can actually do.
+func TestHostSpecificAdvice(t *testing.T) {
+	t.Parallel()
+	denied := grant{aliases: []string{"no-such-alias"}}
+	for name, test := range map[string]struct {
+		target        string
+		opts          options
+		status        int
+		server, local string
+	}{
+		"no scheduled comparison": {
+			target: "/ui/" + alias + "/drift", status: http.StatusOK,
+			server: "--drift-tailnet", local: "No scheduled comparison runs here",
+		},
+		"refused page": {
+			target: "/ui/no-such-registry/pools", status: http.StatusForbidden,
+			server: "tsipam whoami", local: "Start from the overview",
+		},
+		"refused tenant": {
+			target: "/ui/" + alias + "/spaces?tenant=no-such-tenant", status: http.StatusForbidden,
+			server: "tsipam whoami", local: "Start from the overview",
+		},
+		"failed read": {
+			target: "/ui/" + alias + "/history", status: http.StatusInternalServerError,
+			opts:   options{api: func(api webui.API) webui.API { return brokenHistory{api} }},
+			server: "ask the server's operator", local: "tsipam registry history",
+		},
+		"unknown free blocks": {
+			target: "/ui/" + alias + "/pools", status: http.StatusOK,
+			server: "no completed drift run covers this registry",
+			local:  "no comparison with the live tailnet runs here",
+		},
+		"unlisted tenants": {
+			target: "/ui/" + alias + "/spaces", status: http.StatusOK,
+			opts:   options{api: func(api webui.API) webui.API { return brokenTenants{api} }},
+			server: "tsipam tenant list on the server", local: "Run tsipam tenant list to see why",
+		},
+		"no registry": {
+			target: "/", status: http.StatusOK, opts: options{grant: denied},
+			server: "tsipam whoami", local: "There is no registry to show",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			remote := get(t, server(t, seeded(t, twoTenants(t)), test.opts), test.target)
+			wantStatus(t, remote, test.status)
+			wantText(t, remote.body, test.server)
+			test.opts.local = true
+			local := get(t, server(t, seeded(t, twoTenants(t)), test.opts), test.target)
+			wantStatus(t, local, test.status)
+			wantText(t, local.body, test.local)
+			wantNoText(t, local.body,
+				"whoami", "grant", "operator", "on the server", "--drift-tailnet", "drift run", "--verbose")
+		})
+	}
+}

@@ -67,8 +67,9 @@ commands that can stamp it: `subnet allocate`, and `site-id`, `subnet`,
 | `tenant`, `space` | The named tenant and space a result is about. Absent for the default tenant and its `tailnet` space, so an existing command's output does not change. |
 
 Failures write one error object to stderr and nothing to stdout, except that
-`check` and `check-policy` write their report before failing on drift; see
-[Exit codes](exit-codes.md).
+`check` and `check-policy` write their report before failing on drift, and `ui`
+writes its address once it is listening, so a later failure leaves that result
+there; see [Exit codes](exit-codes.md).
 
 `-schema`, `__schema`, `--version`, `--help`, and `completion` keep their own
 output forms and are never wrapped.
@@ -79,6 +80,7 @@ Every field below is inside `data`.
 
 | Command | Field | Contents |
 | --- | --- | --- |
+| `ui` | `url` | the address that opens the pages, written once the listener is up; it holds the run's secret and is not sanitized |
 | `site-id reserve`, `site-id release` | `changed`, `id`, `site` | `changed` is a boolean; reserve also echoes `owner`, `description`, `ticket`, `reserved_at` when present |
 | `subnet reserve`, `subnet release` | `changed`, `cidr`, `site` | plus metadata fields on reserve |
 | `subnet allocate` | `changed`, `cidr`, `site` | plus metadata fields; `changed` is `false` on a `--ticket` replay; an exhausted pool exits 2 with no document |

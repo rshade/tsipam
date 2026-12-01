@@ -14,8 +14,11 @@
   `ipamsvc` (the goa service every command runs through), `ipamhttp` (its HTTP
   handler), `ipamconn` (its generated client), `loopback` (a private Unix
   socket that serves a handler for one command), `planner` and `policycheck`
-  (pure comparisons against live state), `devices` (tailnet inventory), and
+  (pure comparisons against live state), `devices` (tailnet inventory), `webui`
+  (the web pages), `localui` (the guarded loopback listener of `tsipam ui`), and
   `diagnostics`.
+- `tsipam serve` (planned) and `tsipam ui` are the only commands that may listen
+  on a network, under the conditions in [`CONTEXT.md`](CONTEXT.md).
 - Client and server code stay separate. Commands reach server packages only
   through `cmd/tsipam/target.go`. `cmd/tsipam/boundary_test.go` enforces this,
   lists the few exceptions, and gives each package a role; add new packages
