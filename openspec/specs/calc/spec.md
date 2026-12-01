@@ -120,8 +120,9 @@ address ranges cannot silently overflow a consumer's integer parsing.
 `tsipam calc next-free <pool-cidr> --size <prefix>` SHALL return the first
 available IPv4 or IPv6 child CIDR of the requested size within the canonical
 pool. It SHALL exclude every overlapping same-family subnet-pool reservation
-for the selected registry tailnet and every overlapping same-family route
-advertised by a live device. Other-family and outside-pool prefixes SHALL be
+in the selected space of the selected registry tailnet and every overlapping
+same-family live prefix that is compared with that space, which for the
+default space is every route advertised by a live device. Other-family and outside-pool prefixes SHALL be
 ignored. It SHALL perform no registry write or other mutation. IPv4-mapped
 prefixes of `/96` or longer SHALL normalize to IPv4 before target validation;
 shorter mapped-looking prefixes SHALL remain IPv6.
@@ -370,7 +371,7 @@ that stateless calc output is exempt from sanitization.
 ### Requirement: Aggregate subnet reservations from the selected registry
 
 `tsipam calc aggregate --from-registry` SHALL summarize all subnet-pool
-reservations in the selected registry using the same normalization and
+reservations in one space of the selected registry using the same normalization and
 minimal-cover calculation as positional aggregation. It SHALL perform the
 read through the registry API, without collecting live device routes or
 mutating the registry. `--registry-dir` SHALL use the shared directory
@@ -491,3 +492,34 @@ usage errors.
 
 - **WHEN** an IPv6 pool is searched with `--size 129`
 - **THEN** the command rejects the target with a usage error
+
+### Requirement: Registry aggregation selects a space
+
+`calc aggregate --from-registry` SHALL read the space selected by `--tenant` (default
+`default`) and `--space` (default `tailnet`). Either flag without `--from-registry`
+SHALL be a usage error.
+
+#### Scenario: One space is aggregated
+
+- **WHEN** the default space holds `10.0.0.0/25`, `Boston` holds
+  `10.0.0.128/25`, and `calc aggregate --from-registry` runs
+- **THEN** stdout is `10.0.0.0/25`
+
+#### Scenario: Space requires registry mode
+
+- **WHEN** `calc aggregate --space Boston 10.0.0.0/24` runs
+- **THEN** it exits 2 with an error naming `--from-registry`
+
+### Requirement: Calc next-free selects a space
+
+`calc next-free` SHALL accept `--tenant` and `--space` with the same defaults. In a
+mapped space the live prefixes SHALL be those decoded from via routes that carry any
+site ID it maps. It SHALL require a live read for the default
+space and for a mapped space, and none for a space compared with no live state.
+
+#### Scenario: The same search in two spaces
+
+- **WHEN** `Boston` holds `10.0.0.0/24`, `Lab` holds nothing, neither is mapped,
+  and `calc next-free 10.0.0.0/16 --size 24` runs with each `--space`
+- **THEN** `Boston` returns `10.0.1.0/24`, `Lab` returns `10.0.0.0/24`, and no
+  live read occurs

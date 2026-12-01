@@ -32,10 +32,14 @@ record no event.
 ### Requirement: Event content
 
 Each event SHALL carry its time (RFC 3339, UTC), the tailnet key, an action
-(`reserve`, `allocate`, `release`, or `import`), the map kind (`site_id`,
-`subnet_pool`, `service_address`, or `udp_port`), the canonical key (plus the
-site for UDP ports), the stored value before and after the change, and an
-actor.
+(`reserve`, `allocate`, `release`, `import`, `map`, or `unmap`), the kind
+(`site_id`, `subnet_pool`, `service_address`, `udp_port`, `tenant`,
+`address_space`, or `site_mapping`), the canonical key (plus the site for UDP ports),
+the stored value before and after the change, and an actor. The key of a tenant or
+space SHALL be its name, with an empty target. The key of a site mapping SHALL be its
+site ID, with the bound site as target. An event inside a named space SHALL also
+carry the space, an event inside a named tenant the tenant, and the value of an
+external pool its usage; these fields SHALL be absent otherwise.
 
 #### Scenario: Metadata amendment shows before and after
 
@@ -51,6 +55,26 @@ actor.
   `svc:dashboard`
 - **THEN** the `release` event's before value names `svc:dashboard` and its
   after value is empty
+
+#### Scenario: A mapping
+
+- **WHEN** `space map corp 3 --site Boston` and then `space unmap corp 3 --yes`
+  change a SQLite registry
+- **THEN** history holds a `map` event of kind `site_mapping` with key `3` and after
+  target `Boston`, and an `unmap` event whose before target is `Boston` and whose
+  after value is empty
+
+#### Scenario: Equal CIDRs for two tenants
+
+- **WHEN** `10.0.0.0/24` is reserved in `corp` of `acme` and of `globex`
+- **THEN** `registry history --key 10.0.0.0/24` returns both events, each with its
+  tenant and space
+
+#### Scenario: A usage change
+
+- **WHEN** a routed pool is reserved again with `--usage external`
+- **THEN** the event's after value has usage `external`, and its before value has
+  no usage
 
 ### Requirement: Local commands record no actor
 
@@ -122,3 +146,16 @@ under the same rules as the list commands for the same values.
   owner `alice@example.com`
 - **WHEN** `tsipam registry history --format json` runs
 - **THEN** stdout does not contain `alice@example.com`
+
+### Requirement: Space history is filtered and sanitized
+
+`registry history --kind` SHALL accept the new kinds. When sanitization is active,
+history output SHALL redact tenant and space names under the same rules as
+`tenant list` and `space list`. An event without a tenant or space SHALL keep its
+human output.
+
+#### Scenario: Names are redacted
+
+- **GIVEN** `TAILSCALE_SANITIZE=identity` and events for space `corp` of `acme`
+- **WHEN** `registry history --kind address_space --format json` runs
+- **THEN** stdout holds those events and contains neither `corp` nor `acme`
