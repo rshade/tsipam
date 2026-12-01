@@ -321,9 +321,9 @@ Collision and drift keep their current mapping, because goa
 - `allocate_subnet_pool` refuses a non-empty `live_taken` with
   `invalid_input`, and collects live routes itself with `CollectLive`
   inside the request.
-- `plan` makes `live_tailnet` optional. The design change drops it from
-  `Required`, and the loopback client still sends it. The server uses its
-  configured tailnet and refuses a different value.
+- `plan`'s `live_tailnet` is already optional (`add-live-sources` dropped
+  it from `Required`), and the loopback client still sends it. The server
+  uses its configured tailnet and refuses a different value.
 - `list_live_routes` (new, `GET /tailnet/{tailnet}/ipam/live-routes`,
   needs `read`) returns the advertised routes `calc next-free` counts as
   taken.
@@ -386,7 +386,6 @@ If the call fails, the command fails closed with exit 2.
   HTTP block.
 - New methods: `list_live_routes`, `list_identities`, and `whoami`.
   `whoami` is the one method that does not return `forbidden`.
-- `plan.live_tailnet` becomes optional.
 - No goa `Security` schemes. Authentication happens at the network layer,
   and an empty scheme would mislead OpenAPI readers. The OpenAPI
   description says so instead.
