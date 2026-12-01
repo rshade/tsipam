@@ -30,6 +30,8 @@ type Endpoints struct {
 	AddSource             goa.Endpoint
 	RemoveSource          goa.Endpoint
 	ListSpaceObservations goa.Endpoint
+	ExportRegistry        goa.Endpoint
+	ImportRegistry        goa.Endpoint
 	ListSiteIds           goa.Endpoint
 	ReserveSiteID         goa.Endpoint
 	ReleaseSiteID         goa.Endpoint
@@ -63,6 +65,8 @@ func NewEndpoints(s Service) *Endpoints {
 		AddSource:             NewAddSourceEndpoint(s),
 		RemoveSource:          NewRemoveSourceEndpoint(s),
 		ListSpaceObservations: NewListSpaceObservationsEndpoint(s),
+		ExportRegistry:        NewExportRegistryEndpoint(s),
+		ImportRegistry:        NewImportRegistryEndpoint(s),
 		ListSiteIds:           NewListSiteIdsEndpoint(s),
 		ReserveSiteID:         NewReserveSiteIDEndpoint(s),
 		ReleaseSiteID:         NewReleaseSiteIDEndpoint(s),
@@ -96,6 +100,8 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.AddSource = m(e.AddSource)
 	e.RemoveSource = m(e.RemoveSource)
 	e.ListSpaceObservations = m(e.ListSpaceObservations)
+	e.ExportRegistry = m(e.ExportRegistry)
+	e.ImportRegistry = m(e.ImportRegistry)
 	e.ListSiteIds = m(e.ListSiteIds)
 	e.ReserveSiteID = m(e.ReserveSiteID)
 	e.ReleaseSiteID = m(e.ReleaseSiteID)
@@ -243,6 +249,24 @@ func NewListSpaceObservationsEndpoint(s Service) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
 		p := req.(*ListSpaceObservationsPayload)
 		return s.ListSpaceObservations(ctx, p)
+	}
+}
+
+// NewExportRegistryEndpoint returns an endpoint function that calls the method
+// "export_registry" of service "ipam".
+func NewExportRegistryEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ExportRegistryPayload)
+		return s.ExportRegistry(ctx, p)
+	}
+}
+
+// NewImportRegistryEndpoint returns an endpoint function that calls the method
+// "import_registry" of service "ipam".
+func NewImportRegistryEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*ImportRegistryPayload)
+		return s.ImportRegistry(ctx, p)
 	}
 }
 

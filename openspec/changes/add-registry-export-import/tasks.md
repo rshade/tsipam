@@ -69,7 +69,7 @@
 
 ## 3. Service contract
 
-- [ ] 3.1 Add `RegistryContents`, `TenantReservation`,
+- [x] 3.1 Add `RegistryContents`, `TenantReservation`,
       `AddressSpaceReservation`, `SiteMappingReservation`, an array of the
       existing `SourceRecord`, the `tenant`,
       `space`, and `usage` fields on `SubnetPoolReservation`, `ImportReport`,
@@ -77,7 +77,7 @@
       `import_refused` 409) to `design/`, run `mise run gen`, and verify
       `go build ./...` fails only for the two missing `ipamsvc` methods and the
       `gen/` diff touches only the new methods, types, and fields
-- [ ] 3.2 Implement `ExportRegistry` and `ImportRegistry` in `internal/ipamsvc`
+- [x] 3.2 Implement `ExportRegistry` and `ImportRegistry` in `internal/ipamsvc`
       over the ledger, mapping `ImportRefusedError` to `import_refused` and
       normalization failures to `invalid_input`; verify `ipamsvc` tests for
       both methods, both modes, and both errors pass, and `mise run gen-check`

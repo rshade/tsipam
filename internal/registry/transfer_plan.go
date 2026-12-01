@@ -185,6 +185,10 @@ func (p *importPlanner) siteID(entry SiteIDEntry) error {
 }
 
 func (p *importPlanner) tenant(entry TenantRecord) error {
+	// A tenant record names its tenant: "" would read as the default one.
+	if entry.Name == "" {
+		return invalidInput(errors.New("importing tenant: tenant name must not be empty"))
+	}
 	name, err := NormalizeTenantName(entry.Name)
 	if err == nil {
 		err = copiedMetadataValid(entry.ReservationMetadata)

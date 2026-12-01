@@ -76,6 +76,14 @@ type Client struct {
 	// list_space_observations endpoint.
 	ListSpaceObservationsDoer goahttp.Doer
 
+	// ExportRegistry Doer is the HTTP client used to make requests to the
+	// export_registry endpoint.
+	ExportRegistryDoer goahttp.Doer
+
+	// ImportRegistry Doer is the HTTP client used to make requests to the
+	// import_registry endpoint.
+	ImportRegistryDoer goahttp.Doer
+
 	// ListSiteIds Doer is the HTTP client used to make requests to the
 	// list_site_ids endpoint.
 	ListSiteIdsDoer goahttp.Doer
@@ -163,6 +171,8 @@ func NewClient(
 		AddSourceDoer:             doer,
 		RemoveSourceDoer:          doer,
 		ListSpaceObservationsDoer: doer,
+		ExportRegistryDoer:        doer,
+		ImportRegistryDoer:        doer,
 		ListSiteIdsDoer:           doer,
 		ReserveSiteIDDoer:         doer,
 		ReleaseSiteIDDoer:         doer,
@@ -534,6 +544,49 @@ func (c *Client) ListSpaceObservations() goa.Endpoint {
 		resp, err := c.ListSpaceObservationsDoer.Do(req)
 		if err != nil {
 			return nil, goahttp.ErrRequestError("ipam", "list_space_observations", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ExportRegistry returns an endpoint that makes HTTP requests to the ipam
+// service export_registry server.
+func (c *Client) ExportRegistry() goa.Endpoint {
+	var (
+		decodeResponse = DecodeExportRegistryResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildExportRegistryRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ExportRegistryDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "export_registry", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// ImportRegistry returns an endpoint that makes HTTP requests to the ipam
+// service import_registry server.
+func (c *Client) ImportRegistry() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeImportRegistryRequest(c.encoder)
+		decodeResponse = DecodeImportRegistryResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildImportRegistryRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.ImportRegistryDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "import_registry", err)
 		}
 		return decodeResponse(resp)
 	}

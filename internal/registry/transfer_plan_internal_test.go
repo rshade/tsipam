@@ -300,6 +300,7 @@ func TestPlanImportRejectsInvalidEntries(t *testing.T) {
 		"host bits":     {SubnetPools: []SubnetPoolEntry{{CIDR: "10.0.0.1/24", Site: planHQ}}},
 		"reserved-at":   {SiteIDs: []SiteIDEntry{{ID: "1", Site: planHQ, ReservedAt: "x"}}},
 		"default space": {Spaces: []SpaceRecord{{Space: SpaceRef{}}}},
+		"empty tenant":  {Tenants: []TenantRecord{{Name: "", Owner: "x"}}},
 		"source type":   {Sources: []SourceListing{{Space: planAcmeCorp, Name: planSource, Entry: SourceEntry{Type: "nope"}}}},
 		"usage":         {SubnetPools: []SubnetPoolEntry{{CIDR: planCIDR, Site: planHQ, Usage: "sideways"}}},
 	} {

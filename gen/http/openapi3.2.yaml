@@ -214,6 +214,246 @@ paths:
                                 name: policy_check_failed
                                 temporary: false
                                 timeout: false
+    /tailnet/{tailnet}/ipam/export:
+        get:
+            tags:
+                - ipam
+            summary: export_registry ipam
+            description: Return every reservation of the registry. Every map must validate.
+            operationId: ipam#export_registry
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Iusto optio.
+                  example: Iusto optio.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RegistryContents'
+                            example:
+                                address_spaces:
+                                    - description: Adipisci enim placeat qui aut.
+                                      name: Atque qui culpa rerum id.
+                                      owner: Quos eos autem ratione.
+                                      reserved_at: "1972-01-24T02:57:39Z"
+                                      tenant: Corporis amet.
+                                      ticket: Ab asperiores dicta excepturi eius quis.
+                                    - description: Adipisci enim placeat qui aut.
+                                      name: Atque qui culpa rerum id.
+                                      owner: Quos eos autem ratione.
+                                      reserved_at: "1972-01-24T02:57:39Z"
+                                      tenant: Corporis amet.
+                                      ticket: Ab asperiores dicta excepturi eius quis.
+                                service_addresses:
+                                    - address: Accusamus provident.
+                                      description: Quidem sapiente voluptatem.
+                                      owner: Qui voluptas corporis et pariatur.
+                                      reserved_at: "2009-09-06T05:13:56Z"
+                                      service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                                      ticket: Id velit dignissimos.
+                                    - address: Accusamus provident.
+                                      description: Quidem sapiente voluptatem.
+                                      owner: Qui voluptas corporis et pariatur.
+                                      reserved_at: "2009-09-06T05:13:56Z"
+                                      service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                                      ticket: Id velit dignissimos.
+                                site_ids:
+                                    - description: Accusamus sapiente nesciunt consequatur.
+                                      id: Error ipsum illum soluta voluptas debitis.
+                                      owner: Tempore qui vel ab.
+                                      reserved_at: "2009-03-24T17:11:36Z"
+                                      site: Sint excepturi dicta porro.
+                                      ticket: Qui et deleniti laboriosam est enim.
+                                    - description: Accusamus sapiente nesciunt consequatur.
+                                      id: Error ipsum illum soluta voluptas debitis.
+                                      owner: Tempore qui vel ab.
+                                      reserved_at: "2009-03-24T17:11:36Z"
+                                      site: Sint excepturi dicta porro.
+                                      ticket: Qui et deleniti laboriosam est enim.
+                                site_mappings:
+                                    - site: Nulla non reiciendis quia non.
+                                      site_id: Eos voluptatibus quidem ut aut.
+                                      space: Voluptas excepturi delectus voluptas.
+                                      tenant: Magnam quo ex quasi animi suscipit.
+                                    - site: Nulla non reiciendis quia non.
+                                      site_id: Eos voluptatibus quidem ut aut.
+                                      space: Voluptas excepturi delectus voluptas.
+                                      tenant: Magnam quo ex quasi animi suscipit.
+                                sources:
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                subnet_pools:
+                                    - cidr: Molestias accusantium voluptatem pariatur.
+                                      description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                      owner: Voluptas assumenda earum ea facere.
+                                      reserved_at: "2001-09-22T10:18:33Z"
+                                      site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
+                                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
+                                    - cidr: Molestias accusantium voluptatem pariatur.
+                                      description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                      owner: Voluptas assumenda earum ea facere.
+                                      reserved_at: "2001-09-22T10:18:33Z"
+                                      site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
+                                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
+                                    - cidr: Molestias accusantium voluptatem pariatur.
+                                      description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                      owner: Voluptas assumenda earum ea facere.
+                                      reserved_at: "2001-09-22T10:18:33Z"
+                                      site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
+                                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
+                                    - cidr: Molestias accusantium voluptatem pariatur.
+                                      description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                      owner: Voluptas assumenda earum ea facere.
+                                      reserved_at: "2001-09-22T10:18:33Z"
+                                      site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
+                                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
+                                tenants:
+                                    - description: Quisquam laborum voluptas aut quia est.
+                                      name: Enim inventore.
+                                      owner: Omnis sunt.
+                                      reserved_at: "1979-03-29T12:43:05Z"
+                                      ticket: Ut eos tempora non aut.
+                                    - description: Quisquam laborum voluptas aut quia est.
+                                      name: Enim inventore.
+                                      owner: Omnis sunt.
+                                      reserved_at: "1979-03-29T12:43:05Z"
+                                      ticket: Ut eos tempora non aut.
+                                udp_ports:
+                                    - device: Quam tenetur accusamus placeat nulla minus.
+                                      port: Doloremque eum nisi quae nihil hic adipisci.
+                                      site: Voluptatibus rerum.
+                                    - device: Quam tenetur accusamus placeat nulla minus.
+                                      port: Doloremque eum nisi quae nihil hic adipisci.
+                                      site: Voluptatibus rerum.
+                                    - device: Quam tenetur accusamus placeat nulla minus.
+                                      port: Doloremque eum nisi quae nihil hic adipisci.
+                                      site: Voluptatibus rerum.
+                                    - device: Quam tenetur accusamus placeat nulla minus.
+                                      port: Doloremque eum nisi quae nihil hic adipisci.
+                                      site: Voluptatibus rerum.
     /tailnet/{tailnet}/ipam/history:
         get:
             tags:
@@ -421,6 +661,308 @@ paths:
                                 name: unsupported
                                 temporary: false
                                 timeout: false
+    /tailnet/{tailnet}/ipam/import:
+        post:
+            tags:
+                - ipam
+            summary: import_registry ipam
+            description: 'Apply reservations to the registry in one transaction: every entry, or none. An import adds and updates, and never deletes.'
+            operationId: ipam#import_registry
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Est voluptas rerum tempora.
+                  example: Est voluptas rerum tempora.
+            requestBody:
+                description: Request body for import_registry.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ImportRegistryRequestBody'
+                        example:
+                            contents:
+                                address_spaces:
+                                    - description: Adipisci enim placeat qui aut.
+                                      name: Atque qui culpa rerum id.
+                                      owner: Quos eos autem ratione.
+                                      reserved_at: "1972-01-24T02:57:39Z"
+                                      tenant: Corporis amet.
+                                      ticket: Ab asperiores dicta excepturi eius quis.
+                                    - description: Adipisci enim placeat qui aut.
+                                      name: Atque qui culpa rerum id.
+                                      owner: Quos eos autem ratione.
+                                      reserved_at: "1972-01-24T02:57:39Z"
+                                      tenant: Corporis amet.
+                                      ticket: Ab asperiores dicta excepturi eius quis.
+                                    - description: Adipisci enim placeat qui aut.
+                                      name: Atque qui culpa rerum id.
+                                      owner: Quos eos autem ratione.
+                                      reserved_at: "1972-01-24T02:57:39Z"
+                                      tenant: Corporis amet.
+                                      ticket: Ab asperiores dicta excepturi eius quis.
+                                service_addresses:
+                                    - address: Accusamus provident.
+                                      description: Quidem sapiente voluptatem.
+                                      owner: Qui voluptas corporis et pariatur.
+                                      reserved_at: "2009-09-06T05:13:56Z"
+                                      service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                                      ticket: Id velit dignissimos.
+                                    - address: Accusamus provident.
+                                      description: Quidem sapiente voluptatem.
+                                      owner: Qui voluptas corporis et pariatur.
+                                      reserved_at: "2009-09-06T05:13:56Z"
+                                      service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                                      ticket: Id velit dignissimos.
+                                site_ids:
+                                    - description: Accusamus sapiente nesciunt consequatur.
+                                      id: Error ipsum illum soluta voluptas debitis.
+                                      owner: Tempore qui vel ab.
+                                      reserved_at: "2009-03-24T17:11:36Z"
+                                      site: Sint excepturi dicta porro.
+                                      ticket: Qui et deleniti laboriosam est enim.
+                                    - description: Accusamus sapiente nesciunt consequatur.
+                                      id: Error ipsum illum soluta voluptas debitis.
+                                      owner: Tempore qui vel ab.
+                                      reserved_at: "2009-03-24T17:11:36Z"
+                                      site: Sint excepturi dicta porro.
+                                      ticket: Qui et deleniti laboriosam est enim.
+                                site_mappings:
+                                    - site: Nulla non reiciendis quia non.
+                                      site_id: Eos voluptatibus quidem ut aut.
+                                      space: Voluptas excepturi delectus voluptas.
+                                      tenant: Magnam quo ex quasi animi suscipit.
+                                    - site: Nulla non reiciendis quia non.
+                                      site_id: Eos voluptatibus quidem ut aut.
+                                      space: Voluptas excepturi delectus voluptas.
+                                      tenant: Magnam quo ex quasi animi suscipit.
+                                    - site: Nulla non reiciendis quia non.
+                                      site_id: Eos voluptatibus quidem ut aut.
+                                      space: Voluptas excepturi delectus voluptas.
+                                      tenant: Magnam quo ex quasi animi suscipit.
+                                    - site: Nulla non reiciendis quia non.
+                                      site_id: Eos voluptatibus quidem ut aut.
+                                      space: Voluptas excepturi delectus voluptas.
+                                      tenant: Magnam quo ex quasi animi suscipit.
+                                sources:
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                    - name: Nostrum magnam.
+                                      settings:
+                                        Labore et.: Quidem a vitae.
+                                        Quo at ex est.: Hic id.
+                                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                                      tenant: Ut magni.
+                                      type: Id et sed vitae.
+                                subnet_pools:
+                                    - cidr: Molestias accusantium voluptatem pariatur.
+                                      description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                      owner: Voluptas assumenda earum ea facere.
+                                      reserved_at: "2001-09-22T10:18:33Z"
+                                      site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
+                                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
+                                    - cidr: Molestias accusantium voluptatem pariatur.
+                                      description: Qui ea.
+                                      mappings:
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                        - cidr: Quaerat architecto earum magnam.
+                                          label: Hic eum qui.
+                                          route: Sit dolore omnis quos illum.
+                                          site: Possimus ad voluptas.
+                                          site_id: Sed voluptas vitae ut dolor.
+                                      owner: Voluptas assumenda earum ea facere.
+                                      reserved_at: "2001-09-22T10:18:33Z"
+                                      site: Dolorem et id non.
+                                      space: Id rerum.
+                                      tenant: Minima incidunt.
+                                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                                      usage: Deserunt natus facere quas accusantium iste fuga.
+                                tenants:
+                                    - description: Quisquam laborum voluptas aut quia est.
+                                      name: Enim inventore.
+                                      owner: Omnis sunt.
+                                      reserved_at: "1979-03-29T12:43:05Z"
+                                      ticket: Ut eos tempora non aut.
+                                    - description: Quisquam laborum voluptas aut quia est.
+                                      name: Enim inventore.
+                                      owner: Omnis sunt.
+                                      reserved_at: "1979-03-29T12:43:05Z"
+                                      ticket: Ut eos tempora non aut.
+                                    - description: Quisquam laborum voluptas aut quia est.
+                                      name: Enim inventore.
+                                      owner: Omnis sunt.
+                                      reserved_at: "1979-03-29T12:43:05Z"
+                                      ticket: Ut eos tempora non aut.
+                                    - description: Quisquam laborum voluptas aut quia est.
+                                      name: Enim inventore.
+                                      owner: Omnis sunt.
+                                      reserved_at: "1979-03-29T12:43:05Z"
+                                      ticket: Ut eos tempora non aut.
+                                udp_ports:
+                                    - device: Quam tenetur accusamus placeat nulla minus.
+                                      port: Doloremque eum nisi quae nihil hic adipisci.
+                                      site: Voluptatibus rerum.
+                                    - device: Quam tenetur accusamus placeat nulla minus.
+                                      port: Doloremque eum nisi quae nihil hic adipisci.
+                                      site: Voluptatibus rerum.
+                            merge: true
+                            plan: true
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ImportReport'
+                            example:
+                                changed: 9087660783673869509
+                                counts:
+                                    - add: 4638123014797749059
+                                      conflict: 2894703948984800448
+                                      kind: site_id
+                                      unchanged: 3694106731239878770
+                                      update: 2794560165390035408
+                                    - add: 4638123014797749059
+                                      conflict: 2894703948984800448
+                                      kind: site_id
+                                      unchanged: 3694106731239878770
+                                      update: 2794560165390035408
+                                    - add: 4638123014797749059
+                                      conflict: 2894703948984800448
+                                      kind: site_id
+                                      unchanged: 3694106731239878770
+                                      update: 2794560165390035408
+                                entries:
+                                    - action: conflict
+                                      existing: Velit dolores voluptas nobis.
+                                      key: Est adipisci repellendus dolores.
+                                      kind: site_mapping
+                                      reason: Quia velit cupiditate qui quas et.
+                                      settings:
+                                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                                      site: Aut voluptatem et.
+                                      space: Hic et facere minima illum est.
+                                      target: Dolorum eos et sapiente quos autem.
+                                      tenant: Fugiat repellendus est reprehenderit a at.
+                                    - action: conflict
+                                      existing: Velit dolores voluptas nobis.
+                                      key: Est adipisci repellendus dolores.
+                                      kind: site_mapping
+                                      reason: Quia velit cupiditate qui quas et.
+                                      settings:
+                                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                                      site: Aut voluptatem et.
+                                      space: Hic et facere minima illum est.
+                                      target: Dolorum eos et sapiente quos autem.
+                                      tenant: Fugiat repellendus est reprehenderit a at.
+                                    - action: conflict
+                                      existing: Velit dolores voluptas nobis.
+                                      key: Est adipisci repellendus dolores.
+                                      kind: site_mapping
+                                      reason: Quia velit cupiditate qui quas et.
+                                      settings:
+                                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                                      site: Aut voluptatem et.
+                                      space: Hic et facere minima illum est.
+                                      target: Dolorum eos et sapiente quos autem.
+                                      tenant: Fugiat repellendus est reprehenderit a at.
+                                    - action: conflict
+                                      existing: Velit dolores voluptas nobis.
+                                      key: Est adipisci repellendus dolores.
+                                      kind: site_mapping
+                                      reason: Quia velit cupiditate qui quas et.
+                                      settings:
+                                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                                      site: Aut voluptatem et.
+                                      space: Hic et facere minima illum est.
+                                      target: Dolorum eos et sapiente quos autem.
+                                      tenant: Fugiat repellendus est reprehenderit a at.
+                                mode: empty
+                                planned: true
+                                refusal: non_empty_target
+                "400":
+                    description: 'invalid_input: A source entry is not one any reserve would accept.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'import_refused: The import was refused as a whole; nothing was written.'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ImportRefusal'
+                            example:
+                                conflict_count: 1057855854339851638
+                                message: At fuga enim ipsa earum aliquam.
+                                name: Non aut totam dolorem consequatur ex nesciunt.
+                                refusal: conflict
     /tailnet/{tailnet}/ipam/plan:
         get:
             tags:
@@ -2801,6 +3343,44 @@ components:
             required:
                 - source
                 - changed
+        AddressSpaceReservation:
+            type: object
+            properties:
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Adipisci enim placeat qui aut.
+                name:
+                    type: string
+                    description: Space name.
+                    example: Atque qui culpa rerum id.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Quos eos autem ratione.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1972-01-24T02:57:39Z"
+                    format: date-time
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Corporis amet.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Ab asperiores dicta excepturi eius quis.
+            description: A reserved named address space, without its contents.
+            example:
+                description: Adipisci enim placeat qui aut.
+                name: Atque qui culpa rerum id.
+                owner: Quos eos autem ratione.
+                reserved_at: "1972-01-24T02:57:39Z"
+                tenant: Corporis amet.
+                ticket: Ab asperiores dicta excepturi eius quis.
+            required:
+                - name
         AllocateSubnetPoolRequestBody:
             type: object
             properties:
@@ -3266,6 +3846,542 @@ components:
                 - temporary
                 - timeout
                 - fault
+        ImportEntry:
+            type: object
+            properties:
+                action:
+                    type: string
+                    description: What the import does with the entry.
+                    example: conflict
+                    enum:
+                        - add
+                        - unchanged
+                        - update
+                        - conflict
+                existing:
+                    type: string
+                    description: What the target holds that the entry was compared with.
+                    example: Velit dolores voluptas nobis.
+                key:
+                    type: string
+                    description: 'Canonical key: a site ID, name, CIDR, address, or port.'
+                    example: Est adipisci repellendus dolores.
+                kind:
+                    type: string
+                    description: Reservation kind.
+                    example: site_mapping
+                    enum:
+                        - site_id
+                        - tenant
+                        - address_space
+                        - source
+                        - site_mapping
+                        - subnet_pool
+                        - service_address
+                        - udp_port
+                reason:
+                    type: string
+                    description: Why a conflict is one.
+                    example: Quia velit cupiditate qui quas et.
+                settings:
+                    type: object
+                    description: Settings of a source.
+                    example:
+                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                    additionalProperties:
+                        type: string
+                        example: Officia vel ipsum et aut iste.
+                site:
+                    type: string
+                    description: Site of a UDP port.
+                    example: Aut voluptatem et.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Hic et facere minima illum est.
+                target:
+                    type: string
+                    description: Site, service, device, or source type; absent for a tenant or space.
+                    example: Dolorum eos et sapiente quos autem.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Fugiat repellendus est reprehenderit a at.
+            description: One source entry and what the import does, or would do, with it.
+            example:
+                action: conflict
+                existing: Velit dolores voluptas nobis.
+                key: Est adipisci repellendus dolores.
+                kind: site_mapping
+                reason: Quia velit cupiditate qui quas et.
+                settings:
+                    Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                    Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                site: Aut voluptatem et.
+                space: Hic et facere minima illum est.
+                target: Dolorum eos et sapiente quos autem.
+                tenant: Fugiat repellendus est reprehenderit a at.
+            required:
+                - kind
+                - key
+                - action
+        ImportKindCounts:
+            type: object
+            properties:
+                add:
+                    type: integer
+                    description: Entries added.
+                    example: 4638123014797749059
+                    format: int64
+                conflict:
+                    type: integer
+                    description: Entries the reserve rules refuse.
+                    example: 2894703948984800448
+                    format: int64
+                kind:
+                    type: string
+                    description: Reservation kind.
+                    example: site_id
+                    enum:
+                        - site_id
+                        - tenant
+                        - address_space
+                        - source
+                        - site_mapping
+                        - subnet_pool
+                        - service_address
+                        - udp_port
+                unchanged:
+                    type: integer
+                    description: Entries the target already held as given.
+                    example: 3694106731239878770
+                    format: int64
+                update:
+                    type: integer
+                    description: Entries whose metadata was merged.
+                    example: 2794560165390035408
+                    format: int64
+            description: The actions of one kind.
+            example:
+                add: 4638123014797749059
+                conflict: 2894703948984800448
+                kind: site_id
+                unchanged: 3694106731239878770
+                update: 2794560165390035408
+            required:
+                - kind
+                - add
+                - unchanged
+                - update
+                - conflict
+        ImportRefusal:
+            type: object
+            properties:
+                conflict_count:
+                    type: integer
+                    description: Number of conflicting entries.
+                    example: 1057855854339851638
+                    format: int64
+                message:
+                    type: string
+                    description: What refused the import, naming the first conflict when there is one.
+                    example: At fuga enim ipsa earum aliquam.
+                name:
+                    type: string
+                    description: 'Error name: import_refused.'
+                    example: Non aut totam dolorem consequatur ex nesciunt.
+                refusal:
+                    type: string
+                    description: Why the import was refused.
+                    example: conflict
+                    enum:
+                        - non_empty_target
+                        - conflict
+            description: An import refused as a whole. Nothing was written.
+            example:
+                conflict_count: 1057855854339851638
+                message: At fuga enim ipsa earum aliquam.
+                name: Non aut totam dolorem consequatur ex nesciunt.
+                refusal: conflict
+            required:
+                - name
+                - message
+                - refusal
+                - conflict_count
+        ImportRegistryRequestBody:
+            type: object
+            properties:
+                contents:
+                    $ref: '#/components/schemas/RegistryContents'
+                merge:
+                    type: boolean
+                    description: Add to a registry that holds reservations.
+                    default: false
+                    example: true
+                plan:
+                    type: boolean
+                    description: Report what the import would do and write nothing.
+                    default: false
+                    example: true
+            description: Request body for import_registry.
+            example:
+                contents:
+                    address_spaces:
+                        - description: Adipisci enim placeat qui aut.
+                          name: Atque qui culpa rerum id.
+                          owner: Quos eos autem ratione.
+                          reserved_at: "1972-01-24T02:57:39Z"
+                          tenant: Corporis amet.
+                          ticket: Ab asperiores dicta excepturi eius quis.
+                        - description: Adipisci enim placeat qui aut.
+                          name: Atque qui culpa rerum id.
+                          owner: Quos eos autem ratione.
+                          reserved_at: "1972-01-24T02:57:39Z"
+                          tenant: Corporis amet.
+                          ticket: Ab asperiores dicta excepturi eius quis.
+                        - description: Adipisci enim placeat qui aut.
+                          name: Atque qui culpa rerum id.
+                          owner: Quos eos autem ratione.
+                          reserved_at: "1972-01-24T02:57:39Z"
+                          tenant: Corporis amet.
+                          ticket: Ab asperiores dicta excepturi eius quis.
+                    service_addresses:
+                        - address: Accusamus provident.
+                          description: Quidem sapiente voluptatem.
+                          owner: Qui voluptas corporis et pariatur.
+                          reserved_at: "2009-09-06T05:13:56Z"
+                          service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                          ticket: Id velit dignissimos.
+                        - address: Accusamus provident.
+                          description: Quidem sapiente voluptatem.
+                          owner: Qui voluptas corporis et pariatur.
+                          reserved_at: "2009-09-06T05:13:56Z"
+                          service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                          ticket: Id velit dignissimos.
+                    site_ids:
+                        - description: Accusamus sapiente nesciunt consequatur.
+                          id: Error ipsum illum soluta voluptas debitis.
+                          owner: Tempore qui vel ab.
+                          reserved_at: "2009-03-24T17:11:36Z"
+                          site: Sint excepturi dicta porro.
+                          ticket: Qui et deleniti laboriosam est enim.
+                        - description: Accusamus sapiente nesciunt consequatur.
+                          id: Error ipsum illum soluta voluptas debitis.
+                          owner: Tempore qui vel ab.
+                          reserved_at: "2009-03-24T17:11:36Z"
+                          site: Sint excepturi dicta porro.
+                          ticket: Qui et deleniti laboriosam est enim.
+                    site_mappings:
+                        - site: Nulla non reiciendis quia non.
+                          site_id: Eos voluptatibus quidem ut aut.
+                          space: Voluptas excepturi delectus voluptas.
+                          tenant: Magnam quo ex quasi animi suscipit.
+                        - site: Nulla non reiciendis quia non.
+                          site_id: Eos voluptatibus quidem ut aut.
+                          space: Voluptas excepturi delectus voluptas.
+                          tenant: Magnam quo ex quasi animi suscipit.
+                        - site: Nulla non reiciendis quia non.
+                          site_id: Eos voluptatibus quidem ut aut.
+                          space: Voluptas excepturi delectus voluptas.
+                          tenant: Magnam quo ex quasi animi suscipit.
+                        - site: Nulla non reiciendis quia non.
+                          site_id: Eos voluptatibus quidem ut aut.
+                          space: Voluptas excepturi delectus voluptas.
+                          tenant: Magnam quo ex quasi animi suscipit.
+                    sources:
+                        - name: Nostrum magnam.
+                          settings:
+                            Labore et.: Quidem a vitae.
+                            Quo at ex est.: Hic id.
+                          space: Odio ipsum occaecati placeat ipsum eos officiis.
+                          tenant: Ut magni.
+                          type: Id et sed vitae.
+                        - name: Nostrum magnam.
+                          settings:
+                            Labore et.: Quidem a vitae.
+                            Quo at ex est.: Hic id.
+                          space: Odio ipsum occaecati placeat ipsum eos officiis.
+                          tenant: Ut magni.
+                          type: Id et sed vitae.
+                        - name: Nostrum magnam.
+                          settings:
+                            Labore et.: Quidem a vitae.
+                            Quo at ex est.: Hic id.
+                          space: Odio ipsum occaecati placeat ipsum eos officiis.
+                          tenant: Ut magni.
+                          type: Id et sed vitae.
+                    subnet_pools:
+                        - cidr: Molestias accusantium voluptatem pariatur.
+                          description: Qui ea.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                          owner: Voluptas assumenda earum ea facere.
+                          reserved_at: "2001-09-22T10:18:33Z"
+                          site: Dolorem et id non.
+                          space: Id rerum.
+                          tenant: Minima incidunt.
+                          ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                          usage: Deserunt natus facere quas accusantium iste fuga.
+                        - cidr: Molestias accusantium voluptatem pariatur.
+                          description: Qui ea.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                          owner: Voluptas assumenda earum ea facere.
+                          reserved_at: "2001-09-22T10:18:33Z"
+                          site: Dolorem et id non.
+                          space: Id rerum.
+                          tenant: Minima incidunt.
+                          ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                          usage: Deserunt natus facere quas accusantium iste fuga.
+                    tenants:
+                        - description: Quisquam laborum voluptas aut quia est.
+                          name: Enim inventore.
+                          owner: Omnis sunt.
+                          reserved_at: "1979-03-29T12:43:05Z"
+                          ticket: Ut eos tempora non aut.
+                        - description: Quisquam laborum voluptas aut quia est.
+                          name: Enim inventore.
+                          owner: Omnis sunt.
+                          reserved_at: "1979-03-29T12:43:05Z"
+                          ticket: Ut eos tempora non aut.
+                        - description: Quisquam laborum voluptas aut quia est.
+                          name: Enim inventore.
+                          owner: Omnis sunt.
+                          reserved_at: "1979-03-29T12:43:05Z"
+                          ticket: Ut eos tempora non aut.
+                        - description: Quisquam laborum voluptas aut quia est.
+                          name: Enim inventore.
+                          owner: Omnis sunt.
+                          reserved_at: "1979-03-29T12:43:05Z"
+                          ticket: Ut eos tempora non aut.
+                    udp_ports:
+                        - device: Quam tenetur accusamus placeat nulla minus.
+                          port: Doloremque eum nisi quae nihil hic adipisci.
+                          site: Voluptatibus rerum.
+                        - device: Quam tenetur accusamus placeat nulla minus.
+                          port: Doloremque eum nisi quae nihil hic adipisci.
+                          site: Voluptatibus rerum.
+                merge: true
+                plan: true
+            required:
+                - contents
+        ImportReport:
+            type: object
+            properties:
+                changed:
+                    type: integer
+                    description: Entries added or updated, or that a plan would add or update.
+                    example: 9087660783673869509
+                    format: int64
+                counts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ImportKindCounts'
+                    description: Action counts, one row per kind in planning order.
+                    example:
+                        - add: 4638123014797749059
+                          conflict: 2894703948984800448
+                          kind: site_id
+                          unchanged: 3694106731239878770
+                          update: 2794560165390035408
+                        - add: 4638123014797749059
+                          conflict: 2894703948984800448
+                          kind: site_id
+                          unchanged: 3694106731239878770
+                          update: 2794560165390035408
+                        - add: 4638123014797749059
+                          conflict: 2894703948984800448
+                          kind: site_id
+                          unchanged: 3694106731239878770
+                          update: 2794560165390035408
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ImportEntry'
+                    description: Source entries in planning order.
+                    example:
+                        - action: conflict
+                          existing: Velit dolores voluptas nobis.
+                          key: Est adipisci repellendus dolores.
+                          kind: site_mapping
+                          reason: Quia velit cupiditate qui quas et.
+                          settings:
+                            Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                            Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                          site: Aut voluptatem et.
+                          space: Hic et facere minima illum est.
+                          target: Dolorum eos et sapiente quos autem.
+                          tenant: Fugiat repellendus est reprehenderit a at.
+                        - action: conflict
+                          existing: Velit dolores voluptas nobis.
+                          key: Est adipisci repellendus dolores.
+                          kind: site_mapping
+                          reason: Quia velit cupiditate qui quas et.
+                          settings:
+                            Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                            Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                          site: Aut voluptatem et.
+                          space: Hic et facere minima illum est.
+                          target: Dolorum eos et sapiente quos autem.
+                          tenant: Fugiat repellendus est reprehenderit a at.
+                        - action: conflict
+                          existing: Velit dolores voluptas nobis.
+                          key: Est adipisci repellendus dolores.
+                          kind: site_mapping
+                          reason: Quia velit cupiditate qui quas et.
+                          settings:
+                            Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                            Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                          site: Aut voluptatem et.
+                          space: Hic et facere minima illum est.
+                          target: Dolorum eos et sapiente quos autem.
+                          tenant: Fugiat repellendus est reprehenderit a at.
+                        - action: conflict
+                          existing: Velit dolores voluptas nobis.
+                          key: Est adipisci repellendus dolores.
+                          kind: site_mapping
+                          reason: Quia velit cupiditate qui quas et.
+                          settings:
+                            Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                            Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                          site: Aut voluptatem et.
+                          space: Hic et facere minima illum est.
+                          target: Dolorum eos et sapiente quos autem.
+                          tenant: Fugiat repellendus est reprehenderit a at.
+                mode:
+                    type: string
+                    description: Whether the import required an empty target.
+                    example: empty
+                    enum:
+                        - empty
+                        - merge
+                planned:
+                    type: boolean
+                    description: Nothing was written because only a plan was asked.
+                    example: true
+                refusal:
+                    type: string
+                    description: Why a plan would be refused; absent when it would apply.
+                    example: non_empty_target
+                    enum:
+                        - non_empty_target
+                        - conflict
+            description: The outcome of an import, or of its plan.
+            example:
+                changed: 9087660783673869509
+                counts:
+                    - add: 4638123014797749059
+                      conflict: 2894703948984800448
+                      kind: site_id
+                      unchanged: 3694106731239878770
+                      update: 2794560165390035408
+                    - add: 4638123014797749059
+                      conflict: 2894703948984800448
+                      kind: site_id
+                      unchanged: 3694106731239878770
+                      update: 2794560165390035408
+                    - add: 4638123014797749059
+                      conflict: 2894703948984800448
+                      kind: site_id
+                      unchanged: 3694106731239878770
+                      update: 2794560165390035408
+                entries:
+                    - action: conflict
+                      existing: Velit dolores voluptas nobis.
+                      key: Est adipisci repellendus dolores.
+                      kind: site_mapping
+                      reason: Quia velit cupiditate qui quas et.
+                      settings:
+                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                      site: Aut voluptatem et.
+                      space: Hic et facere minima illum est.
+                      target: Dolorum eos et sapiente quos autem.
+                      tenant: Fugiat repellendus est reprehenderit a at.
+                    - action: conflict
+                      existing: Velit dolores voluptas nobis.
+                      key: Est adipisci repellendus dolores.
+                      kind: site_mapping
+                      reason: Quia velit cupiditate qui quas et.
+                      settings:
+                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                      site: Aut voluptatem et.
+                      space: Hic et facere minima illum est.
+                      target: Dolorum eos et sapiente quos autem.
+                      tenant: Fugiat repellendus est reprehenderit a at.
+                    - action: conflict
+                      existing: Velit dolores voluptas nobis.
+                      key: Est adipisci repellendus dolores.
+                      kind: site_mapping
+                      reason: Quia velit cupiditate qui quas et.
+                      settings:
+                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                      site: Aut voluptatem et.
+                      space: Hic et facere minima illum est.
+                      target: Dolorum eos et sapiente quos autem.
+                      tenant: Fugiat repellendus est reprehenderit a at.
+                    - action: conflict
+                      existing: Velit dolores voluptas nobis.
+                      key: Est adipisci repellendus dolores.
+                      kind: site_mapping
+                      reason: Quia velit cupiditate qui quas et.
+                      settings:
+                        Aut eius provident aut cum et.: Mollitia omnis voluptatem maiores nostrum.
+                        Repudiandae omnis et consequatur placeat.: Officia vel ipsum et aut iste.
+                      site: Aut voluptatem et.
+                      space: Hic et facere minima illum est.
+                      target: Dolorum eos et sapiente quos autem.
+                      tenant: Fugiat repellendus est reprehenderit a at.
+                mode: empty
+                planned: true
+                refusal: non_empty_target
+            required:
+                - mode
+                - planned
+                - changed
+                - counts
+                - entries
         MapSpaceRequestBody:
             type: object
             properties:
@@ -3859,6 +4975,481 @@ components:
                 - site
                 - state
                 - ipsets
+        RegistryContents:
+            type: object
+            properties:
+                address_spaces:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AddressSpaceReservation'
+                    description: Named address spaces.
+                    example:
+                        - description: Adipisci enim placeat qui aut.
+                          name: Atque qui culpa rerum id.
+                          owner: Quos eos autem ratione.
+                          reserved_at: "1972-01-24T02:57:39Z"
+                          tenant: Corporis amet.
+                          ticket: Ab asperiores dicta excepturi eius quis.
+                        - description: Adipisci enim placeat qui aut.
+                          name: Atque qui culpa rerum id.
+                          owner: Quos eos autem ratione.
+                          reserved_at: "1972-01-24T02:57:39Z"
+                          tenant: Corporis amet.
+                          ticket: Ab asperiores dicta excepturi eius quis.
+                service_addresses:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ServiceAddressReservation'
+                    description: Service addresses.
+                    example:
+                        - address: Accusamus provident.
+                          description: Quidem sapiente voluptatem.
+                          owner: Qui voluptas corporis et pariatur.
+                          reserved_at: "2009-09-06T05:13:56Z"
+                          service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                          ticket: Id velit dignissimos.
+                        - address: Accusamus provident.
+                          description: Quidem sapiente voluptatem.
+                          owner: Qui voluptas corporis et pariatur.
+                          reserved_at: "2009-09-06T05:13:56Z"
+                          service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                          ticket: Id velit dignissimos.
+                site_ids:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteIDReservation'
+                    description: Site IDs.
+                    example:
+                        - description: Accusamus sapiente nesciunt consequatur.
+                          id: Error ipsum illum soluta voluptas debitis.
+                          owner: Tempore qui vel ab.
+                          reserved_at: "2009-03-24T17:11:36Z"
+                          site: Sint excepturi dicta porro.
+                          ticket: Qui et deleniti laboriosam est enim.
+                        - description: Accusamus sapiente nesciunt consequatur.
+                          id: Error ipsum illum soluta voluptas debitis.
+                          owner: Tempore qui vel ab.
+                          reserved_at: "2009-03-24T17:11:36Z"
+                          site: Sint excepturi dicta porro.
+                          ticket: Qui et deleniti laboriosam est enim.
+                site_mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SiteMappingReservation'
+                    description: Site IDs mapped by named spaces.
+                    example:
+                        - site: Nulla non reiciendis quia non.
+                          site_id: Eos voluptatibus quidem ut aut.
+                          space: Voluptas excepturi delectus voluptas.
+                          tenant: Magnam quo ex quasi animi suscipit.
+                        - site: Nulla non reiciendis quia non.
+                          site_id: Eos voluptatibus quidem ut aut.
+                          space: Voluptas excepturi delectus voluptas.
+                          tenant: Magnam quo ex quasi animi suscipit.
+                sources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SourceRecord'
+                    description: Live-source declarations of named spaces.
+                    example:
+                        - name: Nostrum magnam.
+                          settings:
+                            Labore et.: Quidem a vitae.
+                            Quo at ex est.: Hic id.
+                          space: Odio ipsum occaecati placeat ipsum eos officiis.
+                          tenant: Ut magni.
+                          type: Id et sed vitae.
+                        - name: Nostrum magnam.
+                          settings:
+                            Labore et.: Quidem a vitae.
+                            Quo at ex est.: Hic id.
+                          space: Odio ipsum occaecati placeat ipsum eos officiis.
+                          tenant: Ut magni.
+                          type: Id et sed vitae.
+                        - name: Nostrum magnam.
+                          settings:
+                            Labore et.: Quidem a vitae.
+                            Quo at ex est.: Hic id.
+                          space: Odio ipsum occaecati placeat ipsum eos officiis.
+                          tenant: Ut magni.
+                          type: Id et sed vitae.
+                subnet_pools:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/SubnetPoolReservation'
+                    description: Subnet pools of every space.
+                    example:
+                        - cidr: Molestias accusantium voluptatem pariatur.
+                          description: Qui ea.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                          owner: Voluptas assumenda earum ea facere.
+                          reserved_at: "2001-09-22T10:18:33Z"
+                          site: Dolorem et id non.
+                          space: Id rerum.
+                          tenant: Minima incidunt.
+                          ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                          usage: Deserunt natus facere quas accusantium iste fuga.
+                        - cidr: Molestias accusantium voluptatem pariatur.
+                          description: Qui ea.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                          owner: Voluptas assumenda earum ea facere.
+                          reserved_at: "2001-09-22T10:18:33Z"
+                          site: Dolorem et id non.
+                          space: Id rerum.
+                          tenant: Minima incidunt.
+                          ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                          usage: Deserunt natus facere quas accusantium iste fuga.
+                        - cidr: Molestias accusantium voluptatem pariatur.
+                          description: Qui ea.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                          owner: Voluptas assumenda earum ea facere.
+                          reserved_at: "2001-09-22T10:18:33Z"
+                          site: Dolorem et id non.
+                          space: Id rerum.
+                          tenant: Minima incidunt.
+                          ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                          usage: Deserunt natus facere quas accusantium iste fuga.
+                        - cidr: Molestias accusantium voluptatem pariatur.
+                          description: Qui ea.
+                          mappings:
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                            - cidr: Quaerat architecto earum magnam.
+                              label: Hic eum qui.
+                              route: Sit dolore omnis quos illum.
+                              site: Possimus ad voluptas.
+                              site_id: Sed voluptas vitae ut dolor.
+                          owner: Voluptas assumenda earum ea facere.
+                          reserved_at: "2001-09-22T10:18:33Z"
+                          site: Dolorem et id non.
+                          space: Id rerum.
+                          tenant: Minima incidunt.
+                          ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                          usage: Deserunt natus facere quas accusantium iste fuga.
+                tenants:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/TenantReservation'
+                    description: Tenants; the default tenant only when it carries metadata.
+                    example:
+                        - description: Quisquam laborum voluptas aut quia est.
+                          name: Enim inventore.
+                          owner: Omnis sunt.
+                          reserved_at: "1979-03-29T12:43:05Z"
+                          ticket: Ut eos tempora non aut.
+                        - description: Quisquam laborum voluptas aut quia est.
+                          name: Enim inventore.
+                          owner: Omnis sunt.
+                          reserved_at: "1979-03-29T12:43:05Z"
+                          ticket: Ut eos tempora non aut.
+                udp_ports:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/UDPPortReservation'
+                    description: UDP ports.
+                    example:
+                        - device: Quam tenetur accusamus placeat nulla minus.
+                          port: Doloremque eum nisi quae nihil hic adipisci.
+                          site: Voluptatibus rerum.
+                        - device: Quam tenetur accusamus placeat nulla minus.
+                          port: Doloremque eum nisi quae nihil hic adipisci.
+                          site: Voluptatibus rerum.
+                        - device: Quam tenetur accusamus placeat nulla minus.
+                          port: Doloremque eum nisi quae nihil hic adipisci.
+                          site: Voluptatibus rerum.
+                        - device: Quam tenetur accusamus placeat nulla minus.
+                          port: Doloremque eum nisi quae nihil hic adipisci.
+                          site: Voluptatibus rerum.
+            description: Every reservation of one registry. An export lists each kind in list order.
+            example:
+                address_spaces:
+                    - description: Adipisci enim placeat qui aut.
+                      name: Atque qui culpa rerum id.
+                      owner: Quos eos autem ratione.
+                      reserved_at: "1972-01-24T02:57:39Z"
+                      tenant: Corporis amet.
+                      ticket: Ab asperiores dicta excepturi eius quis.
+                    - description: Adipisci enim placeat qui aut.
+                      name: Atque qui culpa rerum id.
+                      owner: Quos eos autem ratione.
+                      reserved_at: "1972-01-24T02:57:39Z"
+                      tenant: Corporis amet.
+                      ticket: Ab asperiores dicta excepturi eius quis.
+                service_addresses:
+                    - address: Accusamus provident.
+                      description: Quidem sapiente voluptatem.
+                      owner: Qui voluptas corporis et pariatur.
+                      reserved_at: "2009-09-06T05:13:56Z"
+                      service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                      ticket: Id velit dignissimos.
+                    - address: Accusamus provident.
+                      description: Quidem sapiente voluptatem.
+                      owner: Qui voluptas corporis et pariatur.
+                      reserved_at: "2009-09-06T05:13:56Z"
+                      service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
+                      ticket: Id velit dignissimos.
+                site_ids:
+                    - description: Accusamus sapiente nesciunt consequatur.
+                      id: Error ipsum illum soluta voluptas debitis.
+                      owner: Tempore qui vel ab.
+                      reserved_at: "2009-03-24T17:11:36Z"
+                      site: Sint excepturi dicta porro.
+                      ticket: Qui et deleniti laboriosam est enim.
+                    - description: Accusamus sapiente nesciunt consequatur.
+                      id: Error ipsum illum soluta voluptas debitis.
+                      owner: Tempore qui vel ab.
+                      reserved_at: "2009-03-24T17:11:36Z"
+                      site: Sint excepturi dicta porro.
+                      ticket: Qui et deleniti laboriosam est enim.
+                site_mappings:
+                    - site: Nulla non reiciendis quia non.
+                      site_id: Eos voluptatibus quidem ut aut.
+                      space: Voluptas excepturi delectus voluptas.
+                      tenant: Magnam quo ex quasi animi suscipit.
+                    - site: Nulla non reiciendis quia non.
+                      site_id: Eos voluptatibus quidem ut aut.
+                      space: Voluptas excepturi delectus voluptas.
+                      tenant: Magnam quo ex quasi animi suscipit.
+                sources:
+                    - name: Nostrum magnam.
+                      settings:
+                        Labore et.: Quidem a vitae.
+                        Quo at ex est.: Hic id.
+                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                      tenant: Ut magni.
+                      type: Id et sed vitae.
+                    - name: Nostrum magnam.
+                      settings:
+                        Labore et.: Quidem a vitae.
+                        Quo at ex est.: Hic id.
+                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                      tenant: Ut magni.
+                      type: Id et sed vitae.
+                    - name: Nostrum magnam.
+                      settings:
+                        Labore et.: Quidem a vitae.
+                        Quo at ex est.: Hic id.
+                      space: Odio ipsum occaecati placeat ipsum eos officiis.
+                      tenant: Ut magni.
+                      type: Id et sed vitae.
+                subnet_pools:
+                    - cidr: Molestias accusantium voluptatem pariatur.
+                      description: Qui ea.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                      owner: Voluptas assumenda earum ea facere.
+                      reserved_at: "2001-09-22T10:18:33Z"
+                      site: Dolorem et id non.
+                      space: Id rerum.
+                      tenant: Minima incidunt.
+                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                      usage: Deserunt natus facere quas accusantium iste fuga.
+                    - cidr: Molestias accusantium voluptatem pariatur.
+                      description: Qui ea.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                      owner: Voluptas assumenda earum ea facere.
+                      reserved_at: "2001-09-22T10:18:33Z"
+                      site: Dolorem et id non.
+                      space: Id rerum.
+                      tenant: Minima incidunt.
+                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                      usage: Deserunt natus facere quas accusantium iste fuga.
+                    - cidr: Molestias accusantium voluptatem pariatur.
+                      description: Qui ea.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                      owner: Voluptas assumenda earum ea facere.
+                      reserved_at: "2001-09-22T10:18:33Z"
+                      site: Dolorem et id non.
+                      space: Id rerum.
+                      tenant: Minima incidunt.
+                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                      usage: Deserunt natus facere quas accusantium iste fuga.
+                    - cidr: Molestias accusantium voluptatem pariatur.
+                      description: Qui ea.
+                      mappings:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                      owner: Voluptas assumenda earum ea facere.
+                      reserved_at: "2001-09-22T10:18:33Z"
+                      site: Dolorem et id non.
+                      space: Id rerum.
+                      tenant: Minima incidunt.
+                      ticket: Cupiditate vel nemo explicabo voluptatem dicta.
+                      usage: Deserunt natus facere quas accusantium iste fuga.
+                tenants:
+                    - description: Quisquam laborum voluptas aut quia est.
+                      name: Enim inventore.
+                      owner: Omnis sunt.
+                      reserved_at: "1979-03-29T12:43:05Z"
+                      ticket: Ut eos tempora non aut.
+                    - description: Quisquam laborum voluptas aut quia est.
+                      name: Enim inventore.
+                      owner: Omnis sunt.
+                      reserved_at: "1979-03-29T12:43:05Z"
+                      ticket: Ut eos tempora non aut.
+                udp_ports:
+                    - device: Quam tenetur accusamus placeat nulla minus.
+                      port: Doloremque eum nisi quae nihil hic adipisci.
+                      site: Voluptatibus rerum.
+                    - device: Quam tenetur accusamus placeat nulla minus.
+                      port: Doloremque eum nisi quae nihil hic adipisci.
+                      site: Voluptatibus rerum.
+                    - device: Quam tenetur accusamus placeat nulla minus.
+                      port: Doloremque eum nisi quae nihil hic adipisci.
+                      site: Voluptatibus rerum.
+                    - device: Quam tenetur accusamus placeat nulla minus.
+                      port: Doloremque eum nisi quae nihil hic adipisci.
+                      site: Voluptatibus rerum.
         RegistryEvent:
             type: object
             properties:
@@ -4792,6 +6383,35 @@ components:
             required:
                 - id
                 - site
+        SiteMappingReservation:
+            type: object
+            properties:
+                site:
+                    type: string
+                    description: Site the ID is bound to.
+                    example: Nulla non reiciendis quia non.
+                site_id:
+                    type: string
+                    description: Decimal site ID.
+                    example: Eos voluptatibus quidem ut aut.
+                space:
+                    type: string
+                    description: Named address space that maps the site ID.
+                    example: Voluptas excepturi delectus voluptas.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Magnam quo ex quasi animi suscipit.
+            description: A site ID a named space maps, and the site its routes serve.
+            example:
+                site: Nulla non reiciendis quia non.
+                site_id: Eos voluptatibus quidem ut aut.
+                space: Voluptas excepturi delectus voluptas.
+                tenant: Magnam quo ex quasi animi suscipit.
+            required:
+                - space
+                - site_id
+                - site
         SourceRecord:
             type: object
             properties:
@@ -5101,6 +6721,39 @@ components:
             required:
                 - name
                 - space_count
+        TenantReservation:
+            type: object
+            properties:
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Quisquam laborum voluptas aut quia est.
+                name:
+                    type: string
+                    description: Tenant name.
+                    example: Enim inventore.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Omnis sunt.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1979-03-29T12:43:05Z"
+                    format: date-time
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Ut eos tempora non aut.
+            description: A reserved tenant, without its spaces.
+            example:
+                description: Quisquam laborum voluptas aut quia est.
+                name: Enim inventore.
+                owner: Omnis sunt.
+                reserved_at: "1979-03-29T12:43:05Z"
+                ticket: Ut eos tempora non aut.
+            required:
+                - name
         UDPPortReservation:
             type: object
             properties:

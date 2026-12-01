@@ -34,6 +34,8 @@ type Server struct {
 	AddSource             http.Handler
 	RemoveSource          http.Handler
 	ListSpaceObservations http.Handler
+	ExportRegistry        http.Handler
+	ImportRegistry        http.Handler
 	ListSiteIds           http.Handler
 	ReserveSiteID         http.Handler
 	ReleaseSiteID         http.Handler
@@ -91,6 +93,8 @@ func New(
 			{"AddSource", "POST", "/tailnet/{tailnet}/ipam/spaces/{space}/sources"},
 			{"RemoveSource", "DELETE", "/tailnet/{tailnet}/ipam/spaces/{space}/sources/{name}"},
 			{"ListSpaceObservations", "GET", "/tailnet/{tailnet}/ipam/spaces/{space}/observations"},
+			{"ExportRegistry", "GET", "/tailnet/{tailnet}/ipam/export"},
+			{"ImportRegistry", "POST", "/tailnet/{tailnet}/ipam/import"},
 			{"ListSiteIds", "GET", "/tailnet/{tailnet}/ipam/site-ids"},
 			{"ReserveSiteID", "POST", "/tailnet/{tailnet}/ipam/site-ids"},
 			{"ReleaseSiteID", "DELETE", "/tailnet/{tailnet}/ipam/site-ids/{id}"},
@@ -120,6 +124,8 @@ func New(
 		AddSource:             NewAddSourceHandler(e.AddSource, mux, decoder, encoder, errhandler, formatter),
 		RemoveSource:          NewRemoveSourceHandler(e.RemoveSource, mux, decoder, encoder, errhandler, formatter),
 		ListSpaceObservations: NewListSpaceObservationsHandler(e.ListSpaceObservations, mux, decoder, encoder, errhandler, formatter),
+		ExportRegistry:        NewExportRegistryHandler(e.ExportRegistry, mux, decoder, encoder, errhandler, formatter),
+		ImportRegistry:        NewImportRegistryHandler(e.ImportRegistry, mux, decoder, encoder, errhandler, formatter),
 		ListSiteIds:           NewListSiteIdsHandler(e.ListSiteIds, mux, decoder, encoder, errhandler, formatter),
 		ReserveSiteID:         NewReserveSiteIDHandler(e.ReserveSiteID, mux, decoder, encoder, errhandler, formatter),
 		ReleaseSiteID:         NewReleaseSiteIDHandler(e.ReleaseSiteID, mux, decoder, encoder, errhandler, formatter),
@@ -156,6 +162,8 @@ func (s *Server) Use(m func(http.Handler) http.Handler) {
 	s.AddSource = m(s.AddSource)
 	s.RemoveSource = m(s.RemoveSource)
 	s.ListSpaceObservations = m(s.ListSpaceObservations)
+	s.ExportRegistry = m(s.ExportRegistry)
+	s.ImportRegistry = m(s.ImportRegistry)
 	s.ListSiteIds = m(s.ListSiteIds)
 	s.ReserveSiteID = m(s.ReserveSiteID)
 	s.ReleaseSiteID = m(s.ReleaseSiteID)
@@ -191,6 +199,8 @@ func Mount(mux goahttp.Muxer, h *Server) {
 	MountAddSourceHandler(mux, h.AddSource)
 	MountRemoveSourceHandler(mux, h.RemoveSource)
 	MountListSpaceObservationsHandler(mux, h.ListSpaceObservations)
+	MountExportRegistryHandler(mux, h.ExportRegistry)
+	MountImportRegistryHandler(mux, h.ImportRegistry)
 	MountListSiteIdsHandler(mux, h.ListSiteIds)
 	MountReserveSiteIDHandler(mux, h.ReserveSiteID)
 	MountReleaseSiteIDHandler(mux, h.ReleaseSiteID)
@@ -983,6 +993,112 @@ func NewListSpaceObservationsHandler(
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
 		ctx = context.WithValue(ctx, goa.MethodKey, "list_space_observations")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountExportRegistryHandler configures the mux to serve the "ipam" service
+// "export_registry" endpoint.
+func MountExportRegistryHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("GET", "/tailnet/{tailnet}/ipam/export", f)
+}
+
+// NewExportRegistryHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "export_registry" endpoint.
+func NewExportRegistryHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeExportRegistryRequest(mux, decoder)
+		encodeResponse = EncodeExportRegistryResponse(encoder)
+		encodeError    = goahttp.ErrorEncoder(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "export_registry")
+		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
+		payload, err := decodeRequest(r)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		res, err := endpoint(ctx, payload)
+		if err != nil {
+			if err := encodeError(ctx, w, err); err != nil && errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+			return
+		}
+		if err := encodeResponse(ctx, w, res); err != nil {
+			if errhandler != nil {
+				errhandler(ctx, w, err)
+			}
+		}
+	})
+}
+
+// MountImportRegistryHandler configures the mux to serve the "ipam" service
+// "import_registry" endpoint.
+func MountImportRegistryHandler(mux goahttp.Muxer, h http.Handler) {
+	f, ok := h.(http.HandlerFunc)
+	if !ok {
+		f = func(w http.ResponseWriter, r *http.Request) {
+			h.ServeHTTP(w, r)
+		}
+	}
+	mux.Handle("POST", "/tailnet/{tailnet}/ipam/import", f)
+}
+
+// NewImportRegistryHandler creates a HTTP handler which loads the HTTP request
+// and calls the "ipam" service "import_registry" endpoint.
+func NewImportRegistryHandler(
+	endpoint goa.Endpoint,
+	mux goahttp.Muxer,
+	decoder func(*http.Request) goahttp.Decoder,
+	encoder func(context.Context, http.ResponseWriter) goahttp.Encoder,
+	errhandler func(context.Context, http.ResponseWriter, error),
+	formatter func(ctx context.Context, err error) goahttp.Statuser,
+) http.Handler {
+	var (
+		decodeRequest  = DecodeImportRegistryRequest(mux, decoder)
+		encodeResponse = EncodeImportRegistryResponse(encoder)
+		encodeError    = EncodeImportRegistryError(encoder, formatter)
+	)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := context.WithValue(r.Context(), goahttp.AcceptTypeKey, r.Header.Get("Accept"))
+		ctx = context.WithValue(ctx, goa.MethodKey, "import_registry")
 		ctx = context.WithValue(ctx, goa.ServiceKey, "ipam")
 		payload, err := decodeRequest(r)
 		if err != nil {
