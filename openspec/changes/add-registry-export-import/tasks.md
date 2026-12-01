@@ -3,24 +3,27 @@
 ## 1. Rules: export and import planning in `internal/registry`
 
 - [ ] 1.1 Add `RegistryContents` (sorted slices of tenant, address space,
-      site ID, site mapping, subnet pool with `usage`, service address, and
-      UDP port reservations), `ImportAction`, `ImportReport` (mode, planned,
+      source declaration, site ID, site mapping, subnet pool with `usage`,
+      service address, and UDP port reservations), `ImportAction`, `ImportReport` (mode, planned,
       changed, per-kind counts, entries, refusal), and `ImportRefusedError`
       with reasons `non_empty_target` and `conflict`; verify `go build
       ./internal/registry/` passes
 - [ ] 1.2 Add `Ledger.Export(ctx, tailnet)`, a `View` that validates every
       present map (`MapTenants` included), returning entries in list order; verify
-      `storetest` cases for empty, populated, a populated named space, and
-      missing registry (`ErrNotFound`) pass against every store, and that one
+      `storetest` cases for empty, populated, a populated named space with a
+      source declaration, and missing registry (`ErrNotFound`) pass against every store, and that one
       invalid tenant fails the export
 - [ ] 1.3 Implement the pure `planImport(snapshot, source, merge)` that walks
-      site IDs, tenants, spaces, site mappings, pools, service addresses, and
-      UDP ports in that order, with `add`/`unchanged`/`update`/`conflict`
+      site IDs, tenants, spaces, sources, site mappings, pools, service
+      addresses, and UDP ports in that order, with
+      `add`/`unchanged`/`update`/`conflict`
       classification through the existing collision and
       `validateSubnetPoolOverlap` checks, scoped to each tenant and space,
       against the target state plus earlier accepted entries; verify table
-      tests cover each action per kind, a case variant of a tenant or space
-      as `conflict`, a site ID mapped to another space or site as `conflict`, a
+      tests cover each action per kind (a source never `update`), a case
+      variant of a tenant, space, or source as `conflict`, a source with
+      another type or other settings as `conflict`, a source after its new
+      space as `add`, a site ID mapped to another space or site as `conflict`, a
       mapping before its site ID as `conflict`, a pool after its new space as
       `add`, cross-site overlap between a source pool and a target pool, and
       the non-empty target refusal without `--merge` for a tenant alone
@@ -32,7 +35,8 @@
       one conflict among eleven entries writes nothing, merge never deletes,
       the plan writes nothing, a missing `reservedAt` stays missing, an
       external pool keeps its usage, and, for stores with history, one `import`
-      event per changed entry of any kind (tenant and space included) and none
+      event per changed entry of any kind (tenant, space, and source
+      included) and none
       for a plan or refusal, run against every store with `-race`
 
 ## 2. HuJSON format edge in `internal/registry/hujsonstore`
@@ -42,20 +46,22 @@
       ordered adds to `{}\n` (or by building the value tree directly if the
       order check fails); verify golden tests under `testdata/` for an empty
       registry (`{}`), bare and metadata entries, IPv4 and IPv6 pools, external
-      pools, nested UDP ports, and a named tenant with a space, a mapping, and
-      a pool, plus a test that `Load` accepts every rendered golden
+      pools, nested UDP ports, and a named tenant with a space, a mapping, a
+      pool, and a source declaration with and without settings, plus a test that `Load` accepts every rendered golden
 - [ ] 2.2 Implement `ParseSourceDocument(bytes)` with every present map
       validated (each tenant by the loader's rules; absent maps are empty), returning
       `RegistryContents` and `Dropped{Comments, RawKeys, UnknownKeys}`; verify
       tests for comments anywhere, `"007"` to `"7"`, a `/32` service-address
       alias, a padded CIDR, a tenant key in a near-miss spelling, an unknown
       top-level key, `tenants` counted as known, and each loader rejection
-      (BOM, near-miss key, duplicate, invalid map, invalid tenant)
+      (BOM, near-miss key, duplicate, invalid map, invalid tenant, a source of
+      an unknown plugin type)
 - [ ] 2.3 Add `RawEntriesFromBytes` (shared with `RawEntries`, and covering
-      UDP ports) for sanitizer pre-registration; verify `RawEntries` tests still
+      UDP ports and source declarations) for sanitizer pre-registration; verify `RawEntries` tests still
       pass unchanged and a new test covers the bytes form
 - [ ] 2.4 Add a round-trip property test: for each fixture registry, including
-      one with two tenants that share a space name and one with a site mapping,
+      one with two tenants that share a space name, one with a site mapping,
+      and one with source declarations,
       `RenderDocument(Export(file))` → `Import` into an empty memory store →
       render again gives identical bytes, and the same through a SQLite store;
       verify it passes
@@ -63,7 +69,8 @@
 ## 3. Service contract
 
 - [ ] 3.1 Add `RegistryContents`, `TenantReservation`,
-      `AddressSpaceReservation`, `SiteMappingReservation`, the `tenant`,
+      `AddressSpaceReservation`, `SiteMappingReservation`, an array of the
+      existing `SourceRecord`, the `tenant`,
       `space`, and `usage` fields on `SubnetPoolReservation`, `ImportReport`,
       `export_registry`, and `import_registry` (with `invalid_input` 400 and
       `import_refused` 409) to `design/`, run `mise run gen`, and verify
@@ -83,8 +90,8 @@
       `target.go`, and give each command file that imports `hujsonstore` its
       own entry in `commandExceptions`, listing only that package. Verify the
       boundary tests pass, and tests in `cmd/tsipam` for each output path, an
-      envelope golden with the `tenants`, `address_spaces`, and `site_mappings`
-      counts, file mode and the absence of a temp file on failure, and exit 2 for
+      envelope golden with the `tenants`, `address_spaces`, `site_mappings`,
+      and `sources` counts, file mode and the absence of a temp file on failure, and exit 2 for
       a missing registry, a malformed map, and an invalid tenant
 - [ ] 4.2 Add `import <file|->` with `--merge`, `--plan`, and
       `--drop-unknown`: read the source, reject invalid UTF-8, pre-register
@@ -103,10 +110,12 @@
       table test in `errors_test.go` gains both rows and CLI tests assert the
       code, the exit status, and empty stdout on an applied refusal
 - [ ] 4.5 Wire sanitization: placeholders applied after ordering in the
-      rendered export, tenant and space names as identities, the import
+      rendered export, tenant, space, and source names and identifying
+      source setting values as identities, the import
       report's field kinds, and path sweep values; verify
       `error_sanitize_test.go` cases for a sanitized export with two tenants
-      whose placeholders differ, a sanitized import report, and a loader error
+      whose placeholders differ, a sanitized source declaration (type and
+      setting names visible), a sanitized import report, and a loader error
       that echoes a tenant or source value
 - [ ] 4.6 Update `schema.go`'s exit-code 1 text and sanitization text, then
       regenerate the three schema goldens in `testdata/` with `-update`; verify
@@ -130,7 +139,8 @@
       `docs/README.md`, and replace the no-migration note in
       `docs/how-to/run-a-sqlite-registry.md` with the HuJSON-to-SQLite steps,
       which say to copy the database before the first import upgrades it to
-      schema version 2 and to upgrade every writer before exporting tenants;
+      the current schema version and to upgrade every writer before exporting
+      tenants or sources;
       verify `mise run lint-md` passes and every
       command in it runs as written against a temp registry
 - [ ] 5.3 Add README examples for export and a merge import with their

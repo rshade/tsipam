@@ -4,7 +4,7 @@
 
 See `proposal.md` for motivation and `specs/registry-transfer/spec.md` for
 the behavior. This change assumes `refactor-registry-store`,
-`add-sqlite-store`, and `add-address-spaces` have landed:
+`add-sqlite-store`, `add-address-spaces`, and `add-live-sources` have landed:
 
 - `registry.Store` runs `View` and `Update` transactions. `Update` is
   serialized per tailnet, atomic when `fn` fails, and gives read-your-writes.
@@ -21,6 +21,10 @@ the behavior. This change assumes `refactor-registry-store`,
   rejects invalid UTF-8, and sends the contents in the payload.
 - The CLI pre-registers sanitizer sweep values from the selected registry's
   `registry.IdentitySource`.
+- `add-live-sources` gives each named space a `sources` map of declarations
+  (a plugin type and its settings), written through `Tx.PutSource`, validated
+  against the compiled-in plugin descriptors, and recorded as `MapSources`
+  events of kind `source`. The goa design already has `SourceRecord`.
 
 ## Goals / Non-Goals
 
@@ -52,8 +56,8 @@ Two new goa methods:
 - `export_registry(tailnet)` returns `RegistryContents`: arrays of the
   existing `SiteIDReservation`, `ServiceAddressReservation`, and
   `UDPPortReservation` types, and of the new `TenantReservation`,
-  `AddressSpaceReservation`, and `SiteMappingReservation` types, in list
-  order. `SubnetPoolReservation` gains `tenant`, `space`, and `usage`, which
+  `AddressSpaceReservation`, and `SiteMappingReservation` types, and of the
+  existing `SourceRecord`, in list order. `SubnetPoolReservation` gains `tenant`, `space`, and `usage`, which
   are absent for the default space and for `routed`. `GET
   /tailnet/{tailnet}/ipam/export`.
 - `import_registry(tailnet, contents, merge, plan)` returns `ImportReport`.
@@ -76,7 +80,10 @@ source.
 Entries without metadata use the bare string form, and empty maps are never
 created. Default-space pools go to the top-level `subnetPools`. Named spaces
 go under `tenants`, which the writer orders as D1 lays them out: tenant, then
-its `addressSpaces`, then each space's `sites` and `subnetPools`. The output is
+its `addressSpaces`, then each space's `sites`, `subnetPools`, and `sources`,
+the loader's member order. A source declaration is always the object
+`{"type": ..., "settings": {...}}`, with `{}` for no settings, as `PutSource`
+writes it. The output is
 therefore exactly what the file store would write if the same reservations
 were made one by one into a fresh file: same tab indentation and trailing
 commas. It also loads with the existing loader by construction.
@@ -113,10 +120,10 @@ then sets `refusal` to `unknown_keys`.
 
 `registry.planImport(current Snapshot, source RegistryContents, merge bool)
 (ImportReport, error)` is pure. It walks source entries in this order: site
-IDs, tenants, address spaces, site mappings, subnet pools, service addresses,
-UDP ports, each in list order. Containers come before their contents: a space
-after its tenant, a mapping after its site ID and space, and a pool after its
-space. Each entry is classified against the current state plus the entries
+IDs, tenants, address spaces, sources, site mappings, subnet pools, service
+addresses, UDP ports, each in list order. Containers come before their
+contents: a space after its tenant, a source after its space, a mapping after
+its site ID and space, and a pool after its space. Each entry is classified against the current state plus the entries
 already accepted earlier in the walk, so a pool sees the space accepted just
 before it. The checks are the ones `reserve` uses, scoped to the entry's tenant
 and space: collision, and `validateSubnetPoolOverlap` for pools. That catches a
@@ -129,7 +136,14 @@ already refuse:
 - a tenant or space name that differs from a held name only in case;
 - a site ID mapped to another space or site, in the target or earlier in the
   walk;
-- a mapping whose site ID is not reserved by the time it is reached.
+- a mapping whose site ID is not reserved by the time it is reached;
+- a source name already declared in its space with another type or other
+  settings, or differing from a declared name only in case.
+
+A source has no metadata, so it is never `update`: it is `add` when absent and
+`unchanged` when its type and settings are equal, as `source add` treats an
+exact repeat. Its type and settings are checked with `ValidateSource`, so a
+declaration that names a plugin type this binary lacks never reaches a store.
 
 `Ledger.PlanImport` runs it in a `View`. A missing registry is treated as
 empty rather than as `ErrNotFound`.
@@ -144,7 +158,8 @@ ledger's clock. If the report has any refusal, the ledger returns
 `sqlitestore` records one event per `Put*`, so a changed entry of any kind gets
 exactly one `import` event, and an `unchanged` entry, a plan, or a refusal gets
 none. An imported site mapping records `import`; `map` and `unmap` stay with
-`space map` and `space unmap`.
+`space map` and `space unmap`. An imported source records one `import` event
+of kind `source`.
 
 Because the real import re-plans inside its own transaction, a plan is
 advisory: a reservation made between `--plan` and the import can still
@@ -178,8 +193,8 @@ spec. A pool's `usage` is copied the same way, and an external pool keeps
 
 - Human mode without `--output` writes the rendered document as the result.
 - JSON mode wraps it in the envelope with `document` and `counts`. `counts`
-  adds `tenants`, `address_spaces`, and `site_mappings` to the four existing
-  keys.
+  adds `tenants`, `address_spaces`, `site_mappings`, and `sources` to the four
+  existing keys.
 - A pipe or a redirect selects JSON, so a shell that wants the bare document
   passes `--format human`, or `--output` for a file. The examples and the
   `export | import -` scenario say so.
@@ -197,12 +212,15 @@ fields are replaced with placeholders after ordering is fixed, so the order
 of entries does not reveal the original values. Tenant and space names are
 identities, as D1 and the tenants spec make them, so they are replaced too.
 The placeholders for one kind must stay distinct within their scope: two
-tenants must not share one, or the document would merge them. Import
-pre-registers the source document's values through
-`hujsonstore.RawEntriesFromBytes` (a bytes variant of `RawEntries`) before
+tenants must not share one, or the document would merge them. Source names
+and identifying setting values (`registry.IdentitySettingValues`, decided per
+setting, never by value) are identities as `source list` treats them; source
+types and setting names stay visible. Import pre-registers the source
+document's values through `hujsonstore.RawEntriesFromBytes` (a bytes variant
+of `RawEntries`, whose `addRawSources` already covers declarations) before
 validation, so loader errors that echo source values are swept, including
-tenant and space names. The import report reuses the list commands' field
-kinds.
+tenant, space, and source names. The import report reuses the list commands'
+field kinds.
 
 A sanitized export is intended for sharing, not for restoring. The
 existing stderr notice that sanitization is active makes that visible.
@@ -241,6 +259,10 @@ existing stderr notice that sanitization is active makes that visible.
   tenant and space silently. → Mitigation: the refusal names `tenants`, and
   the how-to says to upgrade every writer before exporting from a registry
   that holds tenants.
+- [Risk] A document declares a source whose plugin type the importing
+  `tsipam` does not compile in. → Accepted: validation fails with exit 2 and
+  names the type, so nothing is dropped silently. The how-to's upgrade advice
+  covers it.
 
 ## Migration Plan
 
@@ -252,8 +274,9 @@ tsipam registry export --registry-dir . --output snapshot.hujson
 tsipam registry import snapshot.hujson --registry sqlite://./tsipam.db
 ```
 
-The first import into a SQLite database upgrades it to schema version 2 (D11
-of `add-address-spaces`). The how-to says to copy the database first, as the
+The first import into an older SQLite database upgrades it to the current
+schema version, as any write does (D11 of `add-address-spaces`, and
+`0003_space_sources.sql`). The how-to says to copy the database first, as the
 address-spaces migration does.
 
 No existing output changes, except that the schema catalog and exit-code

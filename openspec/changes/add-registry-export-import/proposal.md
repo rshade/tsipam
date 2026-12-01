@@ -11,14 +11,15 @@ document they can commit, wherever the reservations actually live.
 **Prerequisites:** `refactor-registry-store`, for its `Store` contract (atomic
 `Update`, read-your-writes) and `Ledger` rules, `add-sqlite-store`, for
 the `registry` command group, the `--registry` selector, and the audit events
-an import records, and `add-address-spaces`, for tenants, address spaces, site
-mappings, and pool usage, which the document carries.
+an import records, `add-address-spaces`, for tenants, address spaces, site
+mappings, and pool usage, and `add-live-sources`, for the source declarations
+a named space holds. The document carries all of them.
 
 ## What Changes
 
 - Add `tsipam registry export`: writes the selected tailnet's reservations,
-  including tenants, their address spaces, site mappings, and pool usage, as
-  canonical, deterministic HuJSON to stdout or `--output <file>`. The output
+  including tenants, their address spaces, site mappings, pool usage, and
+  each named space's live-source declarations, as canonical, deterministic HuJSON to stdout or `--output <file>`. The output
   loads with the existing registry loader and round-trips byte for byte.
 - Add `tsipam registry import <file|->`: applies a HuJSON registry document
   to the selected registry in one atomic transaction, running the same

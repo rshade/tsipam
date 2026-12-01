@@ -32,8 +32,10 @@ Comments and raw key spellings from a file registry SHALL NOT appear.
 ### Requirement: Export places tenants under their own map
 
 Subnet pools of the default space SHALL appear under `subnetPools`. Tenants, their
-spaces, site mappings, and the pools of named spaces SHALL appear under `tenants`,
-and a pool's `usage` SHALL appear when it is `external`.
+spaces, site mappings, the pools of named spaces, and each space's source
+declarations SHALL appear under `tenants`, and a pool's `usage` SHALL appear when
+it is `external`. A source declaration SHALL appear under its space's `sources`
+with its type and settings.
 
 #### Scenario: Named spaces export under their tenant
 
@@ -42,6 +44,14 @@ and a pool's `usage` SHALL appear when it is `external`.
   runs `tsipam registry export`
 - **THEN** the document holds those under `tenants.acme`, the pool carries
   usage `external`, and the default `subnetPools` map does not hold the pool
+
+#### Scenario: Source declarations export under their space
+
+- **WHEN** space `corp` of tenant `acme` declares source `use1` of type
+  `aws-vpc` with setting `region` `us-east-1`, and an operator runs `tsipam
+  registry export`
+- **THEN** the document holds `use1` under `tenants.acme`'s space `corp` in its
+  `sources` map, with type `aws-vpc` and that setting
 
 ### Requirement: Export is deterministic and round-trips
 
@@ -73,8 +83,8 @@ that file atomically with mode `0600` and print only a summary result.
 - **WHEN** an operator runs `tsipam registry export --format json`
 - **THEN** stdout is one envelope with `command` `"registry export"`,
   `status` `"ok"`, a `document` string, and a `counts` object with
-  `site_ids`, `tenants`, `address_spaces`, `site_mappings`, `subnet_pools`,
-  `service_addresses`, and `udp_ports`
+  `site_ids`, `tenants`, `address_spaces`, `site_mappings`, `sources`,
+  `subnet_pools`, `service_addresses`, and `udp_ports`
 
 #### Scenario: Export to a file
 
@@ -195,13 +205,38 @@ the target or earlier in the source.
 - **THEN** import exits 1, the report marks that entry `conflict`, and the
   target is unchanged
 
+### Requirement: Import carries source declarations
+
+With `--merge`, a source declaration SHALL be `add` when its space does not
+declare its name, `unchanged` when its type and settings already match, and
+`conflict` when the space declares the name with another type or other
+settings, or declares a name that differs from it only in case. A source SHALL
+never be `update`. Each declaration SHALL pass the same validation as `source
+add`, so a type or setting the plugin descriptors do not know fails the source
+with exit 2.
+
+#### Scenario: A source with other settings is a conflict
+
+- **WHEN** the target's space `corp` of tenant `acme` declares source `use1`
+  with `region` `us-east-1`, and a `--merge` source declares `use1` there with
+  `region` `us-west-2`
+- **THEN** import exits 1, the report marks that entry `conflict`, and the
+  target is unchanged
+
+#### Scenario: An identical source is unchanged
+
+- **WHEN** a `--merge` source declares a source that the target's space already
+  declares with the same type and settings
+- **THEN** the report marks it `unchanged` and the import records no event for
+  it
+
 ### Requirement: Import plans containers before their contents
 
 Import SHALL plan a source in this order: site IDs, tenants, address spaces,
-site mappings, subnet pools, service addresses, then UDP ports. A space SHALL
-be planned after its tenant, a site mapping after its site ID and space, and a
-pool after its space, so each entry is checked against the state that exists
-when it is applied.
+source declarations, site mappings, subnet pools, service addresses, then UDP
+ports. A space SHALL be planned after its tenant, a source declaration after its
+space, a site mapping after its site ID and space, and a pool after its space,
+so each entry is checked against the state that exists when it is applied.
 
 #### Scenario: A new space and its pool import together
 
@@ -209,6 +244,13 @@ when it is applied.
   `10.1.0.0/16` in that space, and the target holds none of them
 - **THEN** import exits 0, reports one `add` row for each of the three entries,
   and the target holds the pool in `acme` `corp`
+
+#### Scenario: A new space and its source import together
+
+- **WHEN** a `--merge` source holds space `corp` of tenant `acme` declaring
+  source `use1`, and the target holds tenant `acme` without that space
+- **THEN** import exits 0, reports one `add` row for the space and one for the
+  source, and `source list --tenant acme --space corp` shows `use1`
 
 #### Scenario: A mapping to a site ID from the same source
 
@@ -234,8 +276,8 @@ same registry.
 ### Requirement: Import records audit events
 
 An import into a SQLite registry SHALL record exactly one `import` event per
-added or updated entry of any kind, including tenants, spaces, and site
-mappings, in the same transaction as the change. A plan, a refused import, and
+added or updated entry of any kind, including tenants, spaces, site mappings,
+and source declarations, in the same transaction as the change. A plan, a refused import, and
 an `unchanged` entry SHALL record none.
 
 #### Scenario: A merge records only what changed
@@ -250,6 +292,13 @@ an `unchanged` entry SHALL record none.
   space `corp` and no pools
 - **THEN** the history gains one `import` event of kind `tenant` and one of kind
   `address_space`, and the events name `acme` and `corp`
+
+#### Scenario: An added source records one event
+
+- **WHEN** a `--merge` import into a SQLite registry adds source `use1` to an
+  existing space
+- **THEN** the history gains one `import` event of kind `source` that names
+  `use1`
 
 ### Requirement: Import copies metadata verbatim
 
@@ -277,8 +326,8 @@ import, print the report, and write nothing. It SHALL exit 0 when the import
 would apply and 1 when it would be refused for a non-empty target, a
 conflict, or unknown top-level keys.
 
-Rows for tenants, spaces, and mappings SHALL carry the same actions as pool
-rows, and each row SHALL name its tenant and space when it is inside a named
+Rows for tenants, spaces, mappings, and sources SHALL carry the same actions as
+pool rows, and each row SHALL name its tenant and space when it is inside a named
 tenant.
 
 #### Scenario: Plan lists every conflict
@@ -328,10 +377,11 @@ plan would be refused.
 
 - **WHEN** an import result is rendered with `--format json`
 - **THEN** each `entries` row carries `kind` (`site_id`, `tenant`,
-  `address_space`, `site_mapping`, `subnet_pool`, `service_address`, or
-  `udp_port`), `key`, `target`, and `action`, plus `site` for `udp_port` rows,
-  `tenant` and `space` for rows inside a named tenant, and `existing` for
-  `unchanged`, `update`, and `conflict` rows
+  `address_space`, `source`, `site_mapping`, `subnet_pool`, `service_address`,
+  or `udp_port`), `key`, `target`, and `action`, plus `site` for `udp_port`
+  rows, `tenant` and `space` for rows inside a named tenant, `settings` for
+  `source` rows, whose `key` is the source name and `target` its type, and
+  `existing` for `unchanged`, `update`, and `conflict` rows
 
 #### Scenario: Refused plan names its reason
 
@@ -350,8 +400,9 @@ in error messages too, including before validation finishes.
 
 - **WHEN** an operator runs `tsipam registry export --sanitize identity`
 - **THEN** site names, owners, CIDRs, service identities, service addresses,
-  tenant and space names, and UDP-port site and device labels in the document
-  are placeholders, and numeric site IDs and port numbers stay visible
+  tenant and space names, source names, identifying source setting values, and
+  UDP-port site and device labels in the document are placeholders, and numeric
+  site IDs, port numbers, source types, and setting names stay visible
 
 #### Scenario: Sanitized tenants stay distinct
 
