@@ -94,6 +94,36 @@ func ImportRegistryIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/import", tailnet)
 }
 
+// UpdateSiteIDIpamPath returns the URL path to the ipam service update_site_id HTTP endpoint.
+func UpdateSiteIDIpamPath(tailnet string, id string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/site-ids/%v", tailnet, id)
+}
+
+// UpdateSubnetPoolIpamPath returns the URL path to the ipam service update_subnet_pool HTTP endpoint.
+func UpdateSubnetPoolIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/subnet-pools", tailnet)
+}
+
+// UpdateServiceAddressIpamPath returns the URL path to the ipam service update_service_address HTTP endpoint.
+func UpdateServiceAddressIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/service-addresses", tailnet)
+}
+
+// UpdateUDPPortIpamPath returns the URL path to the ipam service update_udp_port HTTP endpoint.
+func UpdateUDPPortIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/udp-ports", tailnet)
+}
+
+// UpdateTenantIpamPath returns the URL path to the ipam service update_tenant HTTP endpoint.
+func UpdateTenantIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/tenants", tailnet)
+}
+
+// UpdateSpaceIpamPath returns the URL path to the ipam service update_space HTTP endpoint.
+func UpdateSpaceIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/spaces", tailnet)
+}
+
 // ListSiteIdsIpamPath returns the URL path to the ipam service list_site_ids HTTP endpoint.
 func ListSiteIdsIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/site-ids", tailnet)

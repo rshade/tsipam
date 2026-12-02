@@ -656,6 +656,9 @@ func EncodeReleaseTenantRequest(encoder func(*http.Request) goahttp.Encoder) fun
 		values := req.URL.Query()
 		values.Add("name", p.Name)
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -666,6 +669,7 @@ func EncodeReleaseTenantRequest(encoder func(*http.Request) goahttp.Encoder) fun
 // should be restored after having been read.
 // DecodeReleaseTenantResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - "collision" (type *goa.ServiceError): http.StatusConflict
 //   - error: internal error
 func DecodeReleaseTenantResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
@@ -718,6 +722,20 @@ func DecodeReleaseTenantResponse(decoder func(*http.Response) goahttp.Decoder, r
 				return nil, goahttp.ErrValidationError("ipam", "release_tenant", err)
 			}
 			return nil, NewReleaseTenantInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ReleaseTenantStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_tenant", err)
+			}
+			err = ValidateReleaseTenantStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_tenant", err)
+			}
+			return nil, NewReleaseTenantStale(&body)
 		case http.StatusConflict:
 			var (
 				body ReleaseTenantCollisionResponseBody
@@ -1023,6 +1041,9 @@ func EncodeReleaseSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func
 		}
 		values.Add("space", p.Space)
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -1033,6 +1054,7 @@ func EncodeReleaseSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func
 // should be restored after having been read.
 // DecodeReleaseSpaceResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - "collision" (type *goa.ServiceError): http.StatusConflict
 //   - error: internal error
 func DecodeReleaseSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
@@ -1085,6 +1107,20 @@ func DecodeReleaseSpaceResponse(decoder func(*http.Response) goahttp.Decoder, re
 				return nil, goahttp.ErrValidationError("ipam", "release_space", err)
 			}
 			return nil, NewReleaseSpaceInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ReleaseSpaceStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_space", err)
+			}
+			err = ValidateReleaseSpaceStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_space", err)
+			}
+			return nil, NewReleaseSpaceStale(&body)
 		case http.StatusConflict:
 			var (
 				body ReleaseSpaceCollisionResponseBody
@@ -1275,6 +1311,9 @@ func EncodeUnmapSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*
 		values.Add("space", p.Space)
 		values.Add("site_id", p.SiteID)
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -1285,6 +1324,7 @@ func EncodeUnmapSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*
 // should be restored after having been read.
 // DecodeUnmapSpaceResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - error: internal error
 func DecodeUnmapSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -1336,6 +1376,20 @@ func DecodeUnmapSpaceResponse(decoder func(*http.Response) goahttp.Decoder, rest
 				return nil, goahttp.ErrValidationError("ipam", "unmap_space", err)
 			}
 			return nil, NewUnmapSpaceInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UnmapSpaceStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "unmap_space", err)
+			}
+			err = ValidateUnmapSpaceStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "unmap_space", err)
+			}
+			return nil, NewUnmapSpaceStale(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -1635,6 +1689,9 @@ func EncodeRemoveSourceRequest(encoder func(*http.Request) goahttp.Encoder) func
 			values.Add("tenant", *p.Tenant)
 		}
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -1645,6 +1702,7 @@ func EncodeRemoveSourceRequest(encoder func(*http.Request) goahttp.Encoder) func
 // should be restored after having been read.
 // DecodeRemoveSourceResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - error: internal error
 func DecodeRemoveSourceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -1696,6 +1754,20 @@ func DecodeRemoveSourceResponse(decoder func(*http.Response) goahttp.Decoder, re
 				return nil, goahttp.ErrValidationError("ipam", "remove_source", err)
 			}
 			return nil, NewRemoveSourceInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body RemoveSourceStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "remove_source", err)
+			}
+			err = ValidateRemoveSourceStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "remove_source", err)
+			}
+			return nil, NewRemoveSourceStale(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -2055,6 +2127,768 @@ func DecodeImportRegistryResponse(decoder func(*http.Response) goahttp.Decoder, 
 	}
 }
 
+// BuildUpdateSiteIDRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "update_site_id" endpoint
+func (c *Client) BuildUpdateSiteIDRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+		id      string
+	)
+	{
+		p, ok := v.(*ipam.UpdateSiteIDPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "update_site_id", "*ipam.UpdateSiteIDPayload", v)
+		}
+		tailnet = p.Tailnet
+		id = p.ID
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/site-ids/%v", url.PathEscape(fmt.Sprint(tailnet)), url.PathEscape(fmt.Sprint(id)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateSiteIDIpamPath(tailnet, id), RawPath: rawPath}
+	req, err := http.NewRequest("PATCH", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "update_site_id", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateSiteIDRequest returns an encoder for requests sent to the ipam
+// update_site_id server.
+func EncodeUpdateSiteIDRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UpdateSiteIDPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "update_site_id", "*ipam.UpdateSiteIDPayload", v)
+		}
+		body := NewUpdateSiteIDRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "update_site_id", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateSiteIDResponse returns a decoder for responses returned by the
+// ipam update_site_id endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeUpdateSiteIDResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "collision" (type *goa.ServiceError): http.StatusConflict
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
+//   - error: internal error
+func DecodeUpdateSiteIDResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_site_id", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "update_site_id", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateSiteIDResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_site_id", err)
+			}
+			err = ValidateUpdateSiteIDResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_site_id", err)
+			}
+			res := NewUpdateSiteIDResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateSiteIDInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_site_id", err)
+			}
+			err = ValidateUpdateSiteIDInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_site_id", err)
+			}
+			return nil, NewUpdateSiteIDInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body UpdateSiteIDCollisionResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_site_id", err)
+			}
+			err = ValidateUpdateSiteIDCollisionResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_site_id", err)
+			}
+			return nil, NewUpdateSiteIDCollision(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateSiteIDStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_site_id", err)
+			}
+			err = ValidateUpdateSiteIDStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_site_id", err)
+			}
+			return nil, NewUpdateSiteIDStale(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_site_id", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "update_site_id", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUpdateSubnetPoolRequest instantiates a HTTP request object with method
+// and path set to call the "ipam" service "update_subnet_pool" endpoint
+func (c *Client) BuildUpdateSubnetPoolRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.UpdateSubnetPoolPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "update_subnet_pool", "*ipam.UpdateSubnetPoolPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/subnet-pools", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateSubnetPoolIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("PATCH", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "update_subnet_pool", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateSubnetPoolRequest returns an encoder for requests sent to the
+// ipam update_subnet_pool server.
+func EncodeUpdateSubnetPoolRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UpdateSubnetPoolPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "update_subnet_pool", "*ipam.UpdateSubnetPoolPayload", v)
+		}
+		body := NewUpdateSubnetPoolRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "update_subnet_pool", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateSubnetPoolResponse returns a decoder for responses returned by
+// the ipam update_subnet_pool endpoint. restoreBody controls whether the
+// response body should be restored after having been read.
+// DecodeUpdateSubnetPoolResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
+//   - error: internal error
+func DecodeUpdateSubnetPoolResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_subnet_pool", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "update_subnet_pool", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateSubnetPoolResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_subnet_pool", err)
+			}
+			err = ValidateUpdateSubnetPoolResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_subnet_pool", err)
+			}
+			res := NewUpdateSubnetPoolResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateSubnetPoolInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_subnet_pool", err)
+			}
+			err = ValidateUpdateSubnetPoolInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_subnet_pool", err)
+			}
+			return nil, NewUpdateSubnetPoolInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateSubnetPoolStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_subnet_pool", err)
+			}
+			err = ValidateUpdateSubnetPoolStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_subnet_pool", err)
+			}
+			return nil, NewUpdateSubnetPoolStale(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_subnet_pool", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "update_subnet_pool", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUpdateServiceAddressRequest instantiates a HTTP request object with
+// method and path set to call the "ipam" service "update_service_address"
+// endpoint
+func (c *Client) BuildUpdateServiceAddressRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.UpdateServiceAddressPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "update_service_address", "*ipam.UpdateServiceAddressPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/service-addresses", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateServiceAddressIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("PATCH", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "update_service_address", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateServiceAddressRequest returns an encoder for requests sent to
+// the ipam update_service_address server.
+func EncodeUpdateServiceAddressRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UpdateServiceAddressPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "update_service_address", "*ipam.UpdateServiceAddressPayload", v)
+		}
+		body := NewUpdateServiceAddressRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "update_service_address", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateServiceAddressResponse returns a decoder for responses returned
+// by the ipam update_service_address endpoint. restoreBody controls whether
+// the response body should be restored after having been read.
+// DecodeUpdateServiceAddressResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
+//   - error: internal error
+func DecodeUpdateServiceAddressResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_service_address", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "update_service_address", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateServiceAddressResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_service_address", err)
+			}
+			err = ValidateUpdateServiceAddressResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_service_address", err)
+			}
+			res := NewUpdateServiceAddressResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateServiceAddressInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_service_address", err)
+			}
+			err = ValidateUpdateServiceAddressInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_service_address", err)
+			}
+			return nil, NewUpdateServiceAddressInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateServiceAddressStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_service_address", err)
+			}
+			err = ValidateUpdateServiceAddressStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_service_address", err)
+			}
+			return nil, NewUpdateServiceAddressStale(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_service_address", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "update_service_address", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUpdateUDPPortRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "update_udp_port" endpoint
+func (c *Client) BuildUpdateUDPPortRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.UpdateUDPPortPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "update_udp_port", "*ipam.UpdateUDPPortPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/udp-ports", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateUDPPortIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("PATCH", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "update_udp_port", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateUDPPortRequest returns an encoder for requests sent to the ipam
+// update_udp_port server.
+func EncodeUpdateUDPPortRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UpdateUDPPortPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "update_udp_port", "*ipam.UpdateUDPPortPayload", v)
+		}
+		body := NewUpdateUDPPortRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "update_udp_port", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateUDPPortResponse returns a decoder for responses returned by the
+// ipam update_udp_port endpoint. restoreBody controls whether the response
+// body should be restored after having been read.
+// DecodeUpdateUDPPortResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
+//   - error: internal error
+func DecodeUpdateUDPPortResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_udp_port", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "update_udp_port", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateUDPPortResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_udp_port", err)
+			}
+			err = ValidateUpdateUDPPortResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_udp_port", err)
+			}
+			res := NewUpdateUDPPortResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateUDPPortInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_udp_port", err)
+			}
+			err = ValidateUpdateUDPPortInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_udp_port", err)
+			}
+			return nil, NewUpdateUDPPortInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateUDPPortStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_udp_port", err)
+			}
+			err = ValidateUpdateUDPPortStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_udp_port", err)
+			}
+			return nil, NewUpdateUDPPortStale(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_udp_port", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "update_udp_port", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUpdateTenantRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "update_tenant" endpoint
+func (c *Client) BuildUpdateTenantRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.UpdateTenantPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "update_tenant", "*ipam.UpdateTenantPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/tenants", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateTenantIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("PATCH", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "update_tenant", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateTenantRequest returns an encoder for requests sent to the ipam
+// update_tenant server.
+func EncodeUpdateTenantRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UpdateTenantPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "update_tenant", "*ipam.UpdateTenantPayload", v)
+		}
+		body := NewUpdateTenantRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "update_tenant", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateTenantResponse returns a decoder for responses returned by the
+// ipam update_tenant endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeUpdateTenantResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
+//   - error: internal error
+func DecodeUpdateTenantResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_tenant", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "update_tenant", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateTenantResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_tenant", err)
+			}
+			err = ValidateUpdateTenantResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_tenant", err)
+			}
+			res := NewUpdateTenantResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateTenantInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_tenant", err)
+			}
+			err = ValidateUpdateTenantInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_tenant", err)
+			}
+			return nil, NewUpdateTenantInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateTenantStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_tenant", err)
+			}
+			err = ValidateUpdateTenantStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_tenant", err)
+			}
+			return nil, NewUpdateTenantStale(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_tenant", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "update_tenant", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildUpdateSpaceRequest instantiates a HTTP request object with method and
+// path set to call the "ipam" service "update_space" endpoint
+func (c *Client) BuildUpdateSpaceRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.UpdateSpacePayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "update_space", "*ipam.UpdateSpacePayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/spaces", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: UpdateSpaceIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("PATCH", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "update_space", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeUpdateSpaceRequest returns an encoder for requests sent to the ipam
+// update_space server.
+func EncodeUpdateSpaceRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.UpdateSpacePayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "update_space", "*ipam.UpdateSpacePayload", v)
+		}
+		body := NewUpdateSpaceRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "update_space", err)
+		}
+		return nil
+	}
+}
+
+// DecodeUpdateSpaceResponse returns a decoder for responses returned by the
+// ipam update_space endpoint. restoreBody controls whether the response body
+// should be restored after having been read.
+// DecodeUpdateSpaceResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
+//   - error: internal error
+func DecodeUpdateSpaceResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_space", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "update_space", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body UpdateSpaceResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_space", err)
+			}
+			err = ValidateUpdateSpaceResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_space", err)
+			}
+			res := NewUpdateSpaceResultOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body UpdateSpaceInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_space", err)
+			}
+			err = ValidateUpdateSpaceInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_space", err)
+			}
+			return nil, NewUpdateSpaceInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body UpdateSpaceStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_space", err)
+			}
+			err = ValidateUpdateSpaceStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "update_space", err)
+			}
+			return nil, NewUpdateSpaceStale(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "update_space", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "update_space", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // BuildListSiteIdsRequest instantiates a HTTP request object with method and
 // path set to call the "ipam" service "list_site_ids" endpoint
 func (c *Client) BuildListSiteIdsRequest(ctx context.Context, v any) (*http.Request, error) {
@@ -2300,6 +3134,9 @@ func EncodeReleaseSiteIDRequest(encoder func(*http.Request) goahttp.Encoder) fun
 		}
 		values := req.URL.Query()
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -2310,6 +3147,7 @@ func EncodeReleaseSiteIDRequest(encoder func(*http.Request) goahttp.Encoder) fun
 // body should be restored after having been read.
 // DecodeReleaseSiteIDResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - "collision" (type *goa.ServiceError): http.StatusConflict
 //   - error: internal error
 func DecodeReleaseSiteIDResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
@@ -2362,6 +3200,20 @@ func DecodeReleaseSiteIDResponse(decoder func(*http.Response) goahttp.Decoder, r
 				return nil, goahttp.ErrValidationError("ipam", "release_site_id", err)
 			}
 			return nil, NewReleaseSiteIDInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ReleaseSiteIDStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_site_id", err)
+			}
+			err = ValidateReleaseSiteIDStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_site_id", err)
+			}
+			return nil, NewReleaseSiteIDStale(&body)
 		case http.StatusConflict:
 			var (
 				body ReleaseSiteIDCollisionResponseBody
@@ -2828,6 +3680,9 @@ func EncodeReleaseSubnetPoolRequest(encoder func(*http.Request) goahttp.Encoder)
 			values.Add("space", *p.Space)
 		}
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -2838,6 +3693,7 @@ func EncodeReleaseSubnetPoolRequest(encoder func(*http.Request) goahttp.Encoder)
 // response body should be restored after having been read.
 // DecodeReleaseSubnetPoolResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - error: internal error
 func DecodeReleaseSubnetPoolResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -2889,6 +3745,20 @@ func DecodeReleaseSubnetPoolResponse(decoder func(*http.Response) goahttp.Decode
 				return nil, goahttp.ErrValidationError("ipam", "release_subnet_pool", err)
 			}
 			return nil, NewReleaseSubnetPoolInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ReleaseSubnetPoolStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_subnet_pool", err)
+			}
+			err = ValidateReleaseSubnetPoolStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_subnet_pool", err)
+			}
+			return nil, NewReleaseSubnetPoolStale(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -3146,6 +4016,9 @@ func EncodeReleaseServiceAddressRequest(encoder func(*http.Request) goahttp.Enco
 		values := req.URL.Query()
 		values.Add("address", p.Address)
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -3156,6 +4029,7 @@ func EncodeReleaseServiceAddressRequest(encoder func(*http.Request) goahttp.Enco
 // the response body should be restored after having been read.
 // DecodeReleaseServiceAddressResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - error: internal error
 func DecodeReleaseServiceAddressResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -3207,6 +4081,20 @@ func DecodeReleaseServiceAddressResponse(decoder func(*http.Response) goahttp.De
 				return nil, goahttp.ErrValidationError("ipam", "release_service_address", err)
 			}
 			return nil, NewReleaseServiceAddressInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ReleaseServiceAddressStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_service_address", err)
+			}
+			err = ValidateReleaseServiceAddressStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_service_address", err)
+			}
+			return nil, NewReleaseServiceAddressStale(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {
@@ -3496,6 +4384,9 @@ func EncodeReleaseUDPPortRequest(encoder func(*http.Request) goahttp.Encoder) fu
 		values.Add("site", p.Site)
 		values.Add("port", p.Port)
 		values.Add("dry_run", strconv.FormatBool(p.DryRun))
+		if p.IfMatch != nil {
+			values.Add("if_match", *p.IfMatch)
+		}
 		req.URL.RawQuery = values.Encode()
 		return nil
 	}
@@ -3506,6 +4397,7 @@ func EncodeReleaseUDPPortRequest(encoder func(*http.Request) goahttp.Encoder) fu
 // body should be restored after having been read.
 // DecodeReleaseUDPPortResponse may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "stale" (type *goa.ServiceError): http.StatusPreconditionFailed
 //   - error: internal error
 func DecodeReleaseUDPPortResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
 	return func(resp *http.Response) (result any, decodeErr error) {
@@ -3557,6 +4449,20 @@ func DecodeReleaseUDPPortResponse(decoder func(*http.Response) goahttp.Decoder, 
 				return nil, goahttp.ErrValidationError("ipam", "release_udp_port", err)
 			}
 			return nil, NewReleaseUDPPortInvalidInput(&body)
+		case http.StatusPreconditionFailed:
+			var (
+				body ReleaseUDPPortStaleResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "release_udp_port", err)
+			}
+			err = ValidateReleaseUDPPortStaleResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "release_udp_port", err)
+			}
+			return nil, NewReleaseUDPPortStale(&body)
 		default:
 			body, err := io.ReadAll(resp.Body)
 			if err != nil {

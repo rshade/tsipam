@@ -84,6 +84,30 @@ type Client struct {
 	// import_registry endpoint.
 	ImportRegistryDoer goahttp.Doer
 
+	// UpdateSiteID Doer is the HTTP client used to make requests to the
+	// update_site_id endpoint.
+	UpdateSiteIDDoer goahttp.Doer
+
+	// UpdateSubnetPool Doer is the HTTP client used to make requests to the
+	// update_subnet_pool endpoint.
+	UpdateSubnetPoolDoer goahttp.Doer
+
+	// UpdateServiceAddress Doer is the HTTP client used to make requests to the
+	// update_service_address endpoint.
+	UpdateServiceAddressDoer goahttp.Doer
+
+	// UpdateUDPPort Doer is the HTTP client used to make requests to the
+	// update_udp_port endpoint.
+	UpdateUDPPortDoer goahttp.Doer
+
+	// UpdateTenant Doer is the HTTP client used to make requests to the
+	// update_tenant endpoint.
+	UpdateTenantDoer goahttp.Doer
+
+	// UpdateSpace Doer is the HTTP client used to make requests to the
+	// update_space endpoint.
+	UpdateSpaceDoer goahttp.Doer
+
 	// ListSiteIds Doer is the HTTP client used to make requests to the
 	// list_site_ids endpoint.
 	ListSiteIdsDoer goahttp.Doer
@@ -173,6 +197,12 @@ func NewClient(
 		ListSpaceObservationsDoer: doer,
 		ExportRegistryDoer:        doer,
 		ImportRegistryDoer:        doer,
+		UpdateSiteIDDoer:          doer,
+		UpdateSubnetPoolDoer:      doer,
+		UpdateServiceAddressDoer:  doer,
+		UpdateUDPPortDoer:         doer,
+		UpdateTenantDoer:          doer,
+		UpdateSpaceDoer:           doer,
 		ListSiteIdsDoer:           doer,
 		ReserveSiteIDDoer:         doer,
 		ReleaseSiteIDDoer:         doer,
@@ -587,6 +617,150 @@ func (c *Client) ImportRegistry() goa.Endpoint {
 		resp, err := c.ImportRegistryDoer.Do(req)
 		if err != nil {
 			return nil, goahttp.ErrRequestError("ipam", "import_registry", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateSiteID returns an endpoint that makes HTTP requests to the ipam
+// service update_site_id server.
+func (c *Client) UpdateSiteID() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateSiteIDRequest(c.encoder)
+		decodeResponse = DecodeUpdateSiteIDResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateSiteIDRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateSiteIDDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "update_site_id", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateSubnetPool returns an endpoint that makes HTTP requests to the ipam
+// service update_subnet_pool server.
+func (c *Client) UpdateSubnetPool() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateSubnetPoolRequest(c.encoder)
+		decodeResponse = DecodeUpdateSubnetPoolResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateSubnetPoolRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateSubnetPoolDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "update_subnet_pool", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateServiceAddress returns an endpoint that makes HTTP requests to the
+// ipam service update_service_address server.
+func (c *Client) UpdateServiceAddress() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateServiceAddressRequest(c.encoder)
+		decodeResponse = DecodeUpdateServiceAddressResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateServiceAddressRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateServiceAddressDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "update_service_address", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateUDPPort returns an endpoint that makes HTTP requests to the ipam
+// service update_udp_port server.
+func (c *Client) UpdateUDPPort() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateUDPPortRequest(c.encoder)
+		decodeResponse = DecodeUpdateUDPPortResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateUDPPortRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateUDPPortDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "update_udp_port", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateTenant returns an endpoint that makes HTTP requests to the ipam
+// service update_tenant server.
+func (c *Client) UpdateTenant() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateTenantRequest(c.encoder)
+		decodeResponse = DecodeUpdateTenantResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateTenantRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateTenantDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "update_tenant", err)
+		}
+		return decodeResponse(resp)
+	}
+}
+
+// UpdateSpace returns an endpoint that makes HTTP requests to the ipam service
+// update_space server.
+func (c *Client) UpdateSpace() goa.Endpoint {
+	var (
+		encodeRequest  = EncodeUpdateSpaceRequest(c.encoder)
+		decodeResponse = DecodeUpdateSpaceResponse(c.decoder, c.RestoreResponseBody)
+	)
+	return func(ctx context.Context, v any) (any, error) {
+		req, err := c.BuildUpdateSpaceRequest(ctx, v)
+		if err != nil {
+			return nil, err
+		}
+		err = encodeRequest(req, v)
+		if err != nil {
+			return nil, err
+		}
+		resp, err := c.UpdateSpaceDoer.Do(req)
+		if err != nil {
+			return nil, goahttp.ErrRequestError("ipam", "update_space", err)
 		}
 		return decodeResponse(resp)
 	}

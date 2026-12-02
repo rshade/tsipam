@@ -100,6 +100,7 @@ func sourceMethods() {
 			tenantAttribute()
 			Attribute("space", String, "Named address space that declares the source.")
 			Attribute("name", String, "Source to remove.")
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "space", "name")
 		})
@@ -113,12 +114,15 @@ func sourceMethods() {
 		Error("invalid_input", func() {
 			Description("The space does not exist or is the tailnet space, or the name is invalid.")
 		})
+		staleError()
 		HTTP(func() {
 			DELETE("/tailnet/{tailnet}/ipam/spaces/{space}/sources/{name}")
 			Param("tenant")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 		})
 	})
 

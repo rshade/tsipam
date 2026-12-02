@@ -374,6 +374,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -397,6 +402,72 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamReleaseServiceAddressStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+        patch:
+            tags:
+                - ipam
+            summary: update_service_address ipam
+            description: Change a reserved Service address's metadata, its service, or both, without releasing it.
+            operationId: ipam#update_service_address
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: update_service_address_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamUpdateServiceAddressRequestBody'
+                    required:
+                        - address
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamUpdateServiceAddressResponseBody'
+                        required:
+                            - address
+                            - service
+                            - changed
+                "400":
+                    description: 'invalid_input: The address does not exist, nothing is asked to change, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateServiceAddressInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateServiceAddressStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -489,6 +560,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -529,6 +605,87 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: collision
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamReleaseSiteIDStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+        patch:
+            tags:
+                - ipam
+            summary: update_site_id ipam
+            description: Change a reserved site ID's metadata, its site, or both, without releasing it.
+            operationId: ipam#update_site_id
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: id
+                  in: path
+                  description: 4via6 site ID to update.
+                  required: true
+                  type: string
+                - name: update_site_id_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamUpdateSiteIDRequestBody'
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSiteIDResponseBody'
+                        required:
+                            - id
+                            - site
+                            - changed
+                "400":
+                    description: 'invalid_input: The ID does not exist, nothing is asked to change, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSiteIDInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "409":
+                    description: 'collision: An address space maps the ID, so its site cannot change.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSiteIDCollisionResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: collision
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSiteIDStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -690,6 +847,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -725,6 +887,71 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: collision
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamReleaseSpaceStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+        patch:
+            tags:
+                - ipam
+            summary: update_space ipam
+            description: Change a named address space's metadata. The tailnet space cannot be updated.
+            operationId: ipam#update_space
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: update_space_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamUpdateSpaceRequestBody'
+                    required:
+                        - space
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSpaceResponseBody'
+                        required:
+                            - space
+                            - changed
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, nothing is asked to change, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSpaceInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSpaceStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -876,6 +1103,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -910,6 +1142,18 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamRemoveSourceStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -999,6 +1243,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1023,6 +1272,18 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUnmapSpaceStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -1151,6 +1412,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1174,6 +1440,72 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamReleaseSubnetPoolStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+        patch:
+            tags:
+                - ipam
+            summary: update_subnet_pool ipam
+            description: 'Change a subnet pool''s owner, description, usage, or reservation time. A pool keeps its site and its ticket: moving one is a release and a reserve.'
+            operationId: ipam#update_subnet_pool
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: update_subnet_pool_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamUpdateSubnetPoolRequestBody'
+                    required:
+                        - cidr
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSubnetPoolResponseBody'
+                        required:
+                            - cidr
+                            - site
+                            - changed
+                "400":
+                    description: 'invalid_input: The tenant, space, or pool does not exist, nothing is asked to change, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSubnetPoolInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateSubnetPoolStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -1350,6 +1682,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1385,6 +1722,71 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: collision
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamReleaseTenantStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+        patch:
+            tags:
+                - ipam
+            summary: update_tenant ipam
+            description: Change a tenant's metadata. The default tenant cannot be updated.
+            operationId: ipam#update_tenant
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: update_tenant_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamUpdateTenantRequestBody'
+                    required:
+                        - name
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamUpdateTenantResponseBody'
+                        required:
+                            - name
+                            - changed
+                "400":
+                    description: 'invalid_input: The tenant does not exist, nothing is asked to change, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateTenantInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateTenantStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -1505,6 +1907,11 @@ paths:
                   required: false
                   type: boolean
                   default: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  required: false
+                  type: string
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1529,6 +1936,75 @@ paths:
                             id: 123abc
                             message: parameter 'p' must be an integer
                             name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamReleaseUDPPortStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
+                            temporary: false
+                            timeout: false
+            schemes:
+                - http
+        patch:
+            tags:
+                - ipam
+            summary: update_udp_port ipam
+            description: Change the device a reserved UDP port belongs to. The site is half the key and does not change.
+            operationId: ipam#update_udp_port
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  type: string
+                - name: update_udp_port_request_body
+                  in: body
+                  required: true
+                  schema:
+                    $ref: '#/definitions/IpamUpdateUDPPortRequestBody'
+                    required:
+                        - site
+                        - port
+                        - new_device
+            responses:
+                "200":
+                    description: OK response.
+                    schema:
+                        $ref: '#/definitions/IpamUpdateUDPPortResponseBody'
+                        required:
+                            - site
+                            - port
+                            - device
+                            - changed
+                "400":
+                    description: 'invalid_input: The port does not exist, nothing is asked to change, or a value is invalid.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateUDPPortInvalidInputResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: invalid_input
+                            temporary: false
+                            timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    schema:
+                        $ref: '#/definitions/IpamUpdateUDPPortStaleResponseBody'
+                    examples:
+                        application/vnd.goa.error:
+                            fault: false
+                            id: 123abc
+                            message: parameter 'p' must be an integer
+                            name: stale
                             temporary: false
                             timeout: false
             schemes:
@@ -3763,6 +4239,49 @@ definitions:
         required:
             - address
             - changed
+    IpamReleaseServiceAddressStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamReleaseSiteIDCollisionResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -3867,6 +4386,49 @@ definitions:
         required:
             - id
             - changed
+    IpamReleaseSiteIDStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamReleaseSpaceCollisionResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -3976,6 +4538,49 @@ definitions:
         required:
             - space
             - changed
+    IpamReleaseSpaceStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamReleaseSubnetPoolInvalidInputResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -4047,6 +4652,49 @@ definitions:
         required:
             - cidr
             - changed
+    IpamReleaseSubnetPoolStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamReleaseTenantCollisionResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -4151,6 +4799,49 @@ definitions:
         required:
             - name
             - changed
+    IpamReleaseTenantStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamReleaseUDPPortInvalidInputResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -4218,6 +4909,49 @@ definitions:
             - site
             - port
             - changed
+    IpamReleaseUDPPortStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamRemoveSourceInvalidInputResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -4290,6 +5024,49 @@ definitions:
             - space
             - name
             - changed
+    IpamRemoveSourceStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     IpamReserveServiceAddressCollisionResponseBody:
         title: 'Mediatype identifier: application/vnd.goa.error; view=default'
         type: object
@@ -5451,6 +6228,1257 @@ definitions:
             - space
             - site_id
             - changed
+    IpamUnmapSpaceStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateServiceAddressInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateServiceAddressRequestBody:
+        title: IpamUpdateServiceAddressRequestBody
+        type: object
+        properties:
+            address:
+                type: string
+                description: Bare IPv4 host or exact IPv4 /32 prefix to update.
+                example: Eum est et vel autem excepturi.
+            clear:
+                type: array
+                items:
+                    type: string
+                    example: Rerum accusantium magnam error et qui.
+                description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                example:
+                    - Rerum accusantium magnam error et qui.
+                    - Minima dolorem.
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Aspernatur a.
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: true
+            if_match:
+                type: string
+                description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                example: Consequatur et.
+            new_service:
+                type: string
+                description: Service to reassign the address to; the stored service when absent.
+                example: Sed minus architecto vel perspiciatis.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Fuga distinctio.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1982-04-03T20:17:11Z"
+                format: date-time
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Quia iste praesentium pariatur.
+        example:
+            address: Eum est et vel autem excepturi.
+            clear:
+                - Rerum accusantium magnam error et qui.
+                - Minima dolorem.
+            description: Aspernatur a.
+            dry_run: true
+            if_match: Consequatur et.
+            new_service: Sed minus architecto vel perspiciatis.
+            owner: Fuga distinctio.
+            reserved_at: "1982-04-03T20:17:11Z"
+            ticket: Quia iste praesentium pariatur.
+        required:
+            - address
+    IpamUpdateServiceAddressResponseBody:
+        title: IpamUpdateServiceAddressResponseBody
+        type: object
+        properties:
+            address:
+                type: string
+                description: Canonical bare IPv4 host address.
+                example: At vel.
+            changed:
+                type: boolean
+                description: False when the update changed nothing.
+                example: true
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Veritatis reprehenderit aut est vel.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Ut illo.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1973-05-29T06:54:36Z"
+                format: date-time
+            service:
+                type: string
+                description: Service the address is reserved for after the update.
+                example: Suscipit explicabo veritatis.
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Molestiae dolor sunt fuga deleniti provident aut.
+        example:
+            address: At vel.
+            changed: true
+            description: Veritatis reprehenderit aut est vel.
+            owner: Ut illo.
+            reserved_at: "1973-05-29T06:54:36Z"
+            service: Suscipit explicabo veritatis.
+            ticket: Molestiae dolor sunt fuga deleniti provident aut.
+        required:
+            - address
+            - service
+            - changed
+    IpamUpdateServiceAddressStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSiteIDCollisionResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSiteIDInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSiteIDRequestBody:
+        title: IpamUpdateSiteIDRequestBody
+        type: object
+        properties:
+            clear:
+                type: array
+                items:
+                    type: string
+                    example: Consequatur sapiente excepturi.
+                description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                example:
+                    - Consequatur sapiente excepturi.
+                    - Hic atque sit.
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Suscipit iusto quasi.
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: false
+            if_match:
+                type: string
+                description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                example: Est placeat eius suscipit molestiae esse voluptates.
+            new_site:
+                type: string
+                description: Site to reassign the ID to; the stored site when absent.
+                example: Omnis illum.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Quas officiis eaque eveniet nobis.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1976-06-24T08:37:10Z"
+                format: date-time
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Deleniti voluptatem quibusdam nisi nostrum.
+        example:
+            clear:
+                - Consequatur sapiente excepturi.
+                - Hic atque sit.
+            description: Suscipit iusto quasi.
+            dry_run: false
+            if_match: Est placeat eius suscipit molestiae esse voluptates.
+            new_site: Omnis illum.
+            owner: Quas officiis eaque eveniet nobis.
+            reserved_at: "1976-06-24T08:37:10Z"
+            ticket: Deleniti voluptatem quibusdam nisi nostrum.
+    IpamUpdateSiteIDResponseBody:
+        title: IpamUpdateSiteIDResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the update changed nothing.
+                example: false
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Harum labore asperiores.
+            id:
+                type: string
+                description: Canonical site ID.
+                example: Temporibus adipisci veritatis.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Qui illum voluptatem rerum vitae quisquam odit.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1975-11-29T17:35:44Z"
+                format: date-time
+            site:
+                type: string
+                description: Site the ID is reserved for after the update.
+                example: Rerum accusamus quia.
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Aperiam voluptatum sit.
+        example:
+            changed: false
+            description: Harum labore asperiores.
+            id: Temporibus adipisci veritatis.
+            owner: Qui illum voluptatem rerum vitae quisquam odit.
+            reserved_at: "1975-11-29T17:35:44Z"
+            site: Rerum accusamus quia.
+            ticket: Aperiam voluptatum sit.
+        required:
+            - id
+            - site
+            - changed
+    IpamUpdateSiteIDStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSpaceInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSpaceRequestBody:
+        title: IpamUpdateSpaceRequestBody
+        type: object
+        properties:
+            clear:
+                type: array
+                items:
+                    type: string
+                    example: Debitis est eos animi cupiditate tempora eum.
+                description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                example:
+                    - Debitis est eos animi cupiditate tempora eum.
+                    - Recusandae ipsa et reiciendis fuga est.
+                    - Ea sed.
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Magni suscipit vel inventore aliquid.
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: false
+            if_match:
+                type: string
+                description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                example: Ipsa velit.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Sint vel ipsam laudantium ad libero veritatis.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "2012-10-11T15:11:03Z"
+                format: date-time
+            space:
+                type: string
+                description: Address space to update.
+                example: Blanditiis temporibus tempore est.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Harum enim voluptatem eius voluptas voluptatibus pariatur.
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Autem nihil.
+        example:
+            clear:
+                - Debitis est eos animi cupiditate tempora eum.
+                - Recusandae ipsa et reiciendis fuga est.
+                - Ea sed.
+            description: Magni suscipit vel inventore aliquid.
+            dry_run: false
+            if_match: Ipsa velit.
+            owner: Sint vel ipsam laudantium ad libero veritatis.
+            reserved_at: "2012-10-11T15:11:03Z"
+            space: Blanditiis temporibus tempore est.
+            tenant: Harum enim voluptatem eius voluptas voluptatibus pariatur.
+            ticket: Autem nihil.
+        required:
+            - space
+    IpamUpdateSpaceResponseBody:
+        title: IpamUpdateSpaceResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the update changed nothing.
+                example: false
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Fugit similique.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Corrupti aut et recusandae.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1987-01-22T07:03:37Z"
+                format: date-time
+            space:
+                type: string
+                description: Named address space; absent for the tailnet space.
+                example: Quas modi ut optio.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Incidunt ut illum ut.
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Dolores quod.
+        example:
+            changed: false
+            description: Fugit similique.
+            owner: Corrupti aut et recusandae.
+            reserved_at: "1987-01-22T07:03:37Z"
+            space: Quas modi ut optio.
+            tenant: Incidunt ut illum ut.
+            ticket: Dolores quod.
+        required:
+            - space
+            - changed
+    IpamUpdateSpaceStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSubnetPoolInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateSubnetPoolRequestBody:
+        title: IpamUpdateSubnetPoolRequestBody
+        type: object
+        properties:
+            cidr:
+                type: string
+                description: Canonical IPv4 or IPv6 CIDR prefix to update.
+                example: Quaerat ut.
+            clear:
+                type: array
+                items:
+                    type: string
+                    example: Voluptas error.
+                description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                example:
+                    - Voluptas error.
+                    - Laborum qui earum dolorem officia.
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Expedita error a cum velit necessitatibus consequatur.
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: false
+            if_match:
+                type: string
+                description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                example: Inventore dolores.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Voluptas placeat animi.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1988-03-04T12:01:02Z"
+                format: date-time
+            space:
+                type: string
+                description: Named address space; absent for the tailnet space.
+                example: Iusto reiciendis sunt exercitationem.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Sequi reiciendis.
+            usage:
+                type: string
+                description: routed or external; an absent usage keeps the stored one.
+                example: Sunt molestiae.
+        example:
+            cidr: Quaerat ut.
+            clear:
+                - Voluptas error.
+                - Laborum qui earum dolorem officia.
+            description: Expedita error a cum velit necessitatibus consequatur.
+            dry_run: false
+            if_match: Inventore dolores.
+            owner: Voluptas placeat animi.
+            reserved_at: "1988-03-04T12:01:02Z"
+            space: Iusto reiciendis sunt exercitationem.
+            tenant: Sequi reiciendis.
+            usage: Sunt molestiae.
+        required:
+            - cidr
+    IpamUpdateSubnetPoolResponseBody:
+        title: IpamUpdateSubnetPoolResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the update changed nothing.
+                example: true
+            cidr:
+                type: string
+                description: Canonical subnet CIDR.
+                example: Repellat ducimus eveniet et.
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Inventore et illum sunt molestiae.
+            mappings:
+                type: array
+                items:
+                    $ref: '#/definitions/ViaMapping'
+                description: 4via6 identities, ordered by site ID.
+                example:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Rem dicta magnam est qui.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1980-02-11T22:27:52Z"
+                format: date-time
+            site:
+                type: string
+                description: Site the pool is reserved for.
+                example: Aut omnis voluptates quos quia.
+            space:
+                type: string
+                description: Named address space; absent for the tailnet space.
+                example: Rerum neque quis aliquid magni animi fuga.
+            tenant:
+                type: string
+                description: Tenant that owns the space; absent for the default tenant.
+                example: Aut illum blanditiis.
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Expedita nemo.
+            usage:
+                type: string
+                description: Set to external when no tailnet route may use the pool.
+                example: Iste est ut.
+        example:
+            changed: true
+            cidr: Repellat ducimus eveniet et.
+            description: Inventore et illum sunt molestiae.
+            mappings:
+                - cidr: Quaerat architecto earum magnam.
+                  label: Hic eum qui.
+                  route: Sit dolore omnis quos illum.
+                  site: Possimus ad voluptas.
+                  site_id: Sed voluptas vitae ut dolor.
+                - cidr: Quaerat architecto earum magnam.
+                  label: Hic eum qui.
+                  route: Sit dolore omnis quos illum.
+                  site: Possimus ad voluptas.
+                  site_id: Sed voluptas vitae ut dolor.
+                - cidr: Quaerat architecto earum magnam.
+                  label: Hic eum qui.
+                  route: Sit dolore omnis quos illum.
+                  site: Possimus ad voluptas.
+                  site_id: Sed voluptas vitae ut dolor.
+                - cidr: Quaerat architecto earum magnam.
+                  label: Hic eum qui.
+                  route: Sit dolore omnis quos illum.
+                  site: Possimus ad voluptas.
+                  site_id: Sed voluptas vitae ut dolor.
+            owner: Rem dicta magnam est qui.
+            reserved_at: "1980-02-11T22:27:52Z"
+            site: Aut omnis voluptates quos quia.
+            space: Rerum neque quis aliquid magni animi fuga.
+            tenant: Aut illum blanditiis.
+            ticket: Expedita nemo.
+            usage: Iste est ut.
+        required:
+            - cidr
+            - site
+            - changed
+    IpamUpdateSubnetPoolStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateTenantInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateTenantRequestBody:
+        title: IpamUpdateTenantRequestBody
+        type: object
+        properties:
+            clear:
+                type: array
+                items:
+                    type: string
+                    example: Consequuntur id dolores laborum impedit.
+                description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                example:
+                    - Consequuntur id dolores laborum impedit.
+                    - Suscipit aliquam nesciunt excepturi.
+                    - Corporis itaque eaque.
+                    - Est eos eum autem iste deleniti.
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Non a.
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: true
+            if_match:
+                type: string
+                description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                example: Repellat facilis perspiciatis.
+            name:
+                type: string
+                description: Tenant to update.
+                example: Ad ut nisi quam cumque ipsa omnis.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Aliquid quo similique dolore perspiciatis occaecati voluptatem.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1980-12-06T07:55:48Z"
+                format: date-time
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Eos soluta quia minima harum.
+        example:
+            clear:
+                - Consequuntur id dolores laborum impedit.
+                - Suscipit aliquam nesciunt excepturi.
+                - Corporis itaque eaque.
+                - Est eos eum autem iste deleniti.
+            description: Non a.
+            dry_run: true
+            if_match: Repellat facilis perspiciatis.
+            name: Ad ut nisi quam cumque ipsa omnis.
+            owner: Aliquid quo similique dolore perspiciatis occaecati voluptatem.
+            reserved_at: "1980-12-06T07:55:48Z"
+            ticket: Eos soluta quia minima harum.
+        required:
+            - name
+    IpamUpdateTenantResponseBody:
+        title: IpamUpdateTenantResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the update changed nothing.
+                example: false
+            description:
+                type: string
+                description: Free-text description of why this address space is reserved.
+                example: Sapiente odio qui nobis.
+            name:
+                type: string
+                description: Tenant name.
+                example: Ex autem aliquam voluptates sapiente doloribus quibusdam.
+            owner:
+                type: string
+                description: Operator or team that owns this reservation.
+                example: Id hic sed dolorem blanditiis eaque veniam.
+            reserved_at:
+                type: string
+                description: RFC 3339 timestamp this reservation's metadata was recorded.
+                example: "1975-08-26T20:35:28Z"
+                format: date-time
+            ticket:
+                type: string
+                description: Tracking ticket or issue reference for this reservation.
+                example: Et dolorum est veniam saepe natus.
+        example:
+            changed: false
+            description: Sapiente odio qui nobis.
+            name: Ex autem aliquam voluptates sapiente doloribus quibusdam.
+            owner: Id hic sed dolorem blanditiis eaque veniam.
+            reserved_at: "1975-08-26T20:35:28Z"
+            ticket: Et dolorum est veniam saepe natus.
+        required:
+            - name
+            - changed
+    IpamUpdateTenantStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: true
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: true
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: false
+        description: Error response result type (default view)
+        example:
+            fault: true
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: true
+            timeout: false
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateUDPPortInvalidInputResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
+    IpamUpdateUDPPortRequestBody:
+        title: IpamUpdateUDPPortRequestBody
+        type: object
+        properties:
+            dry_run:
+                type: boolean
+                description: Report the outcome a real call would have and change nothing.
+                default: false
+                example: true
+            if_match:
+                type: string
+                description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                example: Qui aliquid inventore nihil hic.
+            new_device:
+                type: string
+                description: Device to reassign the port to.
+                example: Corporis quis et praesentium impedit et quos.
+            port:
+                type: string
+                description: Decimal UDP listen port to update, 1024-65535.
+                example: Alias odio.
+            site:
+                type: string
+                description: Site/firewall-boundary label containing the reservation.
+                example: Ut commodi temporibus.
+        example:
+            dry_run: true
+            if_match: Qui aliquid inventore nihil hic.
+            new_device: Corporis quis et praesentium impedit et quos.
+            port: Alias odio.
+            site: Ut commodi temporibus.
+        required:
+            - site
+            - port
+            - new_device
+    IpamUpdateUDPPortResponseBody:
+        title: IpamUpdateUDPPortResponseBody
+        type: object
+        properties:
+            changed:
+                type: boolean
+                description: False when the port already belonged to the device.
+                example: true
+            device:
+                type: string
+                description: Device the port belongs to after the update.
+                example: Incidunt blanditiis animi tempora dignissimos rerum.
+            port:
+                type: string
+                description: Canonical decimal UDP port.
+                example: Fuga tenetur qui maiores vero hic cupiditate.
+            site:
+                type: string
+                description: Canonical site label.
+                example: Non deleniti impedit expedita.
+        example:
+            changed: true
+            device: Incidunt blanditiis animi tempora dignissimos rerum.
+            port: Fuga tenetur qui maiores vero hic cupiditate.
+            site: Non deleniti impedit expedita.
+        required:
+            - site
+            - port
+            - device
+            - changed
+    IpamUpdateUDPPortStaleResponseBody:
+        title: 'Mediatype identifier: application/vnd.goa.error; view=default'
+        type: object
+        properties:
+            fault:
+                type: boolean
+                description: Is the error a server-side fault?
+                example: false
+            id:
+                type: string
+                description: ID is a unique identifier for this particular occurrence of the problem.
+                example: 123abc
+            message:
+                type: string
+                description: Message is a human-readable explanation specific to this occurrence of the problem.
+                example: parameter 'p' must be an integer
+            name:
+                type: string
+                description: Name is the name of this class of errors.
+                example: bad_request
+            temporary:
+                type: boolean
+                description: Is the error temporary?
+                example: false
+            timeout:
+                type: boolean
+                description: Is the error a timeout?
+                example: true
+        description: Error response result type (default view)
+        example:
+            fault: false
+            id: 123abc
+            message: parameter 'p' must be an integer
+            name: bad_request
+            temporary: false
+            timeout: true
+        required:
+            - name
+            - id
+            - message
+            - temporary
+            - timeout
+            - fault
     PolicyAuthored:
         title: PolicyAuthored
         type: object

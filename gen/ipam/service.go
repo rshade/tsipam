@@ -56,6 +56,22 @@ type Service interface {
 	// Apply reservations to the registry in one transaction: every entry, or none.
 	// An import adds and updates, and never deletes.
 	ImportRegistry(context.Context, *ImportRegistryPayload) (res *ImportReport, err error)
+	// Change a reserved site ID's metadata, its site, or both, without releasing
+	// it.
+	UpdateSiteID(context.Context, *UpdateSiteIDPayload) (res *UpdateSiteIDResult, err error)
+	// Change a subnet pool's owner, description, usage, or reservation time. A
+	// pool keeps its site and its ticket: moving one is a release and a reserve.
+	UpdateSubnetPool(context.Context, *UpdateSubnetPoolPayload) (res *UpdateSubnetPoolResult, err error)
+	// Change a reserved Service address's metadata, its service, or both, without
+	// releasing it.
+	UpdateServiceAddress(context.Context, *UpdateServiceAddressPayload) (res *UpdateServiceAddressResult, err error)
+	// Change the device a reserved UDP port belongs to. The site is half the key
+	// and does not change.
+	UpdateUDPPort(context.Context, *UpdateUDPPortPayload) (res *UpdateUDPPortResult, err error)
+	// Change a tenant's metadata. The default tenant cannot be updated.
+	UpdateTenant(context.Context, *UpdateTenantPayload) (res *UpdateTenantResult, err error)
+	// Change a named address space's metadata. The tailnet space cannot be updated.
+	UpdateSpace(context.Context, *UpdateSpacePayload) (res *UpdateSpaceResult, err error)
 	// ListSiteIds implements list_site_ids.
 	ListSiteIds(context.Context, *ListSiteIdsPayload) (res []*SiteIDReservation, err error)
 	// ReserveSiteID implements reserve_site_id.
@@ -100,7 +116,7 @@ const ServiceName = "ipam"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [30]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_sources", "add_source", "remove_source", "list_space_observations", "export_registry", "import_registry", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
+var MethodNames = [36]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_sources", "add_source", "remove_source", "list_space_observations", "export_registry", "import_registry", "update_site_id", "update_subnet_pool", "update_service_address", "update_udp_port", "update_tenant", "update_space", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
 
 // AddSourcePayload is the payload type of the ipam service add_source method.
 type AddSourcePayload struct {
@@ -592,6 +608,10 @@ type ReleaseServiceAddressPayload struct {
 	Tailnet string
 	// Bare IPv4 host or exact IPv4 /32 prefix to release.
 	Address string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -612,6 +632,10 @@ type ReleaseSiteIDPayload struct {
 	Tailnet string
 	// 4via6 site ID to release.
 	ID string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -634,6 +658,10 @@ type ReleaseSpacePayload struct {
 	Tenant *string
 	// Address space to remove.
 	Space string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -660,6 +688,10 @@ type ReleaseSubnetPoolPayload struct {
 	Tenant *string
 	// Named address space; absent for the tailnet space.
 	Space *string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -684,6 +716,10 @@ type ReleaseTenantPayload struct {
 	Tailnet string
 	// Tenant to remove.
 	Name string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -706,6 +742,10 @@ type ReleaseUDPPortPayload struct {
 	Site string
 	// Decimal UDP listen port to release, 1024-65535.
 	Port string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -732,6 +772,10 @@ type RemoveSourcePayload struct {
 	Space string
 	// Source to remove.
 	Name string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -1159,6 +1203,10 @@ type UnmapSpacePayload struct {
 	Space string
 	// Decimal site ID, or a 4via6 prefix that encodes one.
 	SiteID string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
 	// Report the outcome a real call would have and change nothing.
 	DryRun bool
 }
@@ -1172,6 +1220,278 @@ type UnmapSpaceResult struct {
 	// Decimal site ID.
 	SiteID string
 	// False when the space did not map the site ID.
+	Changed bool
+}
+
+// UpdateServiceAddressPayload is the payload type of the ipam service
+// update_service_address method.
+type UpdateServiceAddressPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Bare IPv4 host or exact IPv4 /32 prefix to update.
+	Address string
+	// Service to reassign the address to; the stored service when absent.
+	NewService *string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UpdateServiceAddressResult is the result type of the ipam service
+// update_service_address method.
+type UpdateServiceAddressResult struct {
+	// Canonical bare IPv4 host address.
+	Address string
+	// Service the address is reserved for after the update.
+	Service string
+	// False when the update changed nothing.
+	Changed bool
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// UpdateSiteIDPayload is the payload type of the ipam service update_site_id
+// method.
+type UpdateSiteIDPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// 4via6 site ID to update.
+	ID string
+	// Site to reassign the ID to; the stored site when absent.
+	NewSite *string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UpdateSiteIDResult is the result type of the ipam service update_site_id
+// method.
+type UpdateSiteIDResult struct {
+	// Canonical site ID.
+	ID string
+	// Site the ID is reserved for after the update.
+	Site string
+	// False when the update changed nothing.
+	Changed bool
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// UpdateSpacePayload is the payload type of the ipam service update_space
+// method.
+type UpdateSpacePayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Address space to update.
+	Space string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UpdateSpaceResult is the result type of the ipam service update_space method.
+type UpdateSpaceResult struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space string
+	// False when the update changed nothing.
+	Changed bool
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// UpdateSubnetPoolPayload is the payload type of the ipam service
+// update_subnet_pool method.
+type UpdateSubnetPoolPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Canonical IPv4 or IPv6 CIDR prefix to update.
+	CIDR string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// routed or external; an absent usage keeps the stored one.
+	Usage *string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UpdateSubnetPoolResult is the result type of the ipam service
+// update_subnet_pool method.
+type UpdateSubnetPoolResult struct {
+	// Canonical subnet CIDR.
+	CIDR string
+	// Site the pool is reserved for.
+	Site string
+	// False when the update changed nothing.
+	Changed bool
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// Set to external when no tailnet route may use the pool.
+	Usage *string
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// UpdateTenantPayload is the payload type of the ipam service update_tenant
+// method.
+type UpdateTenantPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Tenant to update.
+	Name string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UpdateTenantResult is the result type of the ipam service update_tenant
+// method.
+type UpdateTenantResult struct {
+	// Tenant name.
+	Name string
+	// False when the update changed nothing.
+	Changed bool
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
+// UpdateUDPPortPayload is the payload type of the ipam service update_udp_port
+// method.
+type UpdateUDPPortPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Site/firewall-boundary label containing the reservation.
+	Site string
+	// Decimal UDP listen port to update, 1024-65535.
+	Port string
+	// Device to reassign the port to.
+	NewDevice string
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool
+}
+
+// UpdateUDPPortResult is the result type of the ipam service update_udp_port
+// method.
+type UpdateUDPPortResult struct {
+	// Canonical site label.
+	Site string
+	// Canonical decimal UDP port.
+	Port string
+	// Device the port belongs to after the update.
+	Device string
+	// False when the port already belonged to the device.
 	Changed bool
 }
 
@@ -1235,6 +1555,11 @@ func MakeUnsupported(err error) *goa.ServiceError {
 // MakeCollision builds a goa.ServiceError from an error.
 func MakeCollision(err error) *goa.ServiceError {
 	return goa.NewServiceError(err, "collision", false, false, false)
+}
+
+// MakeStale builds a goa.ServiceError from an error.
+func MakeStale(err error) *goa.ServiceError {
+	return goa.NewServiceError(err, "stale", false, false, false)
 }
 
 // MakeSourceFailed builds a goa.ServiceError from an error.

@@ -52,7 +52,9 @@ func (s *Service) RemoveSource(ctx context.Context, p *ipam.RemoveSourcePayload)
 	if err != nil {
 		return nil, err
 	}
-	changed, err := s.ledger(p.DryRun).RemoveSource(ctx, p.Tailnet, space, p.Name)
+	changed, err := s.ledger(p.DryRun).RemoveSourceMatching(
+		ctx, p.Tailnet, space, p.Name, stringOrEmpty(p.IfMatch),
+	)
 	if err != nil {
 		return nil, translateSpaceError(err)
 	}

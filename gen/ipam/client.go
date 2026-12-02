@@ -32,6 +32,12 @@ type Client struct {
 	ListSpaceObservationsEndpoint goa.Endpoint
 	ExportRegistryEndpoint        goa.Endpoint
 	ImportRegistryEndpoint        goa.Endpoint
+	UpdateSiteIDEndpoint          goa.Endpoint
+	UpdateSubnetPoolEndpoint      goa.Endpoint
+	UpdateServiceAddressEndpoint  goa.Endpoint
+	UpdateUDPPortEndpoint         goa.Endpoint
+	UpdateTenantEndpoint          goa.Endpoint
+	UpdateSpaceEndpoint           goa.Endpoint
 	ListSiteIdsEndpoint           goa.Endpoint
 	ReserveSiteIDEndpoint         goa.Endpoint
 	ReleaseSiteIDEndpoint         goa.Endpoint
@@ -48,7 +54,7 @@ type Client struct {
 }
 
 // NewClient initializes a "ipam" service client given the endpoints.
-func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSources, addSource, removeSource, listSpaceObservations, exportRegistry, importRegistry, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
+func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSources, addSource, removeSource, listSpaceObservations, exportRegistry, importRegistry, updateSiteID, updateSubnetPool, updateServiceAddress, updateUDPPort, updateTenant, updateSpace, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
 	return &Client{
 		PlanEndpoint:                  plan,
 		CheckPolicyEndpoint:           checkPolicy,
@@ -67,6 +73,12 @@ func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, relea
 		ListSpaceObservationsEndpoint: listSpaceObservations,
 		ExportRegistryEndpoint:        exportRegistry,
 		ImportRegistryEndpoint:        importRegistry,
+		UpdateSiteIDEndpoint:          updateSiteID,
+		UpdateSubnetPoolEndpoint:      updateSubnetPool,
+		UpdateServiceAddressEndpoint:  updateServiceAddress,
+		UpdateUDPPortEndpoint:         updateUDPPort,
+		UpdateTenantEndpoint:          updateTenant,
+		UpdateSpaceEndpoint:           updateSpace,
 		ListSiteIdsEndpoint:           listSiteIds,
 		ReserveSiteIDEndpoint:         reserveSiteID,
 		ReleaseSiteIDEndpoint:         releaseSiteID,
@@ -153,6 +165,7 @@ func (c *Client) ReserveTenant(ctx context.Context, p *ReserveTenantPayload) (re
 // ReleaseTenant may return the following errors:
 //   - "collision" (type *goa.ServiceError): The tenant has address spaces.
 //   - "invalid_input" (type *goa.ServiceError): name is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) ReleaseTenant(ctx context.Context, p *ReleaseTenantPayload) (res *ReleaseTenantResult, err error) {
 	var ires any
@@ -194,6 +207,7 @@ func (c *Client) ReserveSpace(ctx context.Context, p *ReserveSpacePayload) (res 
 // ReleaseSpace may return the following errors:
 //   - "collision" (type *goa.ServiceError): The space holds a pool or maps a site ID.
 //   - "invalid_input" (type *goa.ServiceError): The tenant does not exist or the space name is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) ReleaseSpace(ctx context.Context, p *ReleaseSpacePayload) (res *ReleaseSpaceResult, err error) {
 	var ires any
@@ -221,6 +235,7 @@ func (c *Client) MapSpace(ctx context.Context, p *MapSpacePayload) (res *MapSpac
 // UnmapSpace calls the "unmap_space" endpoint of the "ipam" service.
 // UnmapSpace may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or the site ID is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) UnmapSpace(ctx context.Context, p *UnmapSpacePayload) (res *UnmapSpaceResult, err error) {
 	var ires any
@@ -261,6 +276,7 @@ func (c *Client) AddSource(ctx context.Context, p *AddSourcePayload) (res *AddSo
 // RemoveSource calls the "remove_source" endpoint of the "ipam" service.
 // RemoveSource may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): The space does not exist or is the tailnet space, or the name is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) RemoveSource(ctx context.Context, p *RemoveSourcePayload) (res *RemoveSourceResult, err error) {
 	var ires any
@@ -311,6 +327,93 @@ func (c *Client) ImportRegistry(ctx context.Context, p *ImportRegistryPayload) (
 	return ires.(*ImportReport), nil
 }
 
+// UpdateSiteID calls the "update_site_id" endpoint of the "ipam" service.
+// UpdateSiteID may return the following errors:
+//   - "collision" (type *goa.ServiceError): An address space maps the ID, so its site cannot change.
+//   - "invalid_input" (type *goa.ServiceError): The ID does not exist, nothing is asked to change, or a value is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
+//   - error: internal error
+func (c *Client) UpdateSiteID(ctx context.Context, p *UpdateSiteIDPayload) (res *UpdateSiteIDResult, err error) {
+	var ires any
+	ires, err = c.UpdateSiteIDEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UpdateSiteIDResult), nil
+}
+
+// UpdateSubnetPool calls the "update_subnet_pool" endpoint of the "ipam"
+// service.
+// UpdateSubnetPool may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant, space, or pool does not exist, nothing is asked to change, or a value is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
+//   - error: internal error
+func (c *Client) UpdateSubnetPool(ctx context.Context, p *UpdateSubnetPoolPayload) (res *UpdateSubnetPoolResult, err error) {
+	var ires any
+	ires, err = c.UpdateSubnetPoolEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UpdateSubnetPoolResult), nil
+}
+
+// UpdateServiceAddress calls the "update_service_address" endpoint of the
+// "ipam" service.
+// UpdateServiceAddress may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The address does not exist, nothing is asked to change, or a value is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
+//   - error: internal error
+func (c *Client) UpdateServiceAddress(ctx context.Context, p *UpdateServiceAddressPayload) (res *UpdateServiceAddressResult, err error) {
+	var ires any
+	ires, err = c.UpdateServiceAddressEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UpdateServiceAddressResult), nil
+}
+
+// UpdateUDPPort calls the "update_udp_port" endpoint of the "ipam" service.
+// UpdateUDPPort may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The port does not exist, nothing is asked to change, or a value is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
+//   - error: internal error
+func (c *Client) UpdateUDPPort(ctx context.Context, p *UpdateUDPPortPayload) (res *UpdateUDPPortResult, err error) {
+	var ires any
+	ires, err = c.UpdateUDPPortEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UpdateUDPPortResult), nil
+}
+
+// UpdateTenant calls the "update_tenant" endpoint of the "ipam" service.
+// UpdateTenant may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant does not exist, nothing is asked to change, or a value is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
+//   - error: internal error
+func (c *Client) UpdateTenant(ctx context.Context, p *UpdateTenantPayload) (res *UpdateTenantResult, err error) {
+	var ires any
+	ires, err = c.UpdateTenantEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UpdateTenantResult), nil
+}
+
+// UpdateSpace calls the "update_space" endpoint of the "ipam" service.
+// UpdateSpace may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, nothing is asked to change, or a value is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
+//   - error: internal error
+func (c *Client) UpdateSpace(ctx context.Context, p *UpdateSpacePayload) (res *UpdateSpaceResult, err error) {
+	var ires any
+	ires, err = c.UpdateSpaceEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*UpdateSpaceResult), nil
+}
+
 // ListSiteIds calls the "list_site_ids" endpoint of the "ipam" service.
 func (c *Client) ListSiteIds(ctx context.Context, p *ListSiteIdsPayload) (res []*SiteIDReservation, err error) {
 	var ires any
@@ -339,6 +442,7 @@ func (c *Client) ReserveSiteID(ctx context.Context, p *ReserveSiteIDPayload) (re
 // ReleaseSiteID may return the following errors:
 //   - "collision" (type *goa.ServiceError): An address space maps id.
 //   - "invalid_input" (type *goa.ServiceError): id is not a valid 4via6 site ID.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) ReleaseSiteID(ctx context.Context, p *ReleaseSiteIDPayload) (res *ReleaseSiteIDResult, err error) {
 	var ires any
@@ -398,6 +502,7 @@ func (c *Client) AllocateSubnetPool(ctx context.Context, p *AllocateSubnetPoolPa
 // service.
 // ReleaseSubnetPool may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): The tenant or space does not exist, or cidr is not a valid IPv4 or IPv6 CIDR prefix.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) ReleaseSubnetPool(ctx context.Context, p *ReleaseSubnetPoolPayload) (res *ReleaseSubnetPoolResult, err error) {
 	var ires any
@@ -438,6 +543,7 @@ func (c *Client) ReserveServiceAddress(ctx context.Context, p *ReserveServiceAdd
 // "ipam" service.
 // ReleaseServiceAddress may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): address is not a bare IPv4 host or exact IPv4 /32 prefix.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) ReleaseServiceAddress(ctx context.Context, p *ReleaseServiceAddressPayload) (res *ReleaseServiceAddressResult, err error) {
 	var ires any
@@ -478,6 +584,7 @@ func (c *Client) ReserveUDPPort(ctx context.Context, p *ReserveUDPPortPayload) (
 // ReleaseUDPPort calls the "release_udp_port" endpoint of the "ipam" service.
 // ReleaseUDPPort may return the following errors:
 //   - "invalid_input" (type *goa.ServiceError): site or port is invalid.
+//   - "stale" (type *goa.ServiceError): The entry changed since the caller read it, so if_match no longer matches.
 //   - error: internal error
 func (c *Client) ReleaseUDPPort(ctx context.Context, p *ReleaseUDPPortPayload) (res *ReleaseUDPPortResult, err error) {
 	var ires any

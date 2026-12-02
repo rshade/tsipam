@@ -445,6 +445,7 @@ func DecodeReleaseTenantRequest(mux goahttp.Muxer, decoder func(*http.Request) g
 			tailnet string
 			name    string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -465,10 +466,14 @@ func DecodeReleaseTenantRequest(mux goahttp.Muxer, decoder func(*http.Request) g
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseTenantPayload(tailnet, name, dryRun)
+		payload = NewReleaseTenantPayload(tailnet, name, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -496,6 +501,19 @@ func EncodeReleaseTenantError(encoder func(context.Context, http.ResponseWriter)
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseTenantStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "collision":
 			var res *goa.ServiceError
@@ -692,6 +710,7 @@ func DecodeReleaseSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) go
 			tenant  *string
 			space   string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -716,10 +735,14 @@ func DecodeReleaseSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) go
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseSpacePayload(tailnet, tenant, space, dryRun)
+		payload = NewReleaseSpacePayload(tailnet, tenant, space, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -747,6 +770,19 @@ func EncodeReleaseSpaceError(encoder func(context.Context, http.ResponseWriter) 
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseSpaceStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "collision":
 			var res *goa.ServiceError
@@ -881,6 +917,7 @@ func DecodeUnmapSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goah
 			space   string
 			siteID  string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -909,10 +946,14 @@ func DecodeUnmapSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goah
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewUnmapSpacePayload(tailnet, tenant, space, siteID, dryRun)
+		payload = NewUnmapSpacePayload(tailnet, tenant, space, siteID, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -940,6 +981,19 @@ func EncodeUnmapSpaceError(encoder func(context.Context, http.ResponseWriter) go
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUnmapSpaceStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)
@@ -1132,6 +1186,7 @@ func DecodeRemoveSourceRequest(mux goahttp.Muxer, decoder func(*http.Request) go
 			name    string
 			tenant  *string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -1154,10 +1209,14 @@ func DecodeRemoveSourceRequest(mux goahttp.Muxer, decoder func(*http.Request) go
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewRemoveSourcePayload(tailnet, space, name, tenant, dryRun)
+		payload = NewRemoveSourcePayload(tailnet, space, name, tenant, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -1185,6 +1244,19 @@ func EncodeRemoveSourceError(encoder func(context.Context, http.ResponseWriter) 
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewRemoveSourceStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)
@@ -1403,6 +1475,567 @@ func EncodeImportRegistryError(encoder func(context.Context, http.ResponseWriter
 	}
 }
 
+// EncodeUpdateSiteIDResponse returns an encoder for responses returned by the
+// ipam update_site_id endpoint.
+func EncodeUpdateSiteIDResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UpdateSiteIDResult)
+		enc := encoder(ctx, w)
+		body := NewUpdateSiteIDResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUpdateSiteIDRequest returns a decoder for requests sent to the ipam
+// update_site_id endpoint.
+func DecodeUpdateSiteIDRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UpdateSiteIDPayload, error) {
+	return func(r *http.Request) (*ipam.UpdateSiteIDPayload, error) {
+		var payload *ipam.UpdateSiteIDPayload
+		var (
+			body UpdateSiteIDRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateUpdateSiteIDRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+			id      string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		id = params["id"]
+		payload = NewUpdateSiteIDPayload(&body, tailnet, id)
+
+		return payload, nil
+	}
+}
+
+// EncodeUpdateSiteIDError returns an encoder for errors returned by the
+// update_site_id ipam endpoint.
+func EncodeUpdateSiteIDError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSiteIDInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "collision":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSiteIDCollisionResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusConflict)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSiteIDStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeUpdateSubnetPoolResponse returns an encoder for responses returned by
+// the ipam update_subnet_pool endpoint.
+func EncodeUpdateSubnetPoolResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UpdateSubnetPoolResult)
+		enc := encoder(ctx, w)
+		body := NewUpdateSubnetPoolResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUpdateSubnetPoolRequest returns a decoder for requests sent to the
+// ipam update_subnet_pool endpoint.
+func DecodeUpdateSubnetPoolRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UpdateSubnetPoolPayload, error) {
+	return func(r *http.Request) (*ipam.UpdateSubnetPoolPayload, error) {
+		var payload *ipam.UpdateSubnetPoolPayload
+		var (
+			body UpdateSubnetPoolRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateUpdateSubnetPoolRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewUpdateSubnetPoolPayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeUpdateSubnetPoolError returns an encoder for errors returned by the
+// update_subnet_pool ipam endpoint.
+func EncodeUpdateSubnetPoolError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSubnetPoolInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSubnetPoolStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeUpdateServiceAddressResponse returns an encoder for responses returned
+// by the ipam update_service_address endpoint.
+func EncodeUpdateServiceAddressResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UpdateServiceAddressResult)
+		enc := encoder(ctx, w)
+		body := NewUpdateServiceAddressResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUpdateServiceAddressRequest returns a decoder for requests sent to the
+// ipam update_service_address endpoint.
+func DecodeUpdateServiceAddressRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UpdateServiceAddressPayload, error) {
+	return func(r *http.Request) (*ipam.UpdateServiceAddressPayload, error) {
+		var payload *ipam.UpdateServiceAddressPayload
+		var (
+			body UpdateServiceAddressRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateUpdateServiceAddressRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewUpdateServiceAddressPayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeUpdateServiceAddressError returns an encoder for errors returned by
+// the update_service_address ipam endpoint.
+func EncodeUpdateServiceAddressError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateServiceAddressInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateServiceAddressStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeUpdateUDPPortResponse returns an encoder for responses returned by the
+// ipam update_udp_port endpoint.
+func EncodeUpdateUDPPortResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UpdateUDPPortResult)
+		enc := encoder(ctx, w)
+		body := NewUpdateUDPPortResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUpdateUDPPortRequest returns a decoder for requests sent to the ipam
+// update_udp_port endpoint.
+func DecodeUpdateUDPPortRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UpdateUDPPortPayload, error) {
+	return func(r *http.Request) (*ipam.UpdateUDPPortPayload, error) {
+		var payload *ipam.UpdateUDPPortPayload
+		var (
+			body UpdateUDPPortRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateUpdateUDPPortRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewUpdateUDPPortPayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeUpdateUDPPortError returns an encoder for errors returned by the
+// update_udp_port ipam endpoint.
+func EncodeUpdateUDPPortError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateUDPPortInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateUDPPortStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeUpdateTenantResponse returns an encoder for responses returned by the
+// ipam update_tenant endpoint.
+func EncodeUpdateTenantResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UpdateTenantResult)
+		enc := encoder(ctx, w)
+		body := NewUpdateTenantResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUpdateTenantRequest returns a decoder for requests sent to the ipam
+// update_tenant endpoint.
+func DecodeUpdateTenantRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UpdateTenantPayload, error) {
+	return func(r *http.Request) (*ipam.UpdateTenantPayload, error) {
+		var payload *ipam.UpdateTenantPayload
+		var (
+			body UpdateTenantRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateUpdateTenantRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewUpdateTenantPayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeUpdateTenantError returns an encoder for errors returned by the
+// update_tenant ipam endpoint.
+func EncodeUpdateTenantError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateTenantInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateTenantStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
+// EncodeUpdateSpaceResponse returns an encoder for responses returned by the
+// ipam update_space endpoint.
+func EncodeUpdateSpaceResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
+	return func(ctx context.Context, w http.ResponseWriter, v any) error {
+		res, _ := v.(*ipam.UpdateSpaceResult)
+		enc := encoder(ctx, w)
+		body := NewUpdateSpaceResponseBody(res)
+		w.WriteHeader(http.StatusOK)
+		return enc.Encode(body)
+	}
+}
+
+// DecodeUpdateSpaceRequest returns a decoder for requests sent to the ipam
+// update_space endpoint.
+func DecodeUpdateSpaceRequest(mux goahttp.Muxer, decoder func(*http.Request) goahttp.Decoder) func(*http.Request) (*ipam.UpdateSpacePayload, error) {
+	return func(r *http.Request) (*ipam.UpdateSpacePayload, error) {
+		var payload *ipam.UpdateSpacePayload
+		var (
+			body UpdateSpaceRequestBody
+			err  error
+		)
+		err = decoder(r).Decode(&body)
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				return payload, goa.MissingPayloadError()
+			}
+			var gerr *goa.ServiceError
+			if errors.As(err, &gerr) {
+				return payload, gerr
+			}
+			return payload, goa.DecodePayloadError(err.Error())
+		}
+		err = ValidateUpdateSpaceRequestBody(&body)
+		if err != nil {
+			return payload, err
+		}
+
+		var (
+			tailnet string
+
+			params = mux.Vars(r)
+		)
+		tailnet = params["tailnet"]
+		payload = NewUpdateSpacePayload(&body, tailnet)
+
+		return payload, nil
+	}
+}
+
+// EncodeUpdateSpaceError returns an encoder for errors returned by the
+// update_space ipam endpoint.
+func EncodeUpdateSpaceError(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder, formatter func(ctx context.Context, err error) goahttp.Statuser) func(context.Context, http.ResponseWriter, error) error {
+	encodeError := goahttp.ErrorEncoder(encoder, formatter)
+	return func(ctx context.Context, w http.ResponseWriter, v error) error {
+		var en goa.GoaErrorNamer
+		if !errors.As(v, &en) {
+			return encodeError(ctx, w, v)
+		}
+		switch en.GoaErrorName() {
+		case "invalid_input":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSpaceInvalidInputResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewUpdateSpaceStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return enc.Encode(body)
+		default:
+			return encodeError(ctx, w, v)
+		}
+	}
+}
+
 // EncodeListSiteIdsResponse returns an encoder for responses returned by the
 // ipam list_site_ids endpoint.
 func EncodeListSiteIdsResponse(encoder func(context.Context, http.ResponseWriter) goahttp.Encoder) func(context.Context, http.ResponseWriter, any) error {
@@ -1544,14 +2177,16 @@ func DecodeReleaseSiteIDRequest(mux goahttp.Muxer, decoder func(*http.Request) g
 			tailnet string
 			id      string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
 		)
 		tailnet = params["tailnet"]
 		id = params["id"]
+		qp := r.URL.Query()
 		{
-			dryRunRaw := r.URL.Query().Get("dry_run")
+			dryRunRaw := qp.Get("dry_run")
 			if dryRunRaw != "" {
 				v, err2 := strconv.ParseBool(dryRunRaw)
 				if err2 != nil {
@@ -1560,10 +2195,14 @@ func DecodeReleaseSiteIDRequest(mux goahttp.Muxer, decoder func(*http.Request) g
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseSiteIDPayload(tailnet, id, dryRun)
+		payload = NewReleaseSiteIDPayload(tailnet, id, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -1591,6 +2230,19 @@ func EncodeReleaseSiteIDError(encoder func(context.Context, http.ResponseWriter)
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseSiteIDStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		case "collision":
 			var res *goa.ServiceError
@@ -1911,6 +2563,7 @@ func DecodeReleaseSubnetPoolRequest(mux goahttp.Muxer, decoder func(*http.Reques
 			tenant  *string
 			space   *string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -1939,10 +2592,14 @@ func DecodeReleaseSubnetPoolRequest(mux goahttp.Muxer, decoder func(*http.Reques
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseSubnetPoolPayload(tailnet, cidr, tenant, space, dryRun)
+		payload = NewReleaseSubnetPoolPayload(tailnet, cidr, tenant, space, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -1970,6 +2627,19 @@ func EncodeReleaseSubnetPoolError(encoder func(context.Context, http.ResponseWri
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseSubnetPoolStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)
@@ -2118,6 +2788,7 @@ func DecodeReleaseServiceAddressRequest(mux goahttp.Muxer, decoder func(*http.Re
 			tailnet string
 			address string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -2138,10 +2809,14 @@ func DecodeReleaseServiceAddressRequest(mux goahttp.Muxer, decoder func(*http.Re
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseServiceAddressPayload(tailnet, address, dryRun)
+		payload = NewReleaseServiceAddressPayload(tailnet, address, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -2169,6 +2844,19 @@ func EncodeReleaseServiceAddressError(encoder func(context.Context, http.Respons
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseServiceAddressStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)
@@ -2352,6 +3040,7 @@ func DecodeReleaseUDPPortRequest(mux goahttp.Muxer, decoder func(*http.Request) 
 			site    string
 			port    string
 			dryRun  bool
+			ifMatch *string
 			err     error
 
 			params = mux.Vars(r)
@@ -2376,10 +3065,14 @@ func DecodeReleaseUDPPortRequest(mux goahttp.Muxer, decoder func(*http.Request) 
 				dryRun = v
 			}
 		}
+		ifMatchRaw := qp.Get("if_match")
+		if ifMatchRaw != "" {
+			ifMatch = &ifMatchRaw
+		}
 		if err != nil {
 			return payload, err
 		}
-		payload = NewReleaseUDPPortPayload(tailnet, site, port, dryRun)
+		payload = NewReleaseUDPPortPayload(tailnet, site, port, dryRun, ifMatch)
 
 		return payload, nil
 	}
@@ -2407,6 +3100,19 @@ func EncodeReleaseUDPPortError(encoder func(context.Context, http.ResponseWriter
 			}
 			w.Header().Set("goa-error", res.GoaErrorName())
 			w.WriteHeader(http.StatusBadRequest)
+			return enc.Encode(body)
+		case "stale":
+			var res *goa.ServiceError
+			errors.As(v, &res)
+			enc := encoder(ctx, w)
+			var body any
+			if formatter != nil {
+				body = formatter(ctx, res)
+			} else {
+				body = NewReleaseUDPPortStaleResponseBody(res)
+			}
+			w.Header().Set("goa-error", res.GoaErrorName())
+			w.WriteHeader(http.StatusPreconditionFailed)
 			return enc.Encode(body)
 		default:
 			return encodeError(ctx, w, v)

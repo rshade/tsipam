@@ -1158,6 +1158,15 @@ paths:
                     default: false
                     example: false
                   example: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Et vitae.
+                  example: Et vitae.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1188,6 +1197,19 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         get:
@@ -1264,6 +1286,82 @@ paths:
                                   reserved_at: "2009-09-06T05:13:56Z"
                                   service: Maiores eligendi blanditiis incidunt voluptas adipisci maiores.
                                   ticket: Id velit dignissimos.
+        patch:
+            tags:
+                - ipam
+            summary: update_service_address ipam
+            description: Change a reserved Service address's metadata, its service, or both, without releasing it.
+            operationId: ipam#update_service_address
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Id qui doloribus architecto incidunt.
+                  example: Id qui doloribus architecto incidunt.
+            requestBody:
+                description: Request body for update_service_address.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateServiceAddressRequestBody'
+                        example:
+                            address: Eum est et vel autem excepturi.
+                            clear:
+                                - Rerum accusantium magnam error et qui.
+                                - Minima dolorem.
+                            description: Aspernatur a.
+                            dry_run: true
+                            if_match: Consequatur et.
+                            new_service: Sed minus architecto vel perspiciatis.
+                            owner: Fuga distinctio.
+                            reserved_at: "1982-04-03T20:17:11Z"
+                            ticket: Quia iste praesentium pariatur.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateServiceAddressResponseBody'
+                            example:
+                                address: At vel.
+                                changed: true
+                                description: Veritatis reprehenderit aut est vel.
+                                owner: Ut illo.
+                                reserved_at: "1973-05-29T06:54:36Z"
+                                service: Suscipit explicabo veritatis.
+                                ticket: Molestiae dolor sunt fuga deleniti provident aut.
+                "400":
+                    description: 'invalid_input: The address does not exist, nothing is asked to change, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
+                                temporary: false
+                                timeout: false
         post:
             tags:
                 - ipam
@@ -1300,7 +1398,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/ReserveServiceAddressResponseBody'
+                                $ref: '#/components/schemas/UpdateServiceAddressResponseBody'
                             example:
                                 address: Vitae aliquam facere et.
                                 changed: true
@@ -1422,7 +1520,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/ReserveSiteIDResponseBody'
+                                $ref: '#/components/schemas/UpdateSiteIDResponseBody'
                             example:
                                 changed: false
                                 description: Neque ad delectus officiis corporis qui repudiandae.
@@ -1474,6 +1572,15 @@ paths:
                     default: false
                     example: true
                   example: true
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Blanditiis adipisci officia dicta.
+                  example: Blanditiis adipisci officia dicta.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1526,6 +1633,116 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: collision
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
+                                temporary: false
+                                timeout: false
+        patch:
+            tags:
+                - ipam
+            summary: update_site_id ipam
+            description: Change a reserved site ID's metadata, its site, or both, without releasing it.
+            operationId: ipam#update_site_id
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Qui ut magni est iste voluptatibus.
+                  example: Qui ut magni est iste voluptatibus.
+                - name: id
+                  in: path
+                  description: 4via6 site ID to update.
+                  required: true
+                  schema:
+                    type: string
+                    description: 4via6 site ID to update.
+                    example: Ullam eius enim voluptas.
+                  example: Ullam eius enim voluptas.
+            requestBody:
+                description: Request body for update_site_id.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSiteIDRequestBody'
+                        example:
+                            clear:
+                                - Consequatur sapiente excepturi.
+                                - Hic atque sit.
+                            description: Suscipit iusto quasi.
+                            dry_run: false
+                            if_match: Est placeat eius suscipit molestiae esse voluptates.
+                            new_site: Omnis illum.
+                            owner: Quas officiis eaque eveniet nobis.
+                            reserved_at: "1976-06-24T08:37:10Z"
+                            ticket: Deleniti voluptatem quibusdam nisi nostrum.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateSiteIDResponseBody'
+                            example:
+                                changed: false
+                                description: Harum labore asperiores.
+                                id: Temporibus adipisci veritatis.
+                                owner: Qui illum voluptatem rerum vitae quisquam odit.
+                                reserved_at: "1975-11-29T17:35:44Z"
+                                site: Rerum accusamus quia.
+                                ticket: Aperiam voluptatum sit.
+                "400":
+                    description: 'invalid_input: The ID does not exist, nothing is asked to change, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "409":
+                    description: 'collision: An address space maps the ID, so its site cannot change.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: collision
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
     /tailnet/{tailnet}/ipam/sources:
@@ -1665,6 +1882,15 @@ paths:
                     default: false
                     example: true
                   example: true
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Quasi placeat ex ea.
+                  example: Quasi placeat ex ea.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -1709,6 +1935,19 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: collision
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         get:
@@ -1838,6 +2077,83 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: invalid_input
+                                temporary: false
+                                timeout: false
+        patch:
+            tags:
+                - ipam
+            summary: update_space ipam
+            description: Change a named address space's metadata. The tailnet space cannot be updated.
+            operationId: ipam#update_space
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Ipsa aspernatur ut et.
+                  example: Ipsa aspernatur ut et.
+            requestBody:
+                description: Request body for update_space.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSpaceRequestBody'
+                        example:
+                            clear:
+                                - Debitis est eos animi cupiditate tempora eum.
+                                - Recusandae ipsa et reiciendis fuga est.
+                                - Ea sed.
+                            description: Magni suscipit vel inventore aliquid.
+                            dry_run: false
+                            if_match: Ipsa velit.
+                            owner: Sint vel ipsam laudantium ad libero veritatis.
+                            reserved_at: "2012-10-11T15:11:03Z"
+                            space: Blanditiis temporibus tempore est.
+                            tenant: Harum enim voluptatem eius voluptas voluptatibus pariatur.
+                            ticket: Autem nihil.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReserveSpaceResponseBody'
+                            example:
+                                changed: false
+                                description: Fugit similique.
+                                owner: Corrupti aut et recusandae.
+                                reserved_at: "1987-01-22T07:03:37Z"
+                                space: Quas modi ut optio.
+                                tenant: Incidunt ut illum ut.
+                                ticket: Dolores quod.
+                "400":
+                    description: 'invalid_input: The tenant or space does not exist, nothing is asked to change, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         post:
@@ -2130,6 +2446,15 @@ paths:
                     default: false
                     example: true
                   example: true
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Esse eos veritatis autem.
+                  example: Esse eos veritatis autem.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -2182,6 +2507,19 @@ paths:
                                 name: invalid_input
                                 temporary: false
                                 timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
+                                temporary: false
+                                timeout: false
     /tailnet/{tailnet}/ipam/spaces/mappings:
         delete:
             tags:
@@ -2229,6 +2567,15 @@ paths:
                     default: false
                     example: true
                   example: true
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Corrupti excepturi eveniet dolores distinctio reprehenderit repellendus.
+                  example: Corrupti excepturi eveniet dolores distinctio reprehenderit repellendus.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -2261,6 +2608,19 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         post:
@@ -2376,6 +2736,15 @@ paths:
                     default: false
                     example: false
                   example: false
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Fugiat quisquam minima doloremque blanditiis voluptatem aliquid.
+                  example: Fugiat quisquam minima doloremque blanditiis voluptatem aliquid.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -2408,6 +2777,19 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         get:
@@ -2647,6 +3029,107 @@ paths:
                                 name: invalid_input
                                 temporary: false
                                 timeout: false
+        patch:
+            tags:
+                - ipam
+            summary: update_subnet_pool ipam
+            description: 'Change a subnet pool''s owner, description, usage, or reservation time. A pool keeps its site and its ticket: moving one is a release and a reserve.'
+            operationId: ipam#update_subnet_pool
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Aut et.
+                  example: Aut et.
+            requestBody:
+                description: Request body for update_subnet_pool.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateSubnetPoolRequestBody'
+                        example:
+                            cidr: Quaerat ut.
+                            clear:
+                                - Voluptas error.
+                                - Laborum qui earum dolorem officia.
+                            description: Expedita error a cum velit necessitatibus consequatur.
+                            dry_run: false
+                            if_match: Inventore dolores.
+                            owner: Voluptas placeat animi.
+                            reserved_at: "1988-03-04T12:01:02Z"
+                            space: Iusto reiciendis sunt exercitationem.
+                            tenant: Sequi reiciendis.
+                            usage: Sunt molestiae.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateSubnetPoolResponseBody'
+                            example:
+                                changed: true
+                                cidr: Repellat ducimus eveniet et.
+                                description: Inventore et illum sunt molestiae.
+                                mappings:
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                    - cidr: Quaerat architecto earum magnam.
+                                      label: Hic eum qui.
+                                      route: Sit dolore omnis quos illum.
+                                      site: Possimus ad voluptas.
+                                      site_id: Sed voluptas vitae ut dolor.
+                                owner: Rem dicta magnam est qui.
+                                reserved_at: "1980-02-11T22:27:52Z"
+                                site: Aut omnis voluptates quos quia.
+                                space: Rerum neque quis aliquid magni animi fuga.
+                                tenant: Aut illum blanditiis.
+                                ticket: Expedita nemo.
+                                usage: Iste est ut.
+                "400":
+                    description: 'invalid_input: The tenant, space, or pool does not exist, nothing is asked to change, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
+                                temporary: false
+                                timeout: false
         post:
             tags:
                 - ipam
@@ -2686,7 +3169,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/ReserveSubnetPoolResponseBody'
+                                $ref: '#/components/schemas/UpdateSubnetPoolResponseBody'
                             example:
                                 changed: true
                                 cidr: Est aut molestiae voluptas.
@@ -2793,7 +3276,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/ReserveSubnetPoolResponseBody'
+                                $ref: '#/components/schemas/UpdateSubnetPoolResponseBody'
                             example:
                                 changed: true
                                 cidr: Expedita dolorum omnis perspiciatis qui ut omnis.
@@ -2895,6 +3378,15 @@ paths:
                     default: false
                     example: true
                   example: true
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Quod et sunt.
+                  example: Quod et sunt.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -2938,6 +3430,19 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: collision
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         get:
@@ -3003,6 +3508,82 @@ paths:
                                   reserved_at: "1971-09-26T13:52:59Z"
                                   space_count: 9193131917331246523
                                   ticket: Enim aspernatur sit dolores.
+        patch:
+            tags:
+                - ipam
+            summary: update_tenant ipam
+            description: Change a tenant's metadata. The default tenant cannot be updated.
+            operationId: ipam#update_tenant
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Magni ipsum voluptatibus inventore ut aut pariatur.
+                  example: Magni ipsum voluptatibus inventore ut aut pariatur.
+            requestBody:
+                description: Request body for update_tenant.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateTenantRequestBody'
+                        example:
+                            clear:
+                                - Consequuntur id dolores laborum impedit.
+                                - Suscipit aliquam nesciunt excepturi.
+                                - Corporis itaque eaque.
+                                - Est eos eum autem iste deleniti.
+                            description: Non a.
+                            dry_run: true
+                            if_match: Repellat facilis perspiciatis.
+                            name: Ad ut nisi quam cumque ipsa omnis.
+                            owner: Aliquid quo similique dolore perspiciatis occaecati voluptatem.
+                            reserved_at: "1980-12-06T07:55:48Z"
+                            ticket: Eos soluta quia minima harum.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ReserveTenantResponseBody'
+                            example:
+                                changed: false
+                                description: Sapiente odio qui nobis.
+                                name: Ex autem aliquam voluptates sapiente doloribus quibusdam.
+                                owner: Id hic sed dolorem blanditiis eaque veniam.
+                                reserved_at: "1975-08-26T20:35:28Z"
+                                ticket: Et dolorum est veniam saepe natus.
+                "400":
+                    description: 'invalid_input: The tenant does not exist, nothing is asked to change, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
+                                temporary: false
+                                timeout: false
         post:
             tags:
                 - ipam
@@ -3109,6 +3690,15 @@ paths:
                     default: false
                     example: true
                   example: true
+                - name: if_match
+                  in: query
+                  description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                  allowEmptyValue: true
+                  schema:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Sint voluptatem et vero sed.
+                  example: Sint voluptatem et vero sed.
                 - name: tailnet
                   in: path
                   description: Routing/storage key for the registry.
@@ -3140,6 +3730,19 @@ paths:
                                 id: 123abc
                                 message: parameter 'p' must be an integer
                                 name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
                                 temporary: false
                                 timeout: false
         get:
@@ -3214,6 +3817,73 @@ paths:
                                 name: invalid_input
                                 temporary: false
                                 timeout: false
+        patch:
+            tags:
+                - ipam
+            summary: update_udp_port ipam
+            description: Change the device a reserved UDP port belongs to. The site is half the key and does not change.
+            operationId: ipam#update_udp_port
+            parameters:
+                - name: tailnet
+                  in: path
+                  description: Routing/storage key for the registry.
+                  required: true
+                  schema:
+                    type: string
+                    description: Routing/storage key for the registry.
+                    example: Et expedita.
+                  example: Et expedita.
+            requestBody:
+                description: Request body for update_udp_port.
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/UpdateUDPPortRequestBody'
+                        example:
+                            dry_run: true
+                            if_match: Qui aliquid inventore nihil hic.
+                            new_device: Corporis quis et praesentium impedit et quos.
+                            port: Alias odio.
+                            site: Ut commodi temporibus.
+            responses:
+                "200":
+                    description: OK response.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UpdateUDPPortResponseBody'
+                            example:
+                                changed: true
+                                device: Incidunt blanditiis animi tempora dignissimos rerum.
+                                port: Fuga tenetur qui maiores vero hic cupiditate.
+                                site: Non deleniti impedit expedita.
+                "400":
+                    description: 'invalid_input: The port does not exist, nothing is asked to change, or a value is invalid.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: invalid_input
+                                temporary: false
+                                timeout: false
+                "412":
+                    description: 'stale: The entry changed since the caller read it, so if_match no longer matches.'
+                    content:
+                        application/vnd.goa.error:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                            example:
+                                fault: false
+                                id: 123abc
+                                message: parameter 'p' must be an integer
+                                name: stale
+                                temporary: false
+                                timeout: false
         post:
             tags:
                 - ipam
@@ -3247,7 +3917,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/ReserveUDPPortResponseBody'
+                                $ref: '#/components/schemas/UpdateUDPPortResponseBody'
                             example:
                                 changed: false
                                 device: Culpa rerum et.
@@ -5782,50 +6452,6 @@ components:
             required:
                 - address
                 - service
-        ReserveServiceAddressResponseBody:
-            type: object
-            properties:
-                address:
-                    type: string
-                    description: Canonical bare IPv4 host address actually written.
-                    example: Vitae aliquam facere et.
-                changed:
-                    type: boolean
-                    description: False when the exact address, service, and metadata were already reserved.
-                    example: true
-                description:
-                    type: string
-                    description: Free-text description of why this address space is reserved.
-                    example: Mollitia exercitationem maxime.
-                owner:
-                    type: string
-                    description: Operator or team that owns this reservation.
-                    example: Ab non.
-                reserved_at:
-                    type: string
-                    description: RFC 3339 timestamp this reservation's metadata was recorded.
-                    example: "1972-05-25T01:18:55Z"
-                    format: date-time
-                service:
-                    type: string
-                    description: Canonical svc:<name> service identity actually written.
-                    example: Voluptatum enim incidunt et animi.
-                ticket:
-                    type: string
-                    description: Tracking ticket or issue reference for this reservation.
-                    example: Omnis consequuntur.
-            example:
-                address: Vitae aliquam facere et.
-                changed: true
-                description: Mollitia exercitationem maxime.
-                owner: Ab non.
-                reserved_at: "1972-05-25T01:18:55Z"
-                service: Voluptatum enim incidunt et animi.
-                ticket: Omnis consequuntur.
-            required:
-                - address
-                - service
-                - changed
         ReserveSiteIDRequestBody:
             type: object
             properties:
@@ -5871,50 +6497,6 @@ components:
             required:
                 - id
                 - site
-        ReserveSiteIDResponseBody:
-            type: object
-            properties:
-                changed:
-                    type: boolean
-                    description: False when the exact id+site pair and metadata were already reserved.
-                    example: false
-                description:
-                    type: string
-                    description: Free-text description of why this address space is reserved.
-                    example: Neque ad delectus officiis corporis qui repudiandae.
-                id:
-                    type: string
-                    description: Canonical site ID actually written.
-                    example: Aliquid laudantium et.
-                owner:
-                    type: string
-                    description: Operator or team that owns this reservation.
-                    example: Corporis in enim hic aut ut.
-                reserved_at:
-                    type: string
-                    description: RFC 3339 timestamp this reservation's metadata was recorded.
-                    example: "1975-01-23T08:37:40Z"
-                    format: date-time
-                site:
-                    type: string
-                    description: Canonical site name actually written.
-                    example: Et quasi praesentium odit enim repellat consequatur.
-                ticket:
-                    type: string
-                    description: Tracking ticket or issue reference for this reservation.
-                    example: Perspiciatis ea vel rem esse illum.
-            example:
-                changed: false
-                description: Neque ad delectus officiis corporis qui repudiandae.
-                id: Aliquid laudantium et.
-                owner: Corporis in enim hic aut ut.
-                reserved_at: "1975-01-23T08:37:40Z"
-                site: Et quasi praesentium odit enim repellat consequatur.
-                ticket: Perspiciatis ea vel rem esse illum.
-            required:
-                - id
-                - site
-                - changed
         ReserveSpaceRequestBody:
             type: object
             properties:
@@ -6062,112 +6644,6 @@ components:
             required:
                 - cidr
                 - site
-        ReserveSubnetPoolResponseBody:
-            type: object
-            properties:
-                changed:
-                    type: boolean
-                    description: False when the exact CIDR, site, usage, and metadata were already reserved.
-                    example: true
-                cidr:
-                    type: string
-                    description: Canonical subnet CIDR actually written.
-                    example: Est aut molestiae voluptas.
-                description:
-                    type: string
-                    description: Free-text description of why this address space is reserved.
-                    example: Praesentium eum ad est possimus qui.
-                mappings:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/ViaMapping'
-                    description: 4via6 identities, ordered by site ID.
-                    example:
-                        - cidr: Quaerat architecto earum magnam.
-                          label: Hic eum qui.
-                          route: Sit dolore omnis quos illum.
-                          site: Possimus ad voluptas.
-                          site_id: Sed voluptas vitae ut dolor.
-                        - cidr: Quaerat architecto earum magnam.
-                          label: Hic eum qui.
-                          route: Sit dolore omnis quos illum.
-                          site: Possimus ad voluptas.
-                          site_id: Sed voluptas vitae ut dolor.
-                        - cidr: Quaerat architecto earum magnam.
-                          label: Hic eum qui.
-                          route: Sit dolore omnis quos illum.
-                          site: Possimus ad voluptas.
-                          site_id: Sed voluptas vitae ut dolor.
-                        - cidr: Quaerat architecto earum magnam.
-                          label: Hic eum qui.
-                          route: Sit dolore omnis quos illum.
-                          site: Possimus ad voluptas.
-                          site_id: Sed voluptas vitae ut dolor.
-                owner:
-                    type: string
-                    description: Operator or team that owns this reservation.
-                    example: Excepturi error nostrum harum.
-                reserved_at:
-                    type: string
-                    description: RFC 3339 timestamp this reservation's metadata was recorded.
-                    example: "2007-10-20T02:26:46Z"
-                    format: date-time
-                site:
-                    type: string
-                    description: Canonical site name actually written.
-                    example: Saepe quos repellat reprehenderit assumenda dolorem quia.
-                space:
-                    type: string
-                    description: Named address space; absent for the tailnet space.
-                    example: Officiis voluptatem quia delectus.
-                tenant:
-                    type: string
-                    description: Tenant that owns the space; absent for the default tenant.
-                    example: Aperiam voluptas doloribus repellat.
-                ticket:
-                    type: string
-                    description: Tracking ticket or issue reference for this reservation.
-                    example: Qui provident tempora similique ducimus aut.
-                usage:
-                    type: string
-                    description: Set to external when no tailnet route may use the pool.
-                    example: Aut vel doloribus.
-            example:
-                changed: true
-                cidr: Est aut molestiae voluptas.
-                description: Praesentium eum ad est possimus qui.
-                mappings:
-                    - cidr: Quaerat architecto earum magnam.
-                      label: Hic eum qui.
-                      route: Sit dolore omnis quos illum.
-                      site: Possimus ad voluptas.
-                      site_id: Sed voluptas vitae ut dolor.
-                    - cidr: Quaerat architecto earum magnam.
-                      label: Hic eum qui.
-                      route: Sit dolore omnis quos illum.
-                      site: Possimus ad voluptas.
-                      site_id: Sed voluptas vitae ut dolor.
-                    - cidr: Quaerat architecto earum magnam.
-                      label: Hic eum qui.
-                      route: Sit dolore omnis quos illum.
-                      site: Possimus ad voluptas.
-                      site_id: Sed voluptas vitae ut dolor.
-                    - cidr: Quaerat architecto earum magnam.
-                      label: Hic eum qui.
-                      route: Sit dolore omnis quos illum.
-                      site: Possimus ad voluptas.
-                      site_id: Sed voluptas vitae ut dolor.
-                owner: Excepturi error nostrum harum.
-                reserved_at: "2007-10-20T02:26:46Z"
-                site: Saepe quos repellat reprehenderit assumenda dolorem quia.
-                space: Officiis voluptatem quia delectus.
-                tenant: Aperiam voluptas doloribus repellat.
-                ticket: Qui provident tempora similique ducimus aut.
-                usage: Aut vel doloribus.
-            required:
-                - cidr
-                - site
-                - changed
         ReserveTenantRequestBody:
             type: object
             properties:
@@ -6275,35 +6751,6 @@ components:
                 - site
                 - port
                 - device
-        ReserveUDPPortResponseBody:
-            type: object
-            properties:
-                changed:
-                    type: boolean
-                    description: False when the exact site, port, and device tuple was already reserved.
-                    example: false
-                device:
-                    type: string
-                    description: Canonical device label actually written.
-                    example: Culpa rerum et.
-                port:
-                    type: string
-                    description: Canonical decimal UDP port actually written.
-                    example: Asperiores ut voluptates occaecati.
-                site:
-                    type: string
-                    description: Canonical site label actually written.
-                    example: Sit illo inventore aliquam sit fugit.
-            example:
-                changed: false
-                device: Culpa rerum et.
-                port: Asperiores ut voluptates occaecati.
-                site: Sit illo inventore aliquam sit fugit.
-            required:
-                - site
-                - port
-                - device
-                - changed
         ServiceAddressReservation:
             type: object
             properties:
@@ -6804,6 +7251,568 @@ components:
             required:
                 - space
                 - site_id
+                - changed
+        UpdateServiceAddressRequestBody:
+            type: object
+            properties:
+                address:
+                    type: string
+                    description: Bare IPv4 host or exact IPv4 /32 prefix to update.
+                    example: Eum est et vel autem excepturi.
+                clear:
+                    type: array
+                    items:
+                        type: string
+                        example: Rerum accusantium magnam error et qui.
+                    description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                    example:
+                        - Rerum accusantium magnam error et qui.
+                        - Minima dolorem.
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Aspernatur a.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                if_match:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Consequatur et.
+                new_service:
+                    type: string
+                    description: Service to reassign the address to; the stored service when absent.
+                    example: Sed minus architecto vel perspiciatis.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Fuga distinctio.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1982-04-03T20:17:11Z"
+                    format: date-time
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Quia iste praesentium pariatur.
+            description: Request body for update_service_address.
+            example:
+                address: Eum est et vel autem excepturi.
+                clear:
+                    - Rerum accusantium magnam error et qui.
+                    - Minima dolorem.
+                description: Aspernatur a.
+                dry_run: true
+                if_match: Consequatur et.
+                new_service: Sed minus architecto vel perspiciatis.
+                owner: Fuga distinctio.
+                reserved_at: "1982-04-03T20:17:11Z"
+                ticket: Quia iste praesentium pariatur.
+            required:
+                - address
+        UpdateServiceAddressResponseBody:
+            type: object
+            properties:
+                address:
+                    type: string
+                    description: Canonical bare IPv4 host address.
+                    example: At vel.
+                changed:
+                    type: boolean
+                    description: False when the update changed nothing.
+                    example: true
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Veritatis reprehenderit aut est vel.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Ut illo.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1973-05-29T06:54:36Z"
+                    format: date-time
+                service:
+                    type: string
+                    description: Service the address is reserved for after the update.
+                    example: Suscipit explicabo veritatis.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Molestiae dolor sunt fuga deleniti provident aut.
+            example:
+                address: At vel.
+                changed: true
+                description: Veritatis reprehenderit aut est vel.
+                owner: Ut illo.
+                reserved_at: "1973-05-29T06:54:36Z"
+                service: Suscipit explicabo veritatis.
+                ticket: Molestiae dolor sunt fuga deleniti provident aut.
+            required:
+                - address
+                - service
+                - changed
+        UpdateSiteIDRequestBody:
+            type: object
+            properties:
+                clear:
+                    type: array
+                    items:
+                        type: string
+                        example: Consequatur sapiente excepturi.
+                    description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                    example:
+                        - Consequatur sapiente excepturi.
+                        - Hic atque sit.
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Suscipit iusto quasi.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: false
+                if_match:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Est placeat eius suscipit molestiae esse voluptates.
+                new_site:
+                    type: string
+                    description: Site to reassign the ID to; the stored site when absent.
+                    example: Omnis illum.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Quas officiis eaque eveniet nobis.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1976-06-24T08:37:10Z"
+                    format: date-time
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Deleniti voluptatem quibusdam nisi nostrum.
+            description: Request body for update_site_id.
+            example:
+                clear:
+                    - Consequatur sapiente excepturi.
+                    - Hic atque sit.
+                description: Suscipit iusto quasi.
+                dry_run: false
+                if_match: Est placeat eius suscipit molestiae esse voluptates.
+                new_site: Omnis illum.
+                owner: Quas officiis eaque eveniet nobis.
+                reserved_at: "1976-06-24T08:37:10Z"
+                ticket: Deleniti voluptatem quibusdam nisi nostrum.
+        UpdateSiteIDResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the update changed nothing.
+                    example: false
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Harum labore asperiores.
+                id:
+                    type: string
+                    description: Canonical site ID.
+                    example: Temporibus adipisci veritatis.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Qui illum voluptatem rerum vitae quisquam odit.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1975-11-29T17:35:44Z"
+                    format: date-time
+                site:
+                    type: string
+                    description: Site the ID is reserved for after the update.
+                    example: Rerum accusamus quia.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Aperiam voluptatum sit.
+            example:
+                changed: false
+                description: Harum labore asperiores.
+                id: Temporibus adipisci veritatis.
+                owner: Qui illum voluptatem rerum vitae quisquam odit.
+                reserved_at: "1975-11-29T17:35:44Z"
+                site: Rerum accusamus quia.
+                ticket: Aperiam voluptatum sit.
+            required:
+                - id
+                - site
+                - changed
+        UpdateSpaceRequestBody:
+            type: object
+            properties:
+                clear:
+                    type: array
+                    items:
+                        type: string
+                        example: Debitis est eos animi cupiditate tempora eum.
+                    description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                    example:
+                        - Debitis est eos animi cupiditate tempora eum.
+                        - Recusandae ipsa et reiciendis fuga est.
+                        - Ea sed.
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Magni suscipit vel inventore aliquid.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: false
+                if_match:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Ipsa velit.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Sint vel ipsam laudantium ad libero veritatis.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "2012-10-11T15:11:03Z"
+                    format: date-time
+                space:
+                    type: string
+                    description: Address space to update.
+                    example: Blanditiis temporibus tempore est.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Harum enim voluptatem eius voluptas voluptatibus pariatur.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Autem nihil.
+            description: Request body for update_space.
+            example:
+                clear:
+                    - Debitis est eos animi cupiditate tempora eum.
+                    - Recusandae ipsa et reiciendis fuga est.
+                    - Ea sed.
+                description: Magni suscipit vel inventore aliquid.
+                dry_run: false
+                if_match: Ipsa velit.
+                owner: Sint vel ipsam laudantium ad libero veritatis.
+                reserved_at: "2012-10-11T15:11:03Z"
+                space: Blanditiis temporibus tempore est.
+                tenant: Harum enim voluptatem eius voluptas voluptatibus pariatur.
+                ticket: Autem nihil.
+            required:
+                - space
+        UpdateSubnetPoolRequestBody:
+            type: object
+            properties:
+                cidr:
+                    type: string
+                    description: Canonical IPv4 or IPv6 CIDR prefix to update.
+                    example: Quaerat ut.
+                clear:
+                    type: array
+                    items:
+                        type: string
+                        example: Voluptas error.
+                    description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                    example:
+                        - Voluptas error.
+                        - Laborum qui earum dolorem officia.
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Expedita error a cum velit necessitatibus consequatur.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: false
+                if_match:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Inventore dolores.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Voluptas placeat animi.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1988-03-04T12:01:02Z"
+                    format: date-time
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Iusto reiciendis sunt exercitationem.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Sequi reiciendis.
+                usage:
+                    type: string
+                    description: routed or external; an absent usage keeps the stored one.
+                    example: Sunt molestiae.
+            description: Request body for update_subnet_pool.
+            example:
+                cidr: Quaerat ut.
+                clear:
+                    - Voluptas error.
+                    - Laborum qui earum dolorem officia.
+                description: Expedita error a cum velit necessitatibus consequatur.
+                dry_run: false
+                if_match: Inventore dolores.
+                owner: Voluptas placeat animi.
+                reserved_at: "1988-03-04T12:01:02Z"
+                space: Iusto reiciendis sunt exercitationem.
+                tenant: Sequi reiciendis.
+                usage: Sunt molestiae.
+            required:
+                - cidr
+        UpdateSubnetPoolResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the update changed nothing.
+                    example: true
+                cidr:
+                    type: string
+                    description: Canonical subnet CIDR.
+                    example: Repellat ducimus eveniet et.
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Inventore et illum sunt molestiae.
+                mappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ViaMapping'
+                    description: 4via6 identities, ordered by site ID.
+                    example:
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                        - cidr: Quaerat architecto earum magnam.
+                          label: Hic eum qui.
+                          route: Sit dolore omnis quos illum.
+                          site: Possimus ad voluptas.
+                          site_id: Sed voluptas vitae ut dolor.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Rem dicta magnam est qui.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1980-02-11T22:27:52Z"
+                    format: date-time
+                site:
+                    type: string
+                    description: Site the pool is reserved for.
+                    example: Aut omnis voluptates quos quia.
+                space:
+                    type: string
+                    description: Named address space; absent for the tailnet space.
+                    example: Rerum neque quis aliquid magni animi fuga.
+                tenant:
+                    type: string
+                    description: Tenant that owns the space; absent for the default tenant.
+                    example: Aut illum blanditiis.
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Expedita nemo.
+                usage:
+                    type: string
+                    description: Set to external when no tailnet route may use the pool.
+                    example: Iste est ut.
+            example:
+                changed: true
+                cidr: Repellat ducimus eveniet et.
+                description: Inventore et illum sunt molestiae.
+                mappings:
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                    - cidr: Quaerat architecto earum magnam.
+                      label: Hic eum qui.
+                      route: Sit dolore omnis quos illum.
+                      site: Possimus ad voluptas.
+                      site_id: Sed voluptas vitae ut dolor.
+                owner: Rem dicta magnam est qui.
+                reserved_at: "1980-02-11T22:27:52Z"
+                site: Aut omnis voluptates quos quia.
+                space: Rerum neque quis aliquid magni animi fuga.
+                tenant: Aut illum blanditiis.
+                ticket: Expedita nemo.
+                usage: Iste est ut.
+            required:
+                - cidr
+                - site
+                - changed
+        UpdateTenantRequestBody:
+            type: object
+            properties:
+                clear:
+                    type: array
+                    items:
+                        type: string
+                        example: Consequuntur id dolores laborum impedit.
+                    description: 'Metadata fields to remove: owner, description, ticket, or reserved_at. A field may not also be set in the same call.'
+                    example:
+                        - Consequuntur id dolores laborum impedit.
+                        - Suscipit aliquam nesciunt excepturi.
+                        - Corporis itaque eaque.
+                        - Est eos eum autem iste deleniti.
+                description:
+                    type: string
+                    description: Free-text description of why this address space is reserved.
+                    example: Non a.
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                if_match:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Repellat facilis perspiciatis.
+                name:
+                    type: string
+                    description: Tenant to update.
+                    example: Ad ut nisi quam cumque ipsa omnis.
+                owner:
+                    type: string
+                    description: Operator or team that owns this reservation.
+                    example: Aliquid quo similique dolore perspiciatis occaecati voluptatem.
+                reserved_at:
+                    type: string
+                    description: RFC 3339 timestamp this reservation's metadata was recorded.
+                    example: "1980-12-06T07:55:48Z"
+                    format: date-time
+                ticket:
+                    type: string
+                    description: Tracking ticket or issue reference for this reservation.
+                    example: Eos soluta quia minima harum.
+            description: Request body for update_tenant.
+            example:
+                clear:
+                    - Consequuntur id dolores laborum impedit.
+                    - Suscipit aliquam nesciunt excepturi.
+                    - Corporis itaque eaque.
+                    - Est eos eum autem iste deleniti.
+                description: Non a.
+                dry_run: true
+                if_match: Repellat facilis perspiciatis.
+                name: Ad ut nisi quam cumque ipsa omnis.
+                owner: Aliquid quo similique dolore perspiciatis occaecati voluptatem.
+                reserved_at: "1980-12-06T07:55:48Z"
+                ticket: Eos soluta quia minima harum.
+            required:
+                - name
+        UpdateUDPPortRequestBody:
+            type: object
+            properties:
+                dry_run:
+                    type: boolean
+                    description: Report the outcome a real call would have and change nothing.
+                    default: false
+                    example: true
+                if_match:
+                    type: string
+                    description: Fingerprint of the entry the caller read. When it differs from the stored entry, the call fails with stale and writes nothing. Absent means no precondition.
+                    example: Qui aliquid inventore nihil hic.
+                new_device:
+                    type: string
+                    description: Device to reassign the port to.
+                    example: Corporis quis et praesentium impedit et quos.
+                port:
+                    type: string
+                    description: Decimal UDP listen port to update, 1024-65535.
+                    example: Alias odio.
+                site:
+                    type: string
+                    description: Site/firewall-boundary label containing the reservation.
+                    example: Ut commodi temporibus.
+            description: Request body for update_udp_port.
+            example:
+                dry_run: true
+                if_match: Qui aliquid inventore nihil hic.
+                new_device: Corporis quis et praesentium impedit et quos.
+                port: Alias odio.
+                site: Ut commodi temporibus.
+            required:
+                - site
+                - port
+                - new_device
+        UpdateUDPPortResponseBody:
+            type: object
+            properties:
+                changed:
+                    type: boolean
+                    description: False when the port already belonged to the device.
+                    example: true
+                device:
+                    type: string
+                    description: Device the port belongs to after the update.
+                    example: Incidunt blanditiis animi tempora dignissimos rerum.
+                port:
+                    type: string
+                    description: Canonical decimal UDP port.
+                    example: Fuga tenetur qui maiores vero hic cupiditate.
+                site:
+                    type: string
+                    description: Canonical site label.
+                    example: Non deleniti impedit expedita.
+            example:
+                changed: true
+                device: Incidunt blanditiis animi tempora dignissimos rerum.
+                port: Fuga tenetur qui maiores vero hic cupiditate.
+                site: Non deleniti impedit expedita.
+            required:
+                - site
+                - port
+                - device
                 - changed
         ViaMapping:
             type: object
