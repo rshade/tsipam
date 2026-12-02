@@ -173,13 +173,27 @@ func (l *Ledger) AllocateSubnetPool(
 func (l *Ledger) ReleaseSubnetPool(
 	ctx context.Context, tailnet string, space SpaceRef, cidr string,
 ) (string, bool, error) {
+	return l.ReleaseSubnetPoolMatching(ctx, tailnet, space, cidr, "")
+}
+
+// ReleaseSubnetPoolMatching is ReleaseSubnetPool that refuses, with a
+// StaleError, a stored pool whose fingerprint is not ifMatch.
+func (l *Ledger) ReleaseSubnetPoolMatching(
+	ctx context.Context, tailnet string, space SpaceRef, cidr, ifMatch string,
+) (string, bool, error) {
 	cidr, err := NormalizeSubnetCIDR(cidr)
 	if err != nil {
 		return "", false, err
 	}
 	changed, err := l.release(ctx, tailnet, "releasing subnet CIDR "+cidr, "subnet-pool", func(tx Tx) (bool, error) {
+		if gone, goneErr := scopeGone(tx, space, ifMatch); gone || goneErr != nil {
+			return false, goneErr
+		}
 		if knownErr := knownSpace(tx, space); knownErr != nil {
 			return false, knownErr
+		}
+		if matchErr := matchPool(tx, space, cidr, ifMatch); matchErr != nil {
+			return false, matchErr
 		}
 		return tx.DeleteSubnetPool(space, cidr)
 	})

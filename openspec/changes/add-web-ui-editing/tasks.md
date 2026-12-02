@@ -7,28 +7,28 @@ can merge on its own. Every section ends with
 
 ## 1. Update rules and preconditions
 
-- [ ] 1.1 Add the entry fingerprint to `internal/registry` for every kind (kind,
+- [x] 1.1 Add the entry fingerprint to `internal/registry` for every kind (kind,
       scope, key, assignment, usage, settings, metadata); verify table tests show
       equal entries match, each single-field change differs, and settings order
       does not matter
-- [ ] 1.2 Add `Ledger.UpdateSiteID`, `UpdateSubnetPool`,
+- [x] 1.2 Add `Ledger.UpdateSiteID`, `UpdateSubnetPool`,
       `UpdateServiceAddress`, `UpdateUDPPort`, `UpdateTenant`, and
       `UpdateSpace`: absent key refused, set and clear fields, the `reserved_at`
       rule, no put when unchanged, `ActionReserve`; verify `storetest` cases for
       each `registry-update` metadata scenario pass against every store with
       `-race`, including that a cleared field is gone from the stored entry and,
       for tenants and spaces, that their contents are unchanged
-- [ ] 1.3 Add the reassignment rules: mapped site ID refused, pool usage
+- [x] 1.3 Add the reassignment rules: mapped site ID refused, pool usage
       changes, pool site and ticket kept, default tenant and space refused;
       verify `storetest` cases for the mapped-ID, pool-keeps-site-and-ticket, and
       same-value scenarios, and that a SQLite history event holds the before and
       after targets
-- [ ] 1.4 Accept an optional fingerprint on every update, release, unmap, and
+- [x] 1.4 Accept an optional fingerprint on every update, release, unmap, and
       source removal, compared inside the write transaction; verify `storetest`
       cases for a mismatch (nothing written), a match, an absent key on removal
       (`changed=false`) and on update (`stale`), and that existing release tests
       pass unchanged
-- [ ] 1.5 Document updates and preconditions in
+- [x] 1.5 Document updates and preconditions in
       `docs/reference/registry-format.md`, including that a rewritten entry drops
       comments inside it, as a repeat reserve does; verify the documented
       behavior with a HuJSON golden test and `mise run lint-md`

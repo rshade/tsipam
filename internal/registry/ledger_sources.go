@@ -131,6 +131,14 @@ func (l *Ledger) AddSource(
 // RemoveSource removes a declaration. An absent one is a no-op, and the
 // space's pools are unaffected.
 func (l *Ledger) RemoveSource(ctx context.Context, tailnet string, space SpaceRef, name string) (bool, error) {
+	return l.RemoveSourceMatching(ctx, tailnet, space, name, "")
+}
+
+// RemoveSourceMatching is RemoveSource that refuses, with a StaleError, a
+// stored declaration whose fingerprint is not ifMatch.
+func (l *Ledger) RemoveSourceMatching(
+	ctx context.Context, tailnet string, space SpaceRef, name, ifMatch string,
+) (bool, error) {
 	if space.IsDefault() {
 		return false, invalidInput(fmt.Errorf("space %q declares no sources; name a space of a tenant", DefaultSpace))
 	}
@@ -139,8 +147,14 @@ func (l *Ledger) RemoveSource(ctx context.Context, tailnet string, space SpaceRe
 		return false, err
 	}
 	return l.release(ctx, tailnet, "removing source "+name, "source", func(tx Tx) (bool, error) {
+		if gone, goneErr := scopeGone(tx, space, ifMatch); gone || goneErr != nil {
+			return false, goneErr
+		}
 		if checkErr := knownSpace(tx, space); checkErr != nil {
 			return false, checkErr
+		}
+		if matchErr := matchSource(tx, space, name, ifMatch); matchErr != nil {
+			return false, matchErr
 		}
 		return tx.DeleteSource(space, name)
 	})

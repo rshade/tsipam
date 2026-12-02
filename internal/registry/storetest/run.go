@@ -267,5 +267,6 @@ func Run(t *testing.T, newStore NewStore) {
 	runSources(t, newStore)
 	runSourceRules(t, newStore)
 	runSpaceRules(t, newStore)
+	runUpdateRules(t, newStore)
 	runTransfer(t, newStore)
 }

@@ -160,14 +160,26 @@ func checkCaseVariant(kind string, state scopeState) error {
 
 // ReleaseTenant removes a tenant that has no space. An absent one is a no-op.
 func (l *Ledger) ReleaseTenant(ctx context.Context, tailnet, name string) (string, bool, error) {
+	return l.ReleaseTenantMatching(ctx, tailnet, name, "")
+}
+
+// ReleaseTenantMatching is ReleaseTenant that refuses, with a StaleError, a
+// stored tenant whose metadata fingerprint is not ifMatch.
+func (l *Ledger) ReleaseTenantMatching(ctx context.Context, tailnet, name, ifMatch string) (string, bool, error) {
 	name, err := namedTenant(name)
 	if err != nil {
 		return "", false, err
 	}
 	changed, err := l.release(ctx, tailnet, "releasing tenant "+name, kindTenant, func(tx Tx) (bool, error) {
-		tenant, _, readErr := tx.Tenant(name)
+		tenant, exists, readErr := tx.Tenant(name)
 		if readErr != nil {
 			return false, readErr
+		}
+		if exists {
+			stored := TenantFingerprint(name, tenant.ReservationMetadata)
+			if matchErr := matches(ifMatch, stored, fmt.Sprintf("tenant %q", name)); matchErr != nil {
+				return false, matchErr
+			}
 		}
 		if len(tenant.Spaces) > 0 {
 			return false, &InUseError{
@@ -186,15 +198,35 @@ func (l *Ledger) ReleaseTenant(ctx context.Context, tailnet, name string) (strin
 // ReleaseSpace removes a space that holds no pool, maps no site ID, and
 // declares no source. An absent one is a no-op.
 func (l *Ledger) ReleaseSpace(ctx context.Context, tailnet string, space SpaceRef) (bool, error) {
+	return l.ReleaseSpaceMatching(ctx, tailnet, space, "")
+}
+
+// ReleaseSpaceMatching is ReleaseSpace that refuses, with a StaleError, a
+// stored space whose metadata fingerprint is not ifMatch.
+func (l *Ledger) ReleaseSpaceMatching(
+	ctx context.Context,
+	tailnet string,
+	space SpaceRef,
+	ifMatch string,
+) (bool, error) {
 	if err := namedSpace(space); err != nil {
 		return false, err
 	}
 	return l.release(ctx, tailnet, "releasing space "+space.Name, kindSpace, func(tx Tx) (bool, error) {
+		if gone, goneErr := scopeGone(tx, space, ifMatch); gone || goneErr != nil {
+			return false, goneErr
+		}
 		tenant, readErr := knownTenant(tx, space.Tenant)
 		if readErr != nil {
 			return false, readErr
 		}
-		entry := tenant.Spaces[space.Name]
+		entry, exists := tenant.Spaces[space.Name]
+		if exists {
+			stored := SpaceFingerprint(space, entry.ReservationMetadata)
+			if matchErr := matches(ifMatch, stored, fmt.Sprintf("space %q", space.Name)); matchErr != nil {
+				return false, matchErr
+			}
+		}
 		if len(entry.Pools) > 0 || len(entry.Sites) > 0 || len(entry.Sources) > 0 {
 			return false, &InUseError{Subject: fmt.Sprintf("space %q", space.Name), Reason: spaceInUseReason(entry)}
 		}
@@ -357,6 +389,14 @@ func checkMapping(snap Snapshot, space SpaceRef, id, site string) (string, bool,
 func (l *Ledger) UnmapSite(
 	ctx context.Context, tailnet string, space SpaceRef, idOrVia string,
 ) (string, bool, error) {
+	return l.UnmapSiteMatching(ctx, tailnet, space, idOrVia, "")
+}
+
+// UnmapSiteMatching is UnmapSite that refuses, with a StaleError, a stored
+// mapping whose fingerprint is not ifMatch.
+func (l *Ledger) UnmapSiteMatching(
+	ctx context.Context, tailnet string, space SpaceRef, idOrVia, ifMatch string,
+) (string, bool, error) {
 	if err := namedSpace(space); err != nil {
 		return "", false, err
 	}
@@ -366,8 +406,14 @@ func (l *Ledger) UnmapSite(
 	}
 	changed, err := l.remove(ctx, tailnet, ActionUnmap, "unmapping site ID "+id, "site mapping",
 		func(tx Tx) (bool, error) {
+			if gone, goneErr := scopeGone(tx, space, ifMatch); gone || goneErr != nil {
+				return false, goneErr
+			}
 			if knownErr := knownSpace(tx, space); knownErr != nil {
 				return false, knownErr
+			}
+			if matchErr := matchMapping(tx, space, id, ifMatch); matchErr != nil {
+				return false, matchErr
 			}
 			return tx.DeleteSiteMapping(space, id)
 		})

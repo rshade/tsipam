@@ -150,11 +150,28 @@ func (l *Ledger) ReserveSiteID(
 // ReleaseSiteID removes id, unless a space maps it. An absent id in an existing
 // registry is a no-op.
 func (l *Ledger) ReleaseSiteID(ctx context.Context, tailnet, id string) (string, bool, error) {
+	return l.ReleaseSiteIDMatching(ctx, tailnet, id, "")
+}
+
+// ReleaseSiteIDMatching is ReleaseSiteID that refuses, with a StaleError, a
+// stored entry whose fingerprint is not ifMatch. An absent id stays a no-op.
+func (l *Ledger) ReleaseSiteIDMatching(ctx context.Context, tailnet, id, ifMatch string) (string, bool, error) {
 	id, err := NormalizeSiteID(id)
 	if err != nil {
 		return "", false, err
 	}
 	changed, err := l.release(ctx, tailnet, "releasing site ID "+id, "site-ID", func(tx Tx) (bool, error) {
+		if ifMatch != "" {
+			sites, readErr := tx.SiteIDs()
+			if readErr != nil {
+				return false, readErr
+			}
+			if existing, exists := sites[id]; exists {
+				if matchErr := matches(ifMatch, SiteIDFingerprint(id, existing), "site ID "+id); matchErr != nil {
+					return false, matchErr
+				}
+			}
+		}
 		if mappedErr := refuseMappedSiteID(tx, id); mappedErr != nil {
 			return false, mappedErr
 		}
@@ -265,6 +282,14 @@ func (l *Ledger) ReserveServiceAddress(
 
 // ReleaseServiceAddress removes an address reservation.
 func (l *Ledger) ReleaseServiceAddress(ctx context.Context, tailnet, address string) (string, bool, error) {
+	return l.ReleaseServiceAddressMatching(ctx, tailnet, address, "")
+}
+
+// ReleaseServiceAddressMatching is ReleaseServiceAddress that refuses, with a
+// StaleError, a stored entry whose fingerprint is not ifMatch.
+func (l *Ledger) ReleaseServiceAddressMatching(
+	ctx context.Context, tailnet, address, ifMatch string,
+) (string, bool, error) {
 	address, err := NormalizeServiceAddress(address)
 	if err != nil {
 		return "", false, err
@@ -275,6 +300,18 @@ func (l *Ledger) ReleaseServiceAddress(ctx context.Context, tailnet, address str
 		"releasing service address "+address,
 		"service-address",
 		func(tx Tx) (bool, error) {
+			if ifMatch != "" {
+				addresses, readErr := tx.ServiceAddresses()
+				if readErr != nil {
+					return false, readErr
+				}
+				if existing, exists := addresses[address]; exists {
+					stored := ServiceAddressFingerprint(address, existing)
+					if matchErr := matches(ifMatch, stored, "service address "+address); matchErr != nil {
+						return false, matchErr
+					}
+				}
+			}
 			return tx.DeleteServiceAddress(address)
 		},
 	)
@@ -375,6 +412,14 @@ func (l *Ledger) ReserveUDPPort(
 
 // ReleaseUDPPort removes a site/port reservation.
 func (l *Ledger) ReleaseUDPPort(ctx context.Context, tailnet, site, port string) (string, string, bool, error) {
+	return l.ReleaseUDPPortMatching(ctx, tailnet, site, port, "")
+}
+
+// ReleaseUDPPortMatching is ReleaseUDPPort that refuses, with a StaleError, a
+// stored reservation whose fingerprint is not ifMatch.
+func (l *Ledger) ReleaseUDPPortMatching(
+	ctx context.Context, tailnet, site, port, ifMatch string,
+) (string, string, bool, error) {
 	site, err := NormalizeSiteName(site)
 	if err != nil {
 		return "", "", false, err
@@ -384,6 +429,21 @@ func (l *Ledger) ReleaseUDPPort(ctx context.Context, tailnet, site, port string)
 		return "", "", false, err
 	}
 	changed, err := l.release(ctx, tailnet, "releasing UDP port "+port, "UDP-port", func(tx Tx) (bool, error) {
+		if ifMatch != "" {
+			ports, readErr := tx.UDPPorts()
+			if readErr != nil {
+				return false, readErr
+			}
+			if device, exists := ports[site][port]; exists {
+				if matchErr := matches(
+					ifMatch,
+					UDPPortFingerprint(site, port, device),
+					"UDP port "+port,
+				); matchErr != nil {
+					return false, matchErr
+				}
+			}
+		}
 		return tx.DeleteUDPPort(site, port)
 	})
 	if err != nil {
@@ -503,6 +563,9 @@ func (l *Ledger) logLoaded(snap Snapshot, includeUDP bool) {
 // isRefusal reports a rule's own answer, which is complete as it stands.
 func isRefusal(err error) bool {
 	if _, inUse := errors.AsType[*InUseError](err); inUse {
+		return true
+	}
+	if _, stale := errors.AsType[*StaleError](err); stale {
 		return true
 	}
 	_, invalid := errors.AsType[*InvalidInputError](err)
