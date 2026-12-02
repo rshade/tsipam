@@ -35,7 +35,7 @@ can merge on its own. Every section ends with
 
 ## 2. Update API and commands
 
-- [ ] 2.1 Add the six `update_*` methods, optional `if_match` on update and
+- [x] 2.1 Add the six `update_*` methods, optional `if_match` on update and
       removal payloads, and the `stale` error to `design/`, run `mise run gen`,
       and implement them in `ipamsvc`; verify service and loopback tests cover
       each method, `dry_run`, `stale`, and every error name, and that
@@ -58,7 +58,7 @@ can merge on its own. Every section ends with
       redaction tests for output and errors of each command, the MCP
       reassignment-without-`yes` case, and the regenerated schema goldens after
       inspecting every changed fixture
-- [ ] 2.5 Fingerprint what the list methods return and use it as `if_match`;
+- [x] 2.5 Fingerprint what the list methods return and use it as `if_match`;
       verify that for every kind, the default and a named tenant included, on
       both backends, an update and then a release both succeed through the
       loopback, or take the fallback in design.md D3 and record it

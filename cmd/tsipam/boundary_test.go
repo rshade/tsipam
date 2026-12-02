@@ -30,6 +30,7 @@ func packageRoles() map[string]string {
 		"internal/diagnostics":  roleShared,
 		"internal/redact":       roleShared,
 		"internal/registry":     roleShared,
+		"internal/precondition": roleShared,
 		"internal/registrywire": roleShared,
 		"internal/usage":        roleShared,
 
