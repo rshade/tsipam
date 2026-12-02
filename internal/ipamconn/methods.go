@@ -39,5 +39,11 @@ func Methods(client *ipamclient.Client) *ipam.Client {
 		ListUDPPortsEndpoint:          client.ListUDPPorts(),
 		ReserveUDPPortEndpoint:        client.ReserveUDPPort(),
 		ReleaseUDPPortEndpoint:        client.ReleaseUDPPort(),
+		UpdateSiteIDEndpoint:          client.UpdateSiteID(),
+		UpdateSubnetPoolEndpoint:      client.UpdateSubnetPool(),
+		UpdateServiceAddressEndpoint:  client.UpdateServiceAddress(),
+		UpdateUDPPortEndpoint:         client.UpdateUDPPort(),
+		UpdateTenantEndpoint:          client.UpdateTenant(),
+		UpdateSpaceEndpoint:           client.UpdateSpace(),
 	}
 }

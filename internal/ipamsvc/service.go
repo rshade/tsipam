@@ -100,7 +100,7 @@ func (s *Service) ReserveSiteID(ctx context.Context, p *ipam.ReserveSiteIDPayloa
 
 // ReleaseSiteID implements ipam.Service.
 func (s *Service) ReleaseSiteID(ctx context.Context, p *ipam.ReleaseSiteIDPayload) (*ipam.ReleaseSiteIDResult, error) {
-	id, changed, err := s.ledger(p.DryRun).ReleaseSiteID(ctx, p.Tailnet, p.ID)
+	id, changed, err := s.ledger(p.DryRun).ReleaseSiteIDMatching(ctx, p.Tailnet, p.ID, stringOrEmpty(p.IfMatch))
 	if err != nil {
 		return nil, translateSiteIDError(err)
 	}
@@ -197,7 +197,9 @@ func (s *Service) ReleaseSubnetPool(
 	if err != nil {
 		return nil, err
 	}
-	cidr, changed, err := s.ledger(p.DryRun).ReleaseSubnetPool(ctx, p.Tailnet, space, p.CIDR)
+	cidr, changed, err := s.ledger(p.DryRun).ReleaseSubnetPoolMatching(
+		ctx, p.Tailnet, space, p.CIDR, stringOrEmpty(p.IfMatch),
+	)
 	if err != nil {
 		return nil, translateSubnetPoolError(err)
 	}
@@ -250,7 +252,9 @@ func (s *Service) ReleaseServiceAddress(
 	ctx context.Context,
 	p *ipam.ReleaseServiceAddressPayload,
 ) (*ipam.ReleaseServiceAddressResult, error) {
-	address, changed, err := s.ledger(p.DryRun).ReleaseServiceAddress(ctx, p.Tailnet, p.Address)
+	address, changed, err := s.ledger(p.DryRun).ReleaseServiceAddressMatching(
+		ctx, p.Tailnet, p.Address, stringOrEmpty(p.IfMatch),
+	)
 	if err != nil {
 		return nil, translateServiceAddressError(err)
 	}
@@ -300,7 +304,9 @@ func (s *Service) ReleaseUDPPort(
 	ctx context.Context,
 	p *ipam.ReleaseUDPPortPayload,
 ) (*ipam.ReleaseUDPPortResult, error) {
-	site, port, changed, err := s.ledger(p.DryRun).ReleaseUDPPort(ctx, p.Tailnet, p.Site, p.Port)
+	site, port, changed, err := s.ledger(p.DryRun).ReleaseUDPPortMatching(
+		ctx, p.Tailnet, p.Site, p.Port, stringOrEmpty(p.IfMatch),
+	)
 	if err != nil {
 		return nil, translateUDPPortError(err)
 	}
@@ -317,6 +323,9 @@ func (s *Service) ledger(dryRun bool) *registry.Ledger {
 }
 
 func translateUDPPortError(err error) error {
+	if stale := translateStale(err); stale != nil {
+		return stale
+	}
 	if collision, ok := errors.AsType[*registry.UDPPortCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
 	}
@@ -327,6 +336,9 @@ func translateUDPPortError(err error) error {
 }
 
 func translateServiceAddressError(err error) error {
+	if stale := translateStale(err); stale != nil {
+		return stale
+	}
 	if collision, ok := errors.AsType[*registry.ServiceAddressCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
 	}
@@ -337,6 +349,9 @@ func translateServiceAddressError(err error) error {
 }
 
 func translateSiteIDError(err error) error {
+	if stale := translateStale(err); stale != nil {
+		return stale
+	}
 	if collision, ok := errors.AsType[*registry.SiteIDCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
 	}
@@ -350,6 +365,9 @@ func translateSiteIDError(err error) error {
 }
 
 func translateSubnetPoolError(err error) error {
+	if stale := translateStale(err); stale != nil {
+		return stale
+	}
 	if collision, ok := errors.AsType[*registry.SubnetPoolCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
 	}

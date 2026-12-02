@@ -43,7 +43,7 @@ func (s *Service) ReserveTenant(ctx context.Context, p *ipam.ReserveTenantPayloa
 
 // ReleaseTenant implements ipam.Service.
 func (s *Service) ReleaseTenant(ctx context.Context, p *ipam.ReleaseTenantPayload) (*ipam.ReleaseTenantResult, error) {
-	name, changed, err := s.ledger(p.DryRun).ReleaseTenant(ctx, p.Tailnet, p.Name)
+	name, changed, err := s.ledger(p.DryRun).ReleaseTenantMatching(ctx, p.Tailnet, p.Name, stringOrEmpty(p.IfMatch))
 	if err != nil {
 		return nil, translateSpaceError(err)
 	}
@@ -98,7 +98,7 @@ func (s *Service) ReleaseSpace(ctx context.Context, p *ipam.ReleaseSpacePayload)
 	if err != nil {
 		return nil, err
 	}
-	changed, err := s.ledger(p.DryRun).ReleaseSpace(ctx, p.Tailnet, space)
+	changed, err := s.ledger(p.DryRun).ReleaseSpaceMatching(ctx, p.Tailnet, space, stringOrEmpty(p.IfMatch))
 	if err != nil {
 		return nil, translateSpaceError(err)
 	}
@@ -126,7 +126,9 @@ func (s *Service) UnmapSpace(ctx context.Context, p *ipam.UnmapSpacePayload) (*i
 	if err != nil {
 		return nil, err
 	}
-	id, changed, err := s.ledger(p.DryRun).UnmapSite(ctx, p.Tailnet, space, p.SiteID)
+	id, changed, err := s.ledger(p.DryRun).UnmapSiteMatching(
+		ctx, p.Tailnet, space, p.SiteID, stringOrEmpty(p.IfMatch),
+	)
 	if err != nil {
 		return nil, translateSpaceError(err)
 	}
@@ -161,6 +163,9 @@ func viaMappings(mappings []addrplan.Mapping) []*ipam.ViaMapping {
 }
 
 func translateSpaceError(err error) error {
+	if stale := translateStale(err); stale != nil {
+		return stale
+	}
 	if collision, ok := errors.AsType[*registry.NameCollisionError](err); ok {
 		return ipam.MakeCollision(collision)
 	}

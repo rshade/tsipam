@@ -93,6 +93,7 @@ var _ = Service("ipam", func() {
 	spaceMethods()
 	sourceMethods()
 	transferMethods()
+	updateMethods()
 
 	Method("list_site_ids", func() {
 		Payload(func() {
@@ -142,6 +143,7 @@ var _ = Service("ipam", func() {
 		Payload(func() {
 			Attribute("tailnet", String, "Routing/storage key for the registry.")
 			Attribute("id", String, "4via6 site ID to release.")
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "id")
 		})
@@ -156,11 +158,14 @@ var _ = Service("ipam", func() {
 		Error("invalid_input", func() {
 			Description("id is not a valid 4via6 site ID.")
 		})
+		staleError()
 		HTTP(func() {
 			DELETE("/tailnet/{tailnet}/ipam/site-ids/{id}")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 			Response("collision", StatusConflict)
 		})
 	})
@@ -286,6 +291,7 @@ var _ = Service("ipam", func() {
 				Meta("struct:field:name", "CIDR")
 			})
 			spaceAttributes()
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "cidr")
 		})
@@ -300,6 +306,7 @@ var _ = Service("ipam", func() {
 		Error("invalid_input", func() {
 			Description("The tenant or space does not exist, or cidr is not a valid IPv4 or IPv6 CIDR prefix.")
 		})
+		staleError()
 		HTTP(func() {
 			// cidr is a query parameter, not a path segment: a CIDR contains "/"
 			// and would split across path segments if it were one.
@@ -308,8 +315,10 @@ var _ = Service("ipam", func() {
 			Param("tenant")
 			Param("space")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 		})
 	})
 
@@ -362,6 +371,7 @@ var _ = Service("ipam", func() {
 		Payload(func() {
 			Attribute("tailnet", String, "Routing/storage key for the registry.")
 			Attribute("address", String, "Bare IPv4 host or exact IPv4 /32 prefix to release.")
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "address")
 		})
@@ -373,14 +383,17 @@ var _ = Service("ipam", func() {
 		Error("invalid_input", func() {
 			Description("address is not a bare IPv4 host or exact IPv4 /32 prefix.")
 		})
+		staleError()
 		HTTP(func() {
 			// address is a query parameter because an accepted /32 spelling
 			// contains a slash and cannot safely occupy one path segment.
 			DELETE("/tailnet/{tailnet}/ipam/service-addresses")
 			Param("address")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 		})
 	})
 
@@ -440,6 +453,7 @@ var _ = Service("ipam", func() {
 			Attribute("tailnet", String, "Routing/storage key for the registry.")
 			Attribute("site", String, "Site/firewall-boundary label containing the reservation.")
 			Attribute("port", String, "Decimal UDP listen port to release, 1024-65535.")
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "site", "port")
 		})
@@ -452,13 +466,16 @@ var _ = Service("ipam", func() {
 		Error("invalid_input", func() {
 			Description("site or port is invalid.")
 		})
+		staleError()
 		HTTP(func() {
 			DELETE("/tailnet/{tailnet}/ipam/udp-ports")
 			Param("site")
 			Param("port")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 		})
 	})
 })

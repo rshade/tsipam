@@ -96,6 +96,151 @@ type ImportRegistryRequestBody struct {
 	Plan bool `form:"plan" json:"plan" xml:"plan"`
 }
 
+// UpdateSiteIDRequestBody is the type of the "ipam" service "update_site_id"
+// endpoint HTTP request body.
+type UpdateSiteIDRequestBody struct {
+	// Site to reassign the ID to; the stored site when absent.
+	NewSite *string `form:"new_site,omitempty" json:"new_site,omitempty" xml:"new_site,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string `form:"clear,omitempty" json:"clear,omitempty" xml:"clear,omitempty"`
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string `form:"if_match,omitempty" json:"if_match,omitempty" xml:"if_match,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
+// UpdateSubnetPoolRequestBody is the type of the "ipam" service
+// "update_subnet_pool" endpoint HTTP request body.
+type UpdateSubnetPoolRequestBody struct {
+	// Canonical IPv4 or IPv6 CIDR prefix to update.
+	CIDR string `form:"cidr" json:"cidr" xml:"cidr"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// routed or external; an absent usage keeps the stored one.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string `form:"clear,omitempty" json:"clear,omitempty" xml:"clear,omitempty"`
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string `form:"if_match,omitempty" json:"if_match,omitempty" xml:"if_match,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
+// UpdateServiceAddressRequestBody is the type of the "ipam" service
+// "update_service_address" endpoint HTTP request body.
+type UpdateServiceAddressRequestBody struct {
+	// Bare IPv4 host or exact IPv4 /32 prefix to update.
+	Address string `form:"address" json:"address" xml:"address"`
+	// Service to reassign the address to; the stored service when absent.
+	NewService *string `form:"new_service,omitempty" json:"new_service,omitempty" xml:"new_service,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string `form:"clear,omitempty" json:"clear,omitempty" xml:"clear,omitempty"`
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string `form:"if_match,omitempty" json:"if_match,omitempty" xml:"if_match,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
+// UpdateUDPPortRequestBody is the type of the "ipam" service "update_udp_port"
+// endpoint HTTP request body.
+type UpdateUDPPortRequestBody struct {
+	// Site/firewall-boundary label containing the reservation.
+	Site string `form:"site" json:"site" xml:"site"`
+	// Decimal UDP listen port to update, 1024-65535.
+	Port string `form:"port" json:"port" xml:"port"`
+	// Device to reassign the port to.
+	NewDevice string `form:"new_device" json:"new_device" xml:"new_device"`
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string `form:"if_match,omitempty" json:"if_match,omitempty" xml:"if_match,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
+// UpdateTenantRequestBody is the type of the "ipam" service "update_tenant"
+// endpoint HTTP request body.
+type UpdateTenantRequestBody struct {
+	// Tenant to update.
+	Name string `form:"name" json:"name" xml:"name"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string `form:"clear,omitempty" json:"clear,omitempty" xml:"clear,omitempty"`
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string `form:"if_match,omitempty" json:"if_match,omitempty" xml:"if_match,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
+// UpdateSpaceRequestBody is the type of the "ipam" service "update_space"
+// endpoint HTTP request body.
+type UpdateSpaceRequestBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Address space to update.
+	Space string `form:"space" json:"space" xml:"space"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+	// Metadata fields to remove: owner, description, ticket, or reserved_at. A
+	// field may not also be set in the same call.
+	Clear []string `form:"clear,omitempty" json:"clear,omitempty" xml:"clear,omitempty"`
+	// Fingerprint of the entry the caller read. When it differs from the stored
+	// entry, the call fails with stale and writes nothing. Absent means no
+	// precondition.
+	IfMatch *string `form:"if_match,omitempty" json:"if_match,omitempty" xml:"if_match,omitempty"`
+	// Report the outcome a real call would have and change nothing.
+	DryRun bool `form:"dry_run" json:"dry_run" xml:"dry_run"`
+}
+
 // ReserveSiteIDRequestBody is the type of the "ipam" service "reserve_site_id"
 // endpoint HTTP request body.
 type ReserveSiteIDRequestBody struct {
@@ -374,6 +519,120 @@ type ImportRegistryResponseBody struct {
 	Entries []*ImportEntryResponseBody `form:"entries,omitempty" json:"entries,omitempty" xml:"entries,omitempty"`
 	// Why a plan would be refused; absent when it would apply.
 	Refusal *string `form:"refusal,omitempty" json:"refusal,omitempty" xml:"refusal,omitempty"`
+}
+
+// UpdateSiteIDResponseBody is the type of the "ipam" service "update_site_id"
+// endpoint HTTP response body.
+type UpdateSiteIDResponseBody struct {
+	// Canonical site ID.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Site the ID is reserved for after the update.
+	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
+	// False when the update changed nothing.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// UpdateSubnetPoolResponseBody is the type of the "ipam" service
+// "update_subnet_pool" endpoint HTTP response body.
+type UpdateSubnetPoolResponseBody struct {
+	// Canonical subnet CIDR.
+	CIDR *string `form:"cidr,omitempty" json:"cidr,omitempty" xml:"cidr,omitempty"`
+	// Site the pool is reserved for.
+	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
+	// False when the update changed nothing.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// Set to external when no tailnet route may use the pool.
+	Usage *string `form:"usage,omitempty" json:"usage,omitempty" xml:"usage,omitempty"`
+	// 4via6 identities, ordered by site ID.
+	Mappings []*ViaMapping `form:"mappings,omitempty" json:"mappings,omitempty" xml:"mappings,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// UpdateServiceAddressResponseBody is the type of the "ipam" service
+// "update_service_address" endpoint HTTP response body.
+type UpdateServiceAddressResponseBody struct {
+	// Canonical bare IPv4 host address.
+	Address *string `form:"address,omitempty" json:"address,omitempty" xml:"address,omitempty"`
+	// Service the address is reserved for after the update.
+	Service *string `form:"service,omitempty" json:"service,omitempty" xml:"service,omitempty"`
+	// False when the update changed nothing.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// UpdateUDPPortResponseBody is the type of the "ipam" service
+// "update_udp_port" endpoint HTTP response body.
+type UpdateUDPPortResponseBody struct {
+	// Canonical site label.
+	Site *string `form:"site,omitempty" json:"site,omitempty" xml:"site,omitempty"`
+	// Canonical decimal UDP port.
+	Port *string `form:"port,omitempty" json:"port,omitempty" xml:"port,omitempty"`
+	// Device the port belongs to after the update.
+	Device *string `form:"device,omitempty" json:"device,omitempty" xml:"device,omitempty"`
+	// False when the port already belonged to the device.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+}
+
+// UpdateTenantResponseBody is the type of the "ipam" service "update_tenant"
+// endpoint HTTP response body.
+type UpdateTenantResponseBody struct {
+	// Tenant name.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// False when the update changed nothing.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
+}
+
+// UpdateSpaceResponseBody is the type of the "ipam" service "update_space"
+// endpoint HTTP response body.
+type UpdateSpaceResponseBody struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string `form:"tenant,omitempty" json:"tenant,omitempty" xml:"tenant,omitempty"`
+	// Named address space; absent for the tailnet space.
+	Space *string `form:"space,omitempty" json:"space,omitempty" xml:"space,omitempty"`
+	// False when the update changed nothing.
+	Changed *bool `form:"changed,omitempty" json:"changed,omitempty" xml:"changed,omitempty"`
+	// Operator or team that owns this reservation.
+	Owner *string `form:"owner,omitempty" json:"owner,omitempty" xml:"owner,omitempty"`
+	// Free-text description of why this address space is reserved.
+	Description *string `form:"description,omitempty" json:"description,omitempty" xml:"description,omitempty"`
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string `form:"ticket,omitempty" json:"ticket,omitempty" xml:"ticket,omitempty"`
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string `form:"reserved_at,omitempty" json:"reserved_at,omitempty" xml:"reserved_at,omitempty"`
 }
 
 // ReserveSiteIDResponseBody is the type of the "ipam" service
@@ -687,6 +946,24 @@ type ReleaseTenantInvalidInputResponseBody struct {
 	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
 }
 
+// ReleaseTenantStaleResponseBody is the type of the "ipam" service
+// "release_tenant" endpoint HTTP response body for the "stale" error.
+type ReleaseTenantStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
 // ReleaseTenantCollisionResponseBody is the type of the "ipam" service
 // "release_tenant" endpoint HTTP response body for the "collision" error.
 type ReleaseTenantCollisionResponseBody struct {
@@ -777,6 +1054,24 @@ type ReleaseSpaceInvalidInputResponseBody struct {
 	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
 }
 
+// ReleaseSpaceStaleResponseBody is the type of the "ipam" service
+// "release_space" endpoint HTTP response body for the "stale" error.
+type ReleaseSpaceStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
 // ReleaseSpaceCollisionResponseBody is the type of the "ipam" service
 // "release_space" endpoint HTTP response body for the "collision" error.
 type ReleaseSpaceCollisionResponseBody struct {
@@ -849,6 +1144,24 @@ type UnmapSpaceInvalidInputResponseBody struct {
 	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
 }
 
+// UnmapSpaceStaleResponseBody is the type of the "ipam" service "unmap_space"
+// endpoint HTTP response body for the "stale" error.
+type UnmapSpaceStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
 // ListSourcesInvalidInputResponseBody is the type of the "ipam" service
 // "list_sources" endpoint HTTP response body for the "invalid_input" error.
 type ListSourcesInvalidInputResponseBody struct {
@@ -906,6 +1219,24 @@ type AddSourceCollisionResponseBody struct {
 // RemoveSourceInvalidInputResponseBody is the type of the "ipam" service
 // "remove_source" endpoint HTTP response body for the "invalid_input" error.
 type RemoveSourceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// RemoveSourceStaleResponseBody is the type of the "ipam" service
+// "remove_source" endpoint HTTP response body for the "stale" error.
+type RemoveSourceStaleResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -1009,6 +1340,242 @@ type ImportRegistryImportRefusedResponseBody struct {
 	ConflictCount *int `form:"conflict_count,omitempty" json:"conflict_count,omitempty" xml:"conflict_count,omitempty"`
 }
 
+// UpdateSiteIDInvalidInputResponseBody is the type of the "ipam" service
+// "update_site_id" endpoint HTTP response body for the "invalid_input" error.
+type UpdateSiteIDInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateSiteIDCollisionResponseBody is the type of the "ipam" service
+// "update_site_id" endpoint HTTP response body for the "collision" error.
+type UpdateSiteIDCollisionResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateSiteIDStaleResponseBody is the type of the "ipam" service
+// "update_site_id" endpoint HTTP response body for the "stale" error.
+type UpdateSiteIDStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateSubnetPoolInvalidInputResponseBody is the type of the "ipam" service
+// "update_subnet_pool" endpoint HTTP response body for the "invalid_input"
+// error.
+type UpdateSubnetPoolInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateSubnetPoolStaleResponseBody is the type of the "ipam" service
+// "update_subnet_pool" endpoint HTTP response body for the "stale" error.
+type UpdateSubnetPoolStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateServiceAddressInvalidInputResponseBody is the type of the "ipam"
+// service "update_service_address" endpoint HTTP response body for the
+// "invalid_input" error.
+type UpdateServiceAddressInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateServiceAddressStaleResponseBody is the type of the "ipam" service
+// "update_service_address" endpoint HTTP response body for the "stale" error.
+type UpdateServiceAddressStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateUDPPortInvalidInputResponseBody is the type of the "ipam" service
+// "update_udp_port" endpoint HTTP response body for the "invalid_input" error.
+type UpdateUDPPortInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateUDPPortStaleResponseBody is the type of the "ipam" service
+// "update_udp_port" endpoint HTTP response body for the "stale" error.
+type UpdateUDPPortStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateTenantInvalidInputResponseBody is the type of the "ipam" service
+// "update_tenant" endpoint HTTP response body for the "invalid_input" error.
+type UpdateTenantInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateTenantStaleResponseBody is the type of the "ipam" service
+// "update_tenant" endpoint HTTP response body for the "stale" error.
+type UpdateTenantStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateSpaceInvalidInputResponseBody is the type of the "ipam" service
+// "update_space" endpoint HTTP response body for the "invalid_input" error.
+type UpdateSpaceInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// UpdateSpaceStaleResponseBody is the type of the "ipam" service
+// "update_space" endpoint HTTP response body for the "stale" error.
+type UpdateSpaceStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
 // ReserveSiteIDInvalidInputResponseBody is the type of the "ipam" service
 // "reserve_site_id" endpoint HTTP response body for the "invalid_input" error.
 type ReserveSiteIDInvalidInputResponseBody struct {
@@ -1048,6 +1615,24 @@ type ReserveSiteIDCollisionResponseBody struct {
 // ReleaseSiteIDInvalidInputResponseBody is the type of the "ipam" service
 // "release_site_id" endpoint HTTP response body for the "invalid_input" error.
 type ReleaseSiteIDInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// ReleaseSiteIDStaleResponseBody is the type of the "ipam" service
+// "release_site_id" endpoint HTTP response body for the "stale" error.
+type ReleaseSiteIDStaleResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -1231,6 +1816,24 @@ type ReleaseSubnetPoolInvalidInputResponseBody struct {
 	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
 }
 
+// ReleaseSubnetPoolStaleResponseBody is the type of the "ipam" service
+// "release_subnet_pool" endpoint HTTP response body for the "stale" error.
+type ReleaseSubnetPoolStaleResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
 // ReserveServiceAddressInvalidInputResponseBody is the type of the "ipam"
 // service "reserve_service_address" endpoint HTTP response body for the
 // "invalid_input" error.
@@ -1273,6 +1876,24 @@ type ReserveServiceAddressCollisionResponseBody struct {
 // service "release_service_address" endpoint HTTP response body for the
 // "invalid_input" error.
 type ReleaseServiceAddressInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// ReleaseServiceAddressStaleResponseBody is the type of the "ipam" service
+// "release_service_address" endpoint HTTP response body for the "stale" error.
+type ReleaseServiceAddressStaleResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -1345,6 +1966,24 @@ type ReserveUDPPortCollisionResponseBody struct {
 // ReleaseUDPPortInvalidInputResponseBody is the type of the "ipam" service
 // "release_udp_port" endpoint HTTP response body for the "invalid_input" error.
 type ReleaseUDPPortInvalidInputResponseBody struct {
+	// Name is the name of this class of errors.
+	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// ID is a unique identifier for this particular occurrence of the problem.
+	ID *string `form:"id,omitempty" json:"id,omitempty" xml:"id,omitempty"`
+	// Message is a human-readable explanation specific to this occurrence of the
+	// problem.
+	Message *string `form:"message,omitempty" json:"message,omitempty" xml:"message,omitempty"`
+	// Is the error temporary?
+	Temporary *bool `form:"temporary,omitempty" json:"temporary,omitempty" xml:"temporary,omitempty"`
+	// Is the error a timeout?
+	Timeout *bool `form:"timeout,omitempty" json:"timeout,omitempty" xml:"timeout,omitempty"`
+	// Is the error a server-side fault?
+	Fault *bool `form:"fault,omitempty" json:"fault,omitempty" xml:"fault,omitempty"`
+}
+
+// ReleaseUDPPortStaleResponseBody is the type of the "ipam" service
+// "release_udp_port" endpoint HTTP response body for the "stale" error.
+type ReleaseUDPPortStaleResponseBody struct {
 	// Name is the name of this class of errors.
 	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
 	// ID is a unique identifier for this particular occurrence of the problem.
@@ -1977,6 +2616,164 @@ func NewImportRegistryRequestBody(p *ipam.ImportRegistryPayload) *ImportRegistry
 	return body
 }
 
+// NewUpdateSiteIDRequestBody builds the HTTP request body from the payload of
+// the "update_site_id" endpoint of the "ipam" service.
+func NewUpdateSiteIDRequestBody(p *ipam.UpdateSiteIDPayload) *UpdateSiteIDRequestBody {
+	body := &UpdateSiteIDRequestBody{
+		NewSite:     p.NewSite,
+		Owner:       p.Owner,
+		Description: p.Description,
+		Ticket:      p.Ticket,
+		ReservedAt:  p.ReservedAt,
+		IfMatch:     p.IfMatch,
+		DryRun:      p.DryRun,
+	}
+	if p.Clear != nil {
+		body.Clear = make([]string, len(p.Clear))
+		for i, val := range p.Clear {
+			body.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
+// NewUpdateSubnetPoolRequestBody builds the HTTP request body from the payload
+// of the "update_subnet_pool" endpoint of the "ipam" service.
+func NewUpdateSubnetPoolRequestBody(p *ipam.UpdateSubnetPoolPayload) *UpdateSubnetPoolRequestBody {
+	body := &UpdateSubnetPoolRequestBody{
+		CIDR:        p.CIDR,
+		Tenant:      p.Tenant,
+		Space:       p.Space,
+		Usage:       p.Usage,
+		Owner:       p.Owner,
+		Description: p.Description,
+		ReservedAt:  p.ReservedAt,
+		IfMatch:     p.IfMatch,
+		DryRun:      p.DryRun,
+	}
+	if p.Clear != nil {
+		body.Clear = make([]string, len(p.Clear))
+		for i, val := range p.Clear {
+			body.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
+// NewUpdateServiceAddressRequestBody builds the HTTP request body from the
+// payload of the "update_service_address" endpoint of the "ipam" service.
+func NewUpdateServiceAddressRequestBody(p *ipam.UpdateServiceAddressPayload) *UpdateServiceAddressRequestBody {
+	body := &UpdateServiceAddressRequestBody{
+		Address:     p.Address,
+		NewService:  p.NewService,
+		Owner:       p.Owner,
+		Description: p.Description,
+		Ticket:      p.Ticket,
+		ReservedAt:  p.ReservedAt,
+		IfMatch:     p.IfMatch,
+		DryRun:      p.DryRun,
+	}
+	if p.Clear != nil {
+		body.Clear = make([]string, len(p.Clear))
+		for i, val := range p.Clear {
+			body.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
+// NewUpdateUDPPortRequestBody builds the HTTP request body from the payload of
+// the "update_udp_port" endpoint of the "ipam" service.
+func NewUpdateUDPPortRequestBody(p *ipam.UpdateUDPPortPayload) *UpdateUDPPortRequestBody {
+	body := &UpdateUDPPortRequestBody{
+		Site:      p.Site,
+		Port:      p.Port,
+		NewDevice: p.NewDevice,
+		IfMatch:   p.IfMatch,
+		DryRun:    p.DryRun,
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
+// NewUpdateTenantRequestBody builds the HTTP request body from the payload of
+// the "update_tenant" endpoint of the "ipam" service.
+func NewUpdateTenantRequestBody(p *ipam.UpdateTenantPayload) *UpdateTenantRequestBody {
+	body := &UpdateTenantRequestBody{
+		Name:        p.Name,
+		Owner:       p.Owner,
+		Description: p.Description,
+		Ticket:      p.Ticket,
+		ReservedAt:  p.ReservedAt,
+		IfMatch:     p.IfMatch,
+		DryRun:      p.DryRun,
+	}
+	if p.Clear != nil {
+		body.Clear = make([]string, len(p.Clear))
+		for i, val := range p.Clear {
+			body.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
+// NewUpdateSpaceRequestBody builds the HTTP request body from the payload of
+// the "update_space" endpoint of the "ipam" service.
+func NewUpdateSpaceRequestBody(p *ipam.UpdateSpacePayload) *UpdateSpaceRequestBody {
+	body := &UpdateSpaceRequestBody{
+		Tenant:      p.Tenant,
+		Space:       p.Space,
+		Owner:       p.Owner,
+		Description: p.Description,
+		Ticket:      p.Ticket,
+		ReservedAt:  p.ReservedAt,
+		IfMatch:     p.IfMatch,
+		DryRun:      p.DryRun,
+	}
+	if p.Clear != nil {
+		body.Clear = make([]string, len(p.Clear))
+		for i, val := range p.Clear {
+			body.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if body.DryRun == zero {
+			body.DryRun = false
+		}
+	}
+	return body
+}
+
 // NewReserveSiteIDRequestBody builds the HTTP request body from the payload of
 // the "reserve_site_id" endpoint of the "ipam" service.
 func NewReserveSiteIDRequestBody(p *ipam.ReserveSiteIDPayload) *ReserveSiteIDRequestBody {
@@ -2338,6 +3135,21 @@ func NewReleaseTenantInvalidInput(body *ReleaseTenantInvalidInputResponseBody) *
 	return v
 }
 
+// NewReleaseTenantStale builds a ipam service release_tenant endpoint stale
+// error.
+func NewReleaseTenantStale(body *ReleaseTenantStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
 // NewReleaseTenantCollision builds a ipam service release_tenant endpoint
 // collision error.
 func NewReleaseTenantCollision(body *ReleaseTenantCollisionResponseBody) *goa.ServiceError {
@@ -2456,6 +3268,21 @@ func NewReleaseSpaceInvalidInput(body *ReleaseSpaceInvalidInputResponseBody) *go
 	return v
 }
 
+// NewReleaseSpaceStale builds a ipam service release_space endpoint stale
+// error.
+func NewReleaseSpaceStale(body *ReleaseSpaceStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
 // NewReleaseSpaceCollision builds a ipam service release_space endpoint
 // collision error.
 func NewReleaseSpaceCollision(body *ReleaseSpaceCollisionResponseBody) *goa.ServiceError {
@@ -2531,6 +3358,20 @@ func NewUnmapSpaceResultOK(body *UnmapSpaceResponseBody) *ipam.UnmapSpaceResult 
 // NewUnmapSpaceInvalidInput builds a ipam service unmap_space endpoint
 // invalid_input error.
 func NewUnmapSpaceInvalidInput(body *UnmapSpaceInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUnmapSpaceStale builds a ipam service unmap_space endpoint stale error.
+func NewUnmapSpaceStale(body *UnmapSpaceStaleResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -2630,6 +3471,21 @@ func NewRemoveSourceResultOK(body *RemoveSourceResponseBody) *ipam.RemoveSourceR
 // NewRemoveSourceInvalidInput builds a ipam service remove_source endpoint
 // invalid_input error.
 func NewRemoveSourceInvalidInput(body *RemoveSourceInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewRemoveSourceStale builds a ipam service remove_source endpoint stale
+// error.
+func NewRemoveSourceStale(body *RemoveSourceStaleResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -2847,6 +3703,305 @@ func NewImportRegistryImportRefused(body *ImportRegistryImportRefusedResponseBod
 	return v
 }
 
+// NewUpdateSiteIDResultOK builds a "ipam" service "update_site_id" endpoint
+// result from a HTTP "OK" response.
+func NewUpdateSiteIDResultOK(body *UpdateSiteIDResponseBody) *ipam.UpdateSiteIDResult {
+	v := &ipam.UpdateSiteIDResult{
+		ID:          *body.ID,
+		Site:        *body.Site,
+		Changed:     *body.Changed,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+
+	return v
+}
+
+// NewUpdateSiteIDInvalidInput builds a ipam service update_site_id endpoint
+// invalid_input error.
+func NewUpdateSiteIDInvalidInput(body *UpdateSiteIDInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateSiteIDCollision builds a ipam service update_site_id endpoint
+// collision error.
+func NewUpdateSiteIDCollision(body *UpdateSiteIDCollisionResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateSiteIDStale builds a ipam service update_site_id endpoint stale
+// error.
+func NewUpdateSiteIDStale(body *UpdateSiteIDStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateSubnetPoolResultOK builds a "ipam" service "update_subnet_pool"
+// endpoint result from a HTTP "OK" response.
+func NewUpdateSubnetPoolResultOK(body *UpdateSubnetPoolResponseBody) *ipam.UpdateSubnetPoolResult {
+	v := &ipam.UpdateSubnetPoolResult{
+		CIDR:        *body.CIDR,
+		Site:        *body.Site,
+		Changed:     *body.Changed,
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Usage:       body.Usage,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+	if body.Mappings != nil {
+		v.Mappings = make([]*ipam.ViaMapping, len(body.Mappings))
+		for i, val := range body.Mappings {
+			if val == nil {
+				v.Mappings[i] = nil
+				continue
+			}
+			v.Mappings[i] = unmarshalViaMappingToIpamViaMapping(val)
+		}
+	}
+
+	return v
+}
+
+// NewUpdateSubnetPoolInvalidInput builds a ipam service update_subnet_pool
+// endpoint invalid_input error.
+func NewUpdateSubnetPoolInvalidInput(body *UpdateSubnetPoolInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateSubnetPoolStale builds a ipam service update_subnet_pool endpoint
+// stale error.
+func NewUpdateSubnetPoolStale(body *UpdateSubnetPoolStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateServiceAddressResultOK builds a "ipam" service
+// "update_service_address" endpoint result from a HTTP "OK" response.
+func NewUpdateServiceAddressResultOK(body *UpdateServiceAddressResponseBody) *ipam.UpdateServiceAddressResult {
+	v := &ipam.UpdateServiceAddressResult{
+		Address:     *body.Address,
+		Service:     *body.Service,
+		Changed:     *body.Changed,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+
+	return v
+}
+
+// NewUpdateServiceAddressInvalidInput builds a ipam service
+// update_service_address endpoint invalid_input error.
+func NewUpdateServiceAddressInvalidInput(body *UpdateServiceAddressInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateServiceAddressStale builds a ipam service update_service_address
+// endpoint stale error.
+func NewUpdateServiceAddressStale(body *UpdateServiceAddressStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateUDPPortResultOK builds a "ipam" service "update_udp_port" endpoint
+// result from a HTTP "OK" response.
+func NewUpdateUDPPortResultOK(body *UpdateUDPPortResponseBody) *ipam.UpdateUDPPortResult {
+	v := &ipam.UpdateUDPPortResult{
+		Site:    *body.Site,
+		Port:    *body.Port,
+		Device:  *body.Device,
+		Changed: *body.Changed,
+	}
+
+	return v
+}
+
+// NewUpdateUDPPortInvalidInput builds a ipam service update_udp_port endpoint
+// invalid_input error.
+func NewUpdateUDPPortInvalidInput(body *UpdateUDPPortInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateUDPPortStale builds a ipam service update_udp_port endpoint stale
+// error.
+func NewUpdateUDPPortStale(body *UpdateUDPPortStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateTenantResultOK builds a "ipam" service "update_tenant" endpoint
+// result from a HTTP "OK" response.
+func NewUpdateTenantResultOK(body *UpdateTenantResponseBody) *ipam.UpdateTenantResult {
+	v := &ipam.UpdateTenantResult{
+		Name:        *body.Name,
+		Changed:     *body.Changed,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+
+	return v
+}
+
+// NewUpdateTenantInvalidInput builds a ipam service update_tenant endpoint
+// invalid_input error.
+func NewUpdateTenantInvalidInput(body *UpdateTenantInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateTenantStale builds a ipam service update_tenant endpoint stale
+// error.
+func NewUpdateTenantStale(body *UpdateTenantStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateSpaceResultOK builds a "ipam" service "update_space" endpoint
+// result from a HTTP "OK" response.
+func NewUpdateSpaceResultOK(body *UpdateSpaceResponseBody) *ipam.UpdateSpaceResult {
+	v := &ipam.UpdateSpaceResult{
+		Tenant:      body.Tenant,
+		Space:       *body.Space,
+		Changed:     *body.Changed,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+	}
+
+	return v
+}
+
+// NewUpdateSpaceInvalidInput builds a ipam service update_space endpoint
+// invalid_input error.
+func NewUpdateSpaceInvalidInput(body *UpdateSpaceInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewUpdateSpaceStale builds a ipam service update_space endpoint stale error.
+func NewUpdateSpaceStale(body *UpdateSpaceStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
 // NewListSiteIdsSiteIDReservationOK builds a "ipam" service "list_site_ids"
 // endpoint result from a HTTP "OK" response.
 func NewListSiteIdsSiteIDReservationOK(body []*SiteIDReservation) []*ipam.SiteIDReservation {
@@ -2922,6 +4077,21 @@ func NewReleaseSiteIDResultOK(body *ReleaseSiteIDResponseBody) *ipam.ReleaseSite
 // NewReleaseSiteIDInvalidInput builds a ipam service release_site_id endpoint
 // invalid_input error.
 func NewReleaseSiteIDInvalidInput(body *ReleaseSiteIDInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewReleaseSiteIDStale builds a ipam service release_site_id endpoint stale
+// error.
+func NewReleaseSiteIDStale(body *ReleaseSiteIDStaleResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -3155,6 +4325,21 @@ func NewReleaseSubnetPoolInvalidInput(body *ReleaseSubnetPoolInvalidInputRespons
 	return v
 }
 
+// NewReleaseSubnetPoolStale builds a ipam service release_subnet_pool endpoint
+// stale error.
+func NewReleaseSubnetPoolStale(body *ReleaseSubnetPoolStaleResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
 // NewListServiceAddressesServiceAddressReservationOK builds a "ipam" service
 // "list_service_addresses" endpoint result from a HTTP "OK" response.
 func NewListServiceAddressesServiceAddressReservationOK(body []*ServiceAddressReservation) []*ipam.ServiceAddressReservation {
@@ -3230,6 +4415,21 @@ func NewReleaseServiceAddressResultOK(body *ReleaseServiceAddressResponseBody) *
 // NewReleaseServiceAddressInvalidInput builds a ipam service
 // release_service_address endpoint invalid_input error.
 func NewReleaseServiceAddressInvalidInput(body *ReleaseServiceAddressInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewReleaseServiceAddressStale builds a ipam service release_service_address
+// endpoint stale error.
+func NewReleaseServiceAddressStale(body *ReleaseServiceAddressStaleResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -3330,6 +4530,21 @@ func NewReleaseUDPPortResultOK(body *ReleaseUDPPortResponseBody) *ipam.ReleaseUD
 // NewReleaseUDPPortInvalidInput builds a ipam service release_udp_port
 // endpoint invalid_input error.
 func NewReleaseUDPPortInvalidInput(body *ReleaseUDPPortInvalidInputResponseBody) *goa.ServiceError {
+	v := &goa.ServiceError{
+		Name:      *body.Name,
+		ID:        *body.ID,
+		Message:   *body.Message,
+		Temporary: *body.Temporary,
+		Timeout:   *body.Timeout,
+		Fault:     *body.Fault,
+	}
+
+	return v
+}
+
+// NewReleaseUDPPortStale builds a ipam service release_udp_port endpoint stale
+// error.
+func NewReleaseUDPPortStale(body *ReleaseUDPPortStaleResponseBody) *goa.ServiceError {
 	v := &goa.ServiceError{
 		Name:      *body.Name,
 		ID:        *body.ID,
@@ -3627,6 +4842,115 @@ func ValidateImportRegistryResponseBody(body *ImportRegistryResponseBody) (err e
 		if !(*body.Refusal == "non_empty_target" || *body.Refusal == "conflict") {
 			err = goa.MergeErrors(err, goa.InvalidEnumValueError("body.refusal", *body.Refusal, []any{"non_empty_target", "conflict"}))
 		}
+	}
+	return
+}
+
+// ValidateUpdateSiteIDResponseBody runs the validations defined on
+// UpdateSiteIDResponseBody
+func ValidateUpdateSiteIDResponseBody(body *UpdateSiteIDResponseBody) (err error) {
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Site == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("site", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateUpdateSubnetPoolResponseBody runs the validations defined on
+// UpdateSubnetPoolResponseBody
+func ValidateUpdateSubnetPoolResponseBody(body *UpdateSubnetPoolResponseBody) (err error) {
+	if body.CIDR == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("cidr", "body"))
+	}
+	if body.Site == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("site", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	for _, e := range body.Mappings {
+		if e != nil {
+			if err2 := validateViaMapping(e, "body.mappings[*]"); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateUpdateServiceAddressResponseBody runs the validations defined on
+// UpdateServiceAddressResponseBody
+func ValidateUpdateServiceAddressResponseBody(body *UpdateServiceAddressResponseBody) (err error) {
+	if body.Address == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("address", "body"))
+	}
+	if body.Service == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("service", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateUpdateUDPPortResponseBody runs the validations defined on
+// UpdateUDPPortResponseBody
+func ValidateUpdateUDPPortResponseBody(body *UpdateUDPPortResponseBody) (err error) {
+	if body.Site == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("site", "body"))
+	}
+	if body.Port == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("port", "body"))
+	}
+	if body.Device == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("device", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	return
+}
+
+// ValidateUpdateTenantResponseBody runs the validations defined on
+// UpdateTenantResponseBody
+func ValidateUpdateTenantResponseBody(body *UpdateTenantResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+	}
+	return
+}
+
+// ValidateUpdateSpaceResponseBody runs the validations defined on
+// UpdateSpaceResponseBody
+func ValidateUpdateSpaceResponseBody(body *UpdateSpaceResponseBody) (err error) {
+	if body.Space == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("space", "body"))
+	}
+	if body.Changed == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("changed", "body"))
+	}
+	if body.ReservedAt != nil {
+		err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
 	}
 	return
 }
@@ -4002,6 +5326,30 @@ func ValidateReleaseTenantInvalidInputResponseBody(body *ReleaseTenantInvalidInp
 	return
 }
 
+// ValidateReleaseTenantStaleResponseBody runs the validations defined on
+// ReleaseTenantStaleResponseBody
+func ValidateReleaseTenantStaleResponseBody(body *ReleaseTenantStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
 // ValidateReleaseTenantCollisionResponseBody runs the validations defined on
 // ReleaseTenantCollisionResponseBody
 func ValidateReleaseTenantCollisionResponseBody(body *ReleaseTenantCollisionResponseBody) (err error) {
@@ -4122,6 +5470,30 @@ func ValidateReleaseSpaceInvalidInputResponseBody(body *ReleaseSpaceInvalidInput
 	return
 }
 
+// ValidateReleaseSpaceStaleResponseBody runs the validations defined on
+// ReleaseSpaceStaleResponseBody
+func ValidateReleaseSpaceStaleResponseBody(body *ReleaseSpaceStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
 // ValidateReleaseSpaceCollisionResponseBody runs the validations defined on
 // ReleaseSpaceCollisionResponseBody
 func ValidateReleaseSpaceCollisionResponseBody(body *ReleaseSpaceCollisionResponseBody) (err error) {
@@ -4218,6 +5590,30 @@ func ValidateUnmapSpaceInvalidInputResponseBody(body *UnmapSpaceInvalidInputResp
 	return
 }
 
+// ValidateUnmapSpaceStaleResponseBody runs the validations defined on
+// UnmapSpaceStaleResponseBody
+func ValidateUnmapSpaceStaleResponseBody(body *UnmapSpaceStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
 // ValidateListSourcesInvalidInputResponseBody runs the validations defined on
 // ListSourcesInvalidInputResponseBody
 func ValidateListSourcesInvalidInputResponseBody(body *ListSourcesInvalidInputResponseBody) (err error) {
@@ -4293,6 +5689,30 @@ func ValidateAddSourceCollisionResponseBody(body *AddSourceCollisionResponseBody
 // ValidateRemoveSourceInvalidInputResponseBody runs the validations defined on
 // RemoveSourceInvalidInputResponseBody
 func ValidateRemoveSourceInvalidInputResponseBody(body *RemoveSourceInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateRemoveSourceStaleResponseBody runs the validations defined on
+// RemoveSourceStaleResponseBody
+func ValidateRemoveSourceStaleResponseBody(body *RemoveSourceStaleResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}
@@ -4433,6 +5853,318 @@ func ValidateImportRegistryImportRefusedResponseBody(body *ImportRegistryImportR
 	return
 }
 
+// ValidateUpdateSiteIDInvalidInputResponseBody runs the validations defined on
+// UpdateSiteIDInvalidInputResponseBody
+func ValidateUpdateSiteIDInvalidInputResponseBody(body *UpdateSiteIDInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateSiteIDCollisionResponseBody runs the validations defined on
+// UpdateSiteIDCollisionResponseBody
+func ValidateUpdateSiteIDCollisionResponseBody(body *UpdateSiteIDCollisionResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateSiteIDStaleResponseBody runs the validations defined on
+// UpdateSiteIDStaleResponseBody
+func ValidateUpdateSiteIDStaleResponseBody(body *UpdateSiteIDStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateSubnetPoolInvalidInputResponseBody runs the validations
+// defined on UpdateSubnetPoolInvalidInputResponseBody
+func ValidateUpdateSubnetPoolInvalidInputResponseBody(body *UpdateSubnetPoolInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateSubnetPoolStaleResponseBody runs the validations defined on
+// UpdateSubnetPoolStaleResponseBody
+func ValidateUpdateSubnetPoolStaleResponseBody(body *UpdateSubnetPoolStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateServiceAddressInvalidInputResponseBody runs the validations
+// defined on UpdateServiceAddressInvalidInputResponseBody
+func ValidateUpdateServiceAddressInvalidInputResponseBody(body *UpdateServiceAddressInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateServiceAddressStaleResponseBody runs the validations defined
+// on UpdateServiceAddressStaleResponseBody
+func ValidateUpdateServiceAddressStaleResponseBody(body *UpdateServiceAddressStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateUDPPortInvalidInputResponseBody runs the validations defined
+// on UpdateUDPPortInvalidInputResponseBody
+func ValidateUpdateUDPPortInvalidInputResponseBody(body *UpdateUDPPortInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateUDPPortStaleResponseBody runs the validations defined on
+// UpdateUDPPortStaleResponseBody
+func ValidateUpdateUDPPortStaleResponseBody(body *UpdateUDPPortStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateTenantInvalidInputResponseBody runs the validations defined on
+// UpdateTenantInvalidInputResponseBody
+func ValidateUpdateTenantInvalidInputResponseBody(body *UpdateTenantInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateTenantStaleResponseBody runs the validations defined on
+// UpdateTenantStaleResponseBody
+func ValidateUpdateTenantStaleResponseBody(body *UpdateTenantStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateSpaceInvalidInputResponseBody runs the validations defined on
+// UpdateSpaceInvalidInputResponseBody
+func ValidateUpdateSpaceInvalidInputResponseBody(body *UpdateSpaceInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateUpdateSpaceStaleResponseBody runs the validations defined on
+// UpdateSpaceStaleResponseBody
+func ValidateUpdateSpaceStaleResponseBody(body *UpdateSpaceStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
 // ValidateReserveSiteIDInvalidInputResponseBody runs the validations defined
 // on ReserveSiteIDInvalidInputResponseBody
 func ValidateReserveSiteIDInvalidInputResponseBody(body *ReserveSiteIDInvalidInputResponseBody) (err error) {
@@ -4484,6 +6216,30 @@ func ValidateReserveSiteIDCollisionResponseBody(body *ReserveSiteIDCollisionResp
 // ValidateReleaseSiteIDInvalidInputResponseBody runs the validations defined
 // on ReleaseSiteIDInvalidInputResponseBody
 func ValidateReleaseSiteIDInvalidInputResponseBody(body *ReleaseSiteIDInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateReleaseSiteIDStaleResponseBody runs the validations defined on
+// ReleaseSiteIDStaleResponseBody
+func ValidateReleaseSiteIDStaleResponseBody(body *ReleaseSiteIDStaleResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}
@@ -4721,6 +6477,30 @@ func ValidateReleaseSubnetPoolInvalidInputResponseBody(body *ReleaseSubnetPoolIn
 	return
 }
 
+// ValidateReleaseSubnetPoolStaleResponseBody runs the validations defined on
+// ReleaseSubnetPoolStaleResponseBody
+func ValidateReleaseSubnetPoolStaleResponseBody(body *ReleaseSubnetPoolStaleResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
 // ValidateReserveServiceAddressInvalidInputResponseBody runs the validations
 // defined on ReserveServiceAddressInvalidInputResponseBody
 func ValidateReserveServiceAddressInvalidInputResponseBody(body *ReserveServiceAddressInvalidInputResponseBody) (err error) {
@@ -4772,6 +6552,30 @@ func ValidateReserveServiceAddressCollisionResponseBody(body *ReserveServiceAddr
 // ValidateReleaseServiceAddressInvalidInputResponseBody runs the validations
 // defined on ReleaseServiceAddressInvalidInputResponseBody
 func ValidateReleaseServiceAddressInvalidInputResponseBody(body *ReleaseServiceAddressInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateReleaseServiceAddressStaleResponseBody runs the validations defined
+// on ReleaseServiceAddressStaleResponseBody
+func ValidateReleaseServiceAddressStaleResponseBody(body *ReleaseServiceAddressStaleResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}
@@ -4868,6 +6672,30 @@ func ValidateReserveUDPPortCollisionResponseBody(body *ReserveUDPPortCollisionRe
 // ValidateReleaseUDPPortInvalidInputResponseBody runs the validations defined
 // on ReleaseUDPPortInvalidInputResponseBody
 func ValidateReleaseUDPPortInvalidInputResponseBody(body *ReleaseUDPPortInvalidInputResponseBody) (err error) {
+	if body.Name == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
+	}
+	if body.ID == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("id", "body"))
+	}
+	if body.Message == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("message", "body"))
+	}
+	if body.Temporary == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("temporary", "body"))
+	}
+	if body.Timeout == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("timeout", "body"))
+	}
+	if body.Fault == nil {
+		err = goa.MergeErrors(err, goa.MissingFieldError("fault", "body"))
+	}
+	return
+}
+
+// ValidateReleaseUDPPortStaleResponseBody runs the validations defined on
+// ReleaseUDPPortStaleResponseBody
+func ValidateReleaseUDPPortStaleResponseBody(body *ReleaseUDPPortStaleResponseBody) (err error) {
 	if body.Name == nil {
 		err = goa.MergeErrors(err, goa.MissingFieldError("name", "body"))
 	}

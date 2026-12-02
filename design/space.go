@@ -117,6 +117,7 @@ func tenantMethods() {
 		Payload(func() {
 			tailnetAttribute()
 			Attribute("name", String, "Tenant to remove.")
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "name")
 		})
@@ -131,13 +132,16 @@ func tenantMethods() {
 		Error("invalid_input", func() {
 			Description("name is invalid.")
 		})
+		staleError()
 		HTTP(func() {
 			// name is a query parameter because an invalid one may contain a slash.
 			DELETE("/tailnet/{tailnet}/ipam/tenants")
 			Param("name")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 			Response("collision", StatusConflict)
 		})
 	})
@@ -197,6 +201,7 @@ func spaceMethods() {
 			tailnetAttribute()
 			tenantAttribute()
 			Attribute("space", String, "Address space to remove.")
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "space")
 		})
@@ -211,13 +216,16 @@ func spaceMethods() {
 		Error("invalid_input", func() {
 			Description("The tenant does not exist or the space name is invalid.")
 		})
+		staleError()
 		HTTP(func() {
 			DELETE("/tailnet/{tailnet}/ipam/spaces")
 			Param("tenant")
 			Param("space")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 			Response("collision", StatusConflict)
 		})
 	})
@@ -272,6 +280,7 @@ func unmapSpaceMethod() {
 			Attribute("site_id", String, "Decimal site ID, or a 4via6 prefix that encodes one.", func() {
 				Meta("struct:field:name", "SiteID")
 			})
+			ifMatchAttribute()
 			dryRunAttribute()
 			Required("tailnet", "space", "site_id")
 		})
@@ -284,6 +293,7 @@ func unmapSpaceMethod() {
 		Error("invalid_input", func() {
 			Description("The tenant or space does not exist, or the site ID is invalid.")
 		})
+		staleError()
 		HTTP(func() {
 			// site_id is a query parameter because a via prefix contains a slash.
 			DELETE("/tailnet/{tailnet}/ipam/spaces/mappings")
@@ -291,8 +301,10 @@ func unmapSpaceMethod() {
 			Param("space")
 			Param("site_id")
 			Param("dry_run")
+			Param("if_match")
 			Response(StatusOK)
 			Response("invalid_input", StatusBadRequest)
+			Response("stale", StatusPreconditionFailed)
 		})
 	})
 }

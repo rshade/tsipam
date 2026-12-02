@@ -207,7 +207,7 @@ func BuildReserveTenantPayload(ipamReserveTenantBody *string, ipamReserveTenantT
 
 // BuildReleaseTenantPayload builds the payload for the ipam release_tenant
 // endpoint from CLI flags.
-func BuildReleaseTenantPayload(ipamReleaseTenantTailnet *string, ipamReleaseTenantName *string, ipamReleaseTenantDryRun string) (*ipam.ReleaseTenantPayload, error) {
+func BuildReleaseTenantPayload(ipamReleaseTenantTailnet *string, ipamReleaseTenantName *string, ipamReleaseTenantDryRun string, ipamReleaseTenantIfMatch *string) (*ipam.ReleaseTenantPayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -230,10 +230,17 @@ func BuildReleaseTenantPayload(ipamReleaseTenantTailnet *string, ipamReleaseTena
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamReleaseTenantIfMatch != nil {
+			ifMatch = ipamReleaseTenantIfMatch
+		}
+	}
 	v := &ipam.ReleaseTenantPayload{}
 	v.Tailnet = tailnet
 	v.Name = name
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -310,7 +317,7 @@ func BuildReserveSpacePayload(ipamReserveSpaceBody *string, ipamReserveSpaceTail
 
 // BuildReleaseSpacePayload builds the payload for the ipam release_space
 // endpoint from CLI flags.
-func BuildReleaseSpacePayload(ipamReleaseSpaceTailnet *string, ipamReleaseSpaceTenant *string, ipamReleaseSpaceSpace *string, ipamReleaseSpaceDryRun string) (*ipam.ReleaseSpacePayload, error) {
+func BuildReleaseSpacePayload(ipamReleaseSpaceTailnet *string, ipamReleaseSpaceTenant *string, ipamReleaseSpaceSpace *string, ipamReleaseSpaceDryRun string, ipamReleaseSpaceIfMatch *string) (*ipam.ReleaseSpacePayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -339,11 +346,18 @@ func BuildReleaseSpacePayload(ipamReleaseSpaceTailnet *string, ipamReleaseSpaceT
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamReleaseSpaceIfMatch != nil {
+			ifMatch = ipamReleaseSpaceIfMatch
+		}
+	}
 	v := &ipam.ReleaseSpacePayload{}
 	v.Tailnet = tailnet
 	v.Tenant = tenant
 	v.Space = space
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -389,7 +403,7 @@ func BuildMapSpacePayload(ipamMapSpaceBody *string, ipamMapSpaceTailnet *string)
 
 // BuildUnmapSpacePayload builds the payload for the ipam unmap_space endpoint
 // from CLI flags.
-func BuildUnmapSpacePayload(ipamUnmapSpaceTailnet *string, ipamUnmapSpaceTenant *string, ipamUnmapSpaceSpace *string, ipamUnmapSpaceSiteID *string, ipamUnmapSpaceDryRun string) (*ipam.UnmapSpacePayload, error) {
+func BuildUnmapSpacePayload(ipamUnmapSpaceTailnet *string, ipamUnmapSpaceTenant *string, ipamUnmapSpaceSpace *string, ipamUnmapSpaceSiteID *string, ipamUnmapSpaceDryRun string, ipamUnmapSpaceIfMatch *string) (*ipam.UnmapSpacePayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -425,12 +439,19 @@ func BuildUnmapSpacePayload(ipamUnmapSpaceTailnet *string, ipamUnmapSpaceTenant 
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamUnmapSpaceIfMatch != nil {
+			ifMatch = ipamUnmapSpaceIfMatch
+		}
+	}
 	v := &ipam.UnmapSpacePayload{}
 	v.Tailnet = tailnet
 	v.Tenant = tenant
 	v.Space = space
 	v.SiteID = siteID
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -521,7 +542,7 @@ func BuildAddSourcePayload(ipamAddSourceBody *string, ipamAddSourceTailnet *stri
 
 // BuildRemoveSourcePayload builds the payload for the ipam remove_source
 // endpoint from CLI flags.
-func BuildRemoveSourcePayload(ipamRemoveSourceTailnet *string, ipamRemoveSourceSpace *string, ipamRemoveSourceName *string, ipamRemoveSourceTenant *string, ipamRemoveSourceDryRun string) (*ipam.RemoveSourcePayload, error) {
+func BuildRemoveSourcePayload(ipamRemoveSourceTailnet *string, ipamRemoveSourceSpace *string, ipamRemoveSourceName *string, ipamRemoveSourceTenant *string, ipamRemoveSourceDryRun string, ipamRemoveSourceIfMatch *string) (*ipam.RemoveSourcePayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -557,12 +578,19 @@ func BuildRemoveSourcePayload(ipamRemoveSourceTailnet *string, ipamRemoveSourceS
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamRemoveSourceIfMatch != nil {
+			ifMatch = ipamRemoveSourceIfMatch
+		}
+	}
 	v := &ipam.RemoveSourcePayload{}
 	v.Tailnet = tailnet
 	v.Space = space
 	v.Name = name
 	v.Tenant = tenant
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -670,6 +698,322 @@ func BuildImportRegistryPayload(ipamImportRegistryBody *string, ipamImportRegist
 	return v, nil
 }
 
+// BuildUpdateSiteIDPayload builds the payload for the ipam update_site_id
+// endpoint from CLI flags.
+func BuildUpdateSiteIDPayload(ipamUpdateSiteIDBody *string, ipamUpdateSiteIDTailnet *string, ipamUpdateSiteIDID *string) (*ipam.UpdateSiteIDPayload, error) {
+	var err error
+	var body UpdateSiteIDRequestBody
+	{
+		if ipamUpdateSiteIDBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamUpdateSiteIDBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"clear\": [\n         \"Consequatur sapiente excepturi.\",\n         \"Hic atque sit.\"\n      ],\n      \"description\": \"Suscipit iusto quasi.\",\n      \"dry_run\": false,\n      \"if_match\": \"Est placeat eius suscipit molestiae esse voluptates.\",\n      \"new_site\": \"Omnis illum.\",\n      \"owner\": \"Quas officiis eaque eveniet nobis.\",\n      \"reserved_at\": \"1976-06-24T08:37:10Z\",\n      \"ticket\": \"Deleniti voluptatem quibusdam nisi nostrum.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamUpdateSiteIDTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUpdateSiteIDTailnet
+	}
+	var id string
+	{
+		if ipamUpdateSiteIDID == nil {
+			return nil, fmt.Errorf("missing required flag --id")
+		}
+		id = *ipamUpdateSiteIDID
+	}
+	v := &ipam.UpdateSiteIDPayload{
+		NewSite:     body.NewSite,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+		IfMatch:     body.IfMatch,
+		DryRun:      body.DryRun,
+	}
+	if body.Clear != nil {
+		v.Clear = make([]string, len(body.Clear))
+		for i, val := range body.Clear {
+			v.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+	v.ID = id
+
+	return v, nil
+}
+
+// BuildUpdateSubnetPoolPayload builds the payload for the ipam
+// update_subnet_pool endpoint from CLI flags.
+func BuildUpdateSubnetPoolPayload(ipamUpdateSubnetPoolBody *string, ipamUpdateSubnetPoolTailnet *string) (*ipam.UpdateSubnetPoolPayload, error) {
+	var err error
+	var body UpdateSubnetPoolRequestBody
+	{
+		if ipamUpdateSubnetPoolBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamUpdateSubnetPoolBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"cidr\": \"Quaerat ut.\",\n      \"clear\": [\n         \"Voluptas error.\",\n         \"Laborum qui earum dolorem officia.\"\n      ],\n      \"description\": \"Expedita error a cum velit necessitatibus consequatur.\",\n      \"dry_run\": false,\n      \"if_match\": \"Inventore dolores.\",\n      \"owner\": \"Voluptas placeat animi.\",\n      \"reserved_at\": \"1988-03-04T12:01:02Z\",\n      \"space\": \"Iusto reiciendis sunt exercitationem.\",\n      \"tenant\": \"Sequi reiciendis.\",\n      \"usage\": \"Sunt molestiae.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamUpdateSubnetPoolTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUpdateSubnetPoolTailnet
+	}
+	v := &ipam.UpdateSubnetPoolPayload{
+		CIDR:        body.CIDR,
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Usage:       body.Usage,
+		Owner:       body.Owner,
+		Description: body.Description,
+		ReservedAt:  body.ReservedAt,
+		IfMatch:     body.IfMatch,
+		DryRun:      body.DryRun,
+	}
+	if body.Clear != nil {
+		v.Clear = make([]string, len(body.Clear))
+		for i, val := range body.Clear {
+			v.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildUpdateServiceAddressPayload builds the payload for the ipam
+// update_service_address endpoint from CLI flags.
+func BuildUpdateServiceAddressPayload(ipamUpdateServiceAddressBody *string, ipamUpdateServiceAddressTailnet *string) (*ipam.UpdateServiceAddressPayload, error) {
+	var err error
+	var body UpdateServiceAddressRequestBody
+	{
+		if ipamUpdateServiceAddressBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamUpdateServiceAddressBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"address\": \"Eum est et vel autem excepturi.\",\n      \"clear\": [\n         \"Rerum accusantium magnam error et qui.\",\n         \"Minima dolorem.\"\n      ],\n      \"description\": \"Aspernatur a.\",\n      \"dry_run\": true,\n      \"if_match\": \"Consequatur et.\",\n      \"new_service\": \"Sed minus architecto vel perspiciatis.\",\n      \"owner\": \"Fuga distinctio.\",\n      \"reserved_at\": \"1982-04-03T20:17:11Z\",\n      \"ticket\": \"Quia iste praesentium pariatur.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamUpdateServiceAddressTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUpdateServiceAddressTailnet
+	}
+	v := &ipam.UpdateServiceAddressPayload{
+		Address:     body.Address,
+		NewService:  body.NewService,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+		IfMatch:     body.IfMatch,
+		DryRun:      body.DryRun,
+	}
+	if body.Clear != nil {
+		v.Clear = make([]string, len(body.Clear))
+		for i, val := range body.Clear {
+			v.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildUpdateUDPPortPayload builds the payload for the ipam update_udp_port
+// endpoint from CLI flags.
+func BuildUpdateUDPPortPayload(ipamUpdateUDPPortBody *string, ipamUpdateUDPPortTailnet *string) (*ipam.UpdateUDPPortPayload, error) {
+	var err error
+	var body UpdateUDPPortRequestBody
+	{
+		if ipamUpdateUDPPortBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamUpdateUDPPortBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"dry_run\": true,\n      \"if_match\": \"Qui aliquid inventore nihil hic.\",\n      \"new_device\": \"Corporis quis et praesentium impedit et quos.\",\n      \"port\": \"Alias odio.\",\n      \"site\": \"Ut commodi temporibus.\"\n   }'")
+		}
+	}
+	var tailnet string
+	{
+		if ipamUpdateUDPPortTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUpdateUDPPortTailnet
+	}
+	v := &ipam.UpdateUDPPortPayload{
+		Site:      body.Site,
+		Port:      body.Port,
+		NewDevice: body.NewDevice,
+		IfMatch:   body.IfMatch,
+		DryRun:    body.DryRun,
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildUpdateTenantPayload builds the payload for the ipam update_tenant
+// endpoint from CLI flags.
+func BuildUpdateTenantPayload(ipamUpdateTenantBody *string, ipamUpdateTenantTailnet *string) (*ipam.UpdateTenantPayload, error) {
+	var err error
+	var body UpdateTenantRequestBody
+	{
+		if ipamUpdateTenantBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamUpdateTenantBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"clear\": [\n         \"Consequuntur id dolores laborum impedit.\",\n         \"Suscipit aliquam nesciunt excepturi.\",\n         \"Corporis itaque eaque.\",\n         \"Est eos eum autem iste deleniti.\"\n      ],\n      \"description\": \"Non a.\",\n      \"dry_run\": true,\n      \"if_match\": \"Repellat facilis perspiciatis.\",\n      \"name\": \"Ad ut nisi quam cumque ipsa omnis.\",\n      \"owner\": \"Aliquid quo similique dolore perspiciatis occaecati voluptatem.\",\n      \"reserved_at\": \"1980-12-06T07:55:48Z\",\n      \"ticket\": \"Eos soluta quia minima harum.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamUpdateTenantTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUpdateTenantTailnet
+	}
+	v := &ipam.UpdateTenantPayload{
+		Name:        body.Name,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+		IfMatch:     body.IfMatch,
+		DryRun:      body.DryRun,
+	}
+	if body.Clear != nil {
+		v.Clear = make([]string, len(body.Clear))
+		for i, val := range body.Clear {
+			v.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildUpdateSpacePayload builds the payload for the ipam update_space
+// endpoint from CLI flags.
+func BuildUpdateSpacePayload(ipamUpdateSpaceBody *string, ipamUpdateSpaceTailnet *string) (*ipam.UpdateSpacePayload, error) {
+	var err error
+	var body UpdateSpaceRequestBody
+	{
+		if ipamUpdateSpaceBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamUpdateSpaceBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"clear\": [\n         \"Debitis est eos animi cupiditate tempora eum.\",\n         \"Recusandae ipsa et reiciendis fuga est.\",\n         \"Ea sed.\"\n      ],\n      \"description\": \"Magni suscipit vel inventore aliquid.\",\n      \"dry_run\": false,\n      \"if_match\": \"Ipsa velit.\",\n      \"owner\": \"Sint vel ipsam laudantium ad libero veritatis.\",\n      \"reserved_at\": \"2012-10-11T15:11:03Z\",\n      \"space\": \"Blanditiis temporibus tempore est.\",\n      \"tenant\": \"Harum enim voluptatem eius voluptas voluptatibus pariatur.\",\n      \"ticket\": \"Autem nihil.\"\n   }'")
+		}
+		if body.ReservedAt != nil {
+			err = goa.MergeErrors(err, goa.ValidateFormat("body.reserved_at", *body.ReservedAt, goa.FormatDateTime))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamUpdateSpaceTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamUpdateSpaceTailnet
+	}
+	v := &ipam.UpdateSpacePayload{
+		Tenant:      body.Tenant,
+		Space:       body.Space,
+		Owner:       body.Owner,
+		Description: body.Description,
+		Ticket:      body.Ticket,
+		ReservedAt:  body.ReservedAt,
+		IfMatch:     body.IfMatch,
+		DryRun:      body.DryRun,
+	}
+	if body.Clear != nil {
+		v.Clear = make([]string, len(body.Clear))
+		for i, val := range body.Clear {
+			v.Clear[i] = val
+		}
+	}
+	{
+		var zero bool
+		if v.DryRun == zero {
+			v.DryRun = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
 // BuildListSiteIdsPayload builds the payload for the ipam list_site_ids
 // endpoint from CLI flags.
 func BuildListSiteIdsPayload(ipamListSiteIdsTailnet *string) (*ipam.ListSiteIdsPayload, error) {
@@ -735,7 +1079,7 @@ func BuildReserveSiteIDPayload(ipamReserveSiteIDBody *string, ipamReserveSiteIDT
 
 // BuildReleaseSiteIDPayload builds the payload for the ipam release_site_id
 // endpoint from CLI flags.
-func BuildReleaseSiteIDPayload(ipamReleaseSiteIDTailnet *string, ipamReleaseSiteIDID *string, ipamReleaseSiteIDDryRun string) (*ipam.ReleaseSiteIDPayload, error) {
+func BuildReleaseSiteIDPayload(ipamReleaseSiteIDTailnet *string, ipamReleaseSiteIDID *string, ipamReleaseSiteIDDryRun string, ipamReleaseSiteIDIfMatch *string) (*ipam.ReleaseSiteIDPayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -758,10 +1102,17 @@ func BuildReleaseSiteIDPayload(ipamReleaseSiteIDTailnet *string, ipamReleaseSite
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamReleaseSiteIDIfMatch != nil {
+			ifMatch = ipamReleaseSiteIDIfMatch
+		}
+	}
 	v := &ipam.ReleaseSiteIDPayload{}
 	v.Tailnet = tailnet
 	v.ID = id
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -912,7 +1263,7 @@ func BuildAllocateSubnetPoolPayload(ipamAllocateSubnetPoolBody *string, ipamAllo
 
 // BuildReleaseSubnetPoolPayload builds the payload for the ipam
 // release_subnet_pool endpoint from CLI flags.
-func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamReleaseSubnetPoolCidr *string, ipamReleaseSubnetPoolTenant *string, ipamReleaseSubnetPoolSpace *string, ipamReleaseSubnetPoolDryRun string) (*ipam.ReleaseSubnetPoolPayload, error) {
+func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamReleaseSubnetPoolCidr *string, ipamReleaseSubnetPoolTenant *string, ipamReleaseSubnetPoolSpace *string, ipamReleaseSubnetPoolDryRun string, ipamReleaseSubnetPoolIfMatch *string) (*ipam.ReleaseSubnetPoolPayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -947,12 +1298,19 @@ func BuildReleaseSubnetPoolPayload(ipamReleaseSubnetPoolTailnet *string, ipamRel
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamReleaseSubnetPoolIfMatch != nil {
+			ifMatch = ipamReleaseSubnetPoolIfMatch
+		}
+	}
 	v := &ipam.ReleaseSubnetPoolPayload{}
 	v.Tailnet = tailnet
 	v.CIDR = cidr
 	v.Tenant = tenant
 	v.Space = space
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -1022,7 +1380,7 @@ func BuildReserveServiceAddressPayload(ipamReserveServiceAddressBody *string, ip
 
 // BuildReleaseServiceAddressPayload builds the payload for the ipam
 // release_service_address endpoint from CLI flags.
-func BuildReleaseServiceAddressPayload(ipamReleaseServiceAddressTailnet *string, ipamReleaseServiceAddressAddress *string, ipamReleaseServiceAddressDryRun string) (*ipam.ReleaseServiceAddressPayload, error) {
+func BuildReleaseServiceAddressPayload(ipamReleaseServiceAddressTailnet *string, ipamReleaseServiceAddressAddress *string, ipamReleaseServiceAddressDryRun string, ipamReleaseServiceAddressIfMatch *string) (*ipam.ReleaseServiceAddressPayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -1045,10 +1403,17 @@ func BuildReleaseServiceAddressPayload(ipamReleaseServiceAddressTailnet *string,
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamReleaseServiceAddressIfMatch != nil {
+			ifMatch = ipamReleaseServiceAddressIfMatch
+		}
+	}
 	v := &ipam.ReleaseServiceAddressPayload{}
 	v.Tailnet = tailnet
 	v.Address = address
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }
@@ -1116,7 +1481,7 @@ func BuildReserveUDPPortPayload(ipamReserveUDPPortBody *string, ipamReserveUDPPo
 
 // BuildReleaseUDPPortPayload builds the payload for the ipam release_udp_port
 // endpoint from CLI flags.
-func BuildReleaseUDPPortPayload(ipamReleaseUDPPortTailnet *string, ipamReleaseUDPPortSite *string, ipamReleaseUDPPortPort *string, ipamReleaseUDPPortDryRun string) (*ipam.ReleaseUDPPortPayload, error) {
+func BuildReleaseUDPPortPayload(ipamReleaseUDPPortTailnet *string, ipamReleaseUDPPortSite *string, ipamReleaseUDPPortPort *string, ipamReleaseUDPPortDryRun string, ipamReleaseUDPPortIfMatch *string) (*ipam.ReleaseUDPPortPayload, error) {
 	var err error
 	var tailnet string
 	{
@@ -1146,11 +1511,18 @@ func BuildReleaseUDPPortPayload(ipamReleaseUDPPortTailnet *string, ipamReleaseUD
 			return nil, fmt.Errorf("invalid value for dryRun, must be BOOL")
 		}
 	}
+	var ifMatch *string
+	{
+		if ipamReleaseUDPPortIfMatch != nil {
+			ifMatch = ipamReleaseUDPPortIfMatch
+		}
+	}
 	v := &ipam.ReleaseUDPPortPayload{}
 	v.Tailnet = tailnet
 	v.Site = site
 	v.Port = port
 	v.DryRun = dryRun
+	v.IfMatch = ifMatch
 
 	return v, nil
 }

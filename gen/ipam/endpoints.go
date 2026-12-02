@@ -32,6 +32,12 @@ type Endpoints struct {
 	ListSpaceObservations goa.Endpoint
 	ExportRegistry        goa.Endpoint
 	ImportRegistry        goa.Endpoint
+	UpdateSiteID          goa.Endpoint
+	UpdateSubnetPool      goa.Endpoint
+	UpdateServiceAddress  goa.Endpoint
+	UpdateUDPPort         goa.Endpoint
+	UpdateTenant          goa.Endpoint
+	UpdateSpace           goa.Endpoint
 	ListSiteIds           goa.Endpoint
 	ReserveSiteID         goa.Endpoint
 	ReleaseSiteID         goa.Endpoint
@@ -67,6 +73,12 @@ func NewEndpoints(s Service) *Endpoints {
 		ListSpaceObservations: NewListSpaceObservationsEndpoint(s),
 		ExportRegistry:        NewExportRegistryEndpoint(s),
 		ImportRegistry:        NewImportRegistryEndpoint(s),
+		UpdateSiteID:          NewUpdateSiteIDEndpoint(s),
+		UpdateSubnetPool:      NewUpdateSubnetPoolEndpoint(s),
+		UpdateServiceAddress:  NewUpdateServiceAddressEndpoint(s),
+		UpdateUDPPort:         NewUpdateUDPPortEndpoint(s),
+		UpdateTenant:          NewUpdateTenantEndpoint(s),
+		UpdateSpace:           NewUpdateSpaceEndpoint(s),
 		ListSiteIds:           NewListSiteIdsEndpoint(s),
 		ReserveSiteID:         NewReserveSiteIDEndpoint(s),
 		ReleaseSiteID:         NewReleaseSiteIDEndpoint(s),
@@ -102,6 +114,12 @@ func (e *Endpoints) Use(m func(goa.Endpoint) goa.Endpoint) {
 	e.ListSpaceObservations = m(e.ListSpaceObservations)
 	e.ExportRegistry = m(e.ExportRegistry)
 	e.ImportRegistry = m(e.ImportRegistry)
+	e.UpdateSiteID = m(e.UpdateSiteID)
+	e.UpdateSubnetPool = m(e.UpdateSubnetPool)
+	e.UpdateServiceAddress = m(e.UpdateServiceAddress)
+	e.UpdateUDPPort = m(e.UpdateUDPPort)
+	e.UpdateTenant = m(e.UpdateTenant)
+	e.UpdateSpace = m(e.UpdateSpace)
 	e.ListSiteIds = m(e.ListSiteIds)
 	e.ReserveSiteID = m(e.ReserveSiteID)
 	e.ReleaseSiteID = m(e.ReleaseSiteID)
@@ -267,6 +285,60 @@ func NewImportRegistryEndpoint(s Service) goa.Endpoint {
 	return func(ctx context.Context, req any) (any, error) {
 		p := req.(*ImportRegistryPayload)
 		return s.ImportRegistry(ctx, p)
+	}
+}
+
+// NewUpdateSiteIDEndpoint returns an endpoint function that calls the method
+// "update_site_id" of service "ipam".
+func NewUpdateSiteIDEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateSiteIDPayload)
+		return s.UpdateSiteID(ctx, p)
+	}
+}
+
+// NewUpdateSubnetPoolEndpoint returns an endpoint function that calls the
+// method "update_subnet_pool" of service "ipam".
+func NewUpdateSubnetPoolEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateSubnetPoolPayload)
+		return s.UpdateSubnetPool(ctx, p)
+	}
+}
+
+// NewUpdateServiceAddressEndpoint returns an endpoint function that calls the
+// method "update_service_address" of service "ipam".
+func NewUpdateServiceAddressEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateServiceAddressPayload)
+		return s.UpdateServiceAddress(ctx, p)
+	}
+}
+
+// NewUpdateUDPPortEndpoint returns an endpoint function that calls the method
+// "update_udp_port" of service "ipam".
+func NewUpdateUDPPortEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateUDPPortPayload)
+		return s.UpdateUDPPort(ctx, p)
+	}
+}
+
+// NewUpdateTenantEndpoint returns an endpoint function that calls the method
+// "update_tenant" of service "ipam".
+func NewUpdateTenantEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateTenantPayload)
+		return s.UpdateTenant(ctx, p)
+	}
+}
+
+// NewUpdateSpaceEndpoint returns an endpoint function that calls the method
+// "update_space" of service "ipam".
+func NewUpdateSpaceEndpoint(s Service) goa.Endpoint {
+	return func(ctx context.Context, req any) (any, error) {
+		p := req.(*UpdateSpacePayload)
+		return s.UpdateSpace(ctx, p)
 	}
 }
 
