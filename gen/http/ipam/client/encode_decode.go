@@ -1855,6 +1855,206 @@ func DecodeListSpaceObservationsResponse(decoder func(*http.Response) goahttp.De
 	}
 }
 
+// BuildExportRegistryRequest instantiates a HTTP request object with method
+// and path set to call the "ipam" service "export_registry" endpoint
+func (c *Client) BuildExportRegistryRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ExportRegistryPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "export_registry", "*ipam.ExportRegistryPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/export", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ExportRegistryIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("GET", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "export_registry", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// DecodeExportRegistryResponse returns a decoder for responses returned by the
+// ipam export_registry endpoint. restoreBody controls whether the response
+// body should be restored after having been read.
+func DecodeExportRegistryResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "export_registry", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "export_registry", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ExportRegistryResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "export_registry", err)
+			}
+			err = ValidateExportRegistryResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "export_registry", err)
+			}
+			res := NewExportRegistryRegistryContentsOK(&body)
+			return res, nil
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "export_registry", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "export_registry", resp.StatusCode, string(body))
+		}
+	}
+}
+
+// BuildImportRegistryRequest instantiates a HTTP request object with method
+// and path set to call the "ipam" service "import_registry" endpoint
+func (c *Client) BuildImportRegistryRequest(ctx context.Context, v any) (*http.Request, error) {
+	var (
+		tailnet string
+	)
+	{
+		p, ok := v.(*ipam.ImportRegistryPayload)
+		if !ok {
+			return nil, goahttp.ErrInvalidType("ipam", "import_registry", "*ipam.ImportRegistryPayload", v)
+		}
+		tailnet = p.Tailnet
+	}
+
+	rawPath := fmt.Sprintf("/tailnet/%v/ipam/import", url.PathEscape(fmt.Sprint(tailnet)))
+	u := &url.URL{Scheme: c.scheme, Host: c.host, Path: ImportRegistryIpamPath(tailnet), RawPath: rawPath}
+	req, err := http.NewRequest("POST", u.String(), nil)
+	if err != nil {
+		return nil, goahttp.ErrInvalidURL("ipam", "import_registry", u.String(), err)
+	}
+	if ctx != nil {
+		req = req.WithContext(ctx)
+	}
+
+	return req, nil
+}
+
+// EncodeImportRegistryRequest returns an encoder for requests sent to the ipam
+// import_registry server.
+func EncodeImportRegistryRequest(encoder func(*http.Request) goahttp.Encoder) func(*http.Request, any) error {
+	return func(req *http.Request, v any) error {
+		p, ok := v.(*ipam.ImportRegistryPayload)
+		if !ok {
+			return goahttp.ErrInvalidType("ipam", "import_registry", "*ipam.ImportRegistryPayload", v)
+		}
+		body := NewImportRegistryRequestBody(p)
+		if err := encoder(req).Encode(&body); err != nil {
+			return goahttp.ErrEncodingError("ipam", "import_registry", err)
+		}
+		return nil
+	}
+}
+
+// DecodeImportRegistryResponse returns a decoder for responses returned by the
+// ipam import_registry endpoint. restoreBody controls whether the response
+// body should be restored after having been read.
+// DecodeImportRegistryResponse may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): http.StatusBadRequest
+//   - "import_refused" (type *ipam.ImportRefusal): http.StatusConflict
+//   - error: internal error
+func DecodeImportRegistryResponse(decoder func(*http.Response) goahttp.Decoder, restoreBody bool) func(*http.Response) (any, error) {
+	return func(resp *http.Response) (result any, decodeErr error) {
+		responseBody := resp.Body
+		if restoreBody {
+			b, readErr := io.ReadAll(responseBody)
+			closeErr := responseBody.Close()
+			if err := errors.Join(readErr, closeErr); err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "import_registry", err)
+			}
+			resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			defer func() {
+				resp.Body = io.NopCloser(bytes.NewBuffer(b))
+			}()
+		} else {
+			defer func() {
+				if err := responseBody.Close(); err != nil {
+					decodeErr = errors.Join(decodeErr, goahttp.ErrDecodingError("ipam", "import_registry", err))
+				}
+			}()
+		}
+		switch resp.StatusCode {
+		case http.StatusOK:
+			var (
+				body ImportRegistryResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "import_registry", err)
+			}
+			err = ValidateImportRegistryResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "import_registry", err)
+			}
+			res := NewImportRegistryImportReportOK(&body)
+			return res, nil
+		case http.StatusBadRequest:
+			var (
+				body ImportRegistryInvalidInputResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "import_registry", err)
+			}
+			err = ValidateImportRegistryInvalidInputResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "import_registry", err)
+			}
+			return nil, NewImportRegistryInvalidInput(&body)
+		case http.StatusConflict:
+			var (
+				body ImportRegistryImportRefusedResponseBody
+				err  error
+			)
+			err = decoder(resp).Decode(&body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "import_registry", err)
+			}
+			err = ValidateImportRegistryImportRefusedResponseBody(&body)
+			if err != nil {
+				return nil, goahttp.ErrValidationError("ipam", "import_registry", err)
+			}
+			return nil, NewImportRegistryImportRefused(&body)
+		default:
+			body, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return nil, goahttp.ErrDecodingError("ipam", "import_registry", err)
+			}
+			return nil, goahttp.ErrInvalidResponse("ipam", "import_registry", resp.StatusCode, string(body))
+		}
+	}
+}
+
 // BuildListSiteIdsRequest instantiates a HTTP request object with method and
 // path set to call the "ipam" service "list_site_ids" endpoint
 func (c *Client) BuildListSiteIdsRequest(ctx context.Context, v any) (*http.Request, error) {
@@ -1908,7 +2108,7 @@ func DecodeListSiteIdsResponse(decoder func(*http.Response) goahttp.Decoder, res
 		switch resp.StatusCode {
 		case http.StatusOK:
 			var (
-				body []*SiteIDReservationResponse
+				body []*SiteIDReservation
 				err  error
 			)
 			err = decoder(resp).Decode(&body)
@@ -1917,7 +2117,7 @@ func DecodeListSiteIdsResponse(decoder func(*http.Response) goahttp.Decoder, res
 			}
 			for _, e := range body {
 				if e != nil {
-					if err2 := validateSiteIDReservationResponse(e, "body[*]"); err2 != nil {
+					if err2 := validateSiteIDReservation(e, "body[*]"); err2 != nil {
 						err = goa.MergeErrors(err, err2)
 					}
 				}
@@ -2262,7 +2462,7 @@ func DecodeListSubnetPoolsResponse(decoder func(*http.Response) goahttp.Decoder,
 		switch resp.StatusCode {
 		case http.StatusOK:
 			var (
-				body []*SubnetPoolReservationResponse
+				body []*SubnetPoolReservation
 				err  error
 			)
 			err = decoder(resp).Decode(&body)
@@ -2271,7 +2471,7 @@ func DecodeListSubnetPoolsResponse(decoder func(*http.Response) goahttp.Decoder,
 			}
 			for _, e := range body {
 				if e != nil {
-					if err2 := validateSubnetPoolReservationResponse(e, "body[*]"); err2 != nil {
+					if err2 := validateSubnetPoolReservation(e, "body[*]"); err2 != nil {
 						err = goa.MergeErrors(err, err2)
 					}
 				}
@@ -2753,7 +2953,7 @@ func DecodeListServiceAddressesResponse(decoder func(*http.Response) goahttp.Dec
 		switch resp.StatusCode {
 		case http.StatusOK:
 			var (
-				body []*ServiceAddressReservationResponse
+				body []*ServiceAddressReservation
 				err  error
 			)
 			err = decoder(resp).Decode(&body)
@@ -2762,7 +2962,7 @@ func DecodeListServiceAddressesResponse(decoder func(*http.Response) goahttp.Dec
 			}
 			for _, e := range body {
 				if e != nil {
-					if err2 := validateServiceAddressReservationResponse(e, "body[*]"); err2 != nil {
+					if err2 := validateServiceAddressReservation(e, "body[*]"); err2 != nil {
 						err = goa.MergeErrors(err, err2)
 					}
 				}
@@ -3090,7 +3290,7 @@ func DecodeListUDPPortsResponse(decoder func(*http.Response) goahttp.Decoder, re
 		switch resp.StatusCode {
 		case http.StatusOK:
 			var (
-				body []*UDPPortReservationResponse
+				body []*UDPPortReservation
 				err  error
 			)
 			err = decoder(resp).Decode(&body)
@@ -3099,7 +3299,7 @@ func DecodeListUDPPortsResponse(decoder func(*http.Response) goahttp.Decoder, re
 			}
 			for _, e := range body {
 				if e != nil {
-					if err2 := validateUDPPortReservationResponse(e, "body[*]"); err2 != nil {
+					if err2 := validateUDPPortReservation(e, "body[*]"); err2 != nil {
 						err = goa.MergeErrors(err, err2)
 					}
 				}
@@ -3600,9 +3800,9 @@ func unmarshalSpaceObservationResponseToIpamSpaceObservation(v *SpaceObservation
 	return res
 }
 
-// unmarshalSiteIDReservationResponseToIpamSiteIDReservation builds a value of
-// type *ipam.SiteIDReservation from a value of type *SiteIDReservationResponse.
-func unmarshalSiteIDReservationResponseToIpamSiteIDReservation(v *SiteIDReservationResponse) *ipam.SiteIDReservation {
+// unmarshalSiteIDReservationToIpamSiteIDReservation builds a value of type
+// *ipam.SiteIDReservation from a value of type *SiteIDReservation.
+func unmarshalSiteIDReservationToIpamSiteIDReservation(v *SiteIDReservation) *ipam.SiteIDReservation {
 	res := &ipam.SiteIDReservation{
 		ID:          *v.ID,
 		Site:        *v.Site,
@@ -3615,10 +3815,54 @@ func unmarshalSiteIDReservationResponseToIpamSiteIDReservation(v *SiteIDReservat
 	return res
 }
 
-// unmarshalSubnetPoolReservationResponseToIpamSubnetPoolReservation builds a
-// value of type *ipam.SubnetPoolReservation from a value of type
-// *SubnetPoolReservationResponse.
-func unmarshalSubnetPoolReservationResponseToIpamSubnetPoolReservation(v *SubnetPoolReservationResponse) *ipam.SubnetPoolReservation {
+// unmarshalTenantReservationResponseBodyToIpamTenantReservation builds a value
+// of type *ipam.TenantReservation from a value of type
+// *TenantReservationResponseBody.
+func unmarshalTenantReservationResponseBodyToIpamTenantReservation(v *TenantReservationResponseBody) *ipam.TenantReservation {
+	res := &ipam.TenantReservation{
+		Name:        *v.Name,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// unmarshalAddressSpaceReservationResponseBodyToIpamAddressSpaceReservation
+// builds a value of type *ipam.AddressSpaceReservation from a value of type
+// *AddressSpaceReservationResponseBody.
+func unmarshalAddressSpaceReservationResponseBodyToIpamAddressSpaceReservation(v *AddressSpaceReservationResponseBody) *ipam.AddressSpaceReservation {
+	res := &ipam.AddressSpaceReservation{
+		Tenant:      v.Tenant,
+		Name:        *v.Name,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// unmarshalSiteMappingReservationResponseBodyToIpamSiteMappingReservation
+// builds a value of type *ipam.SiteMappingReservation from a value of type
+// *SiteMappingReservationResponseBody.
+func unmarshalSiteMappingReservationResponseBodyToIpamSiteMappingReservation(v *SiteMappingReservationResponseBody) *ipam.SiteMappingReservation {
+	res := &ipam.SiteMappingReservation{
+		Tenant: v.Tenant,
+		Space:  *v.Space,
+		SiteID: *v.SiteID,
+		Site:   *v.Site,
+	}
+
+	return res
+}
+
+// unmarshalSubnetPoolReservationToIpamSubnetPoolReservation builds a value of
+// type *ipam.SubnetPoolReservation from a value of type *SubnetPoolReservation.
+func unmarshalSubnetPoolReservationToIpamSubnetPoolReservation(v *SubnetPoolReservation) *ipam.SubnetPoolReservation {
 	res := &ipam.SubnetPoolReservation{
 		CIDR:        *v.CIDR,
 		Site:        *v.Site,
@@ -3644,10 +3888,10 @@ func unmarshalSubnetPoolReservationResponseToIpamSubnetPoolReservation(v *Subnet
 	return res
 }
 
-// unmarshalServiceAddressReservationResponseToIpamServiceAddressReservation
-// builds a value of type *ipam.ServiceAddressReservation from a value of type
-// *ServiceAddressReservationResponse.
-func unmarshalServiceAddressReservationResponseToIpamServiceAddressReservation(v *ServiceAddressReservationResponse) *ipam.ServiceAddressReservation {
+// unmarshalServiceAddressReservationToIpamServiceAddressReservation builds a
+// value of type *ipam.ServiceAddressReservation from a value of type
+// *ServiceAddressReservation.
+func unmarshalServiceAddressReservationToIpamServiceAddressReservation(v *ServiceAddressReservation) *ipam.ServiceAddressReservation {
 	res := &ipam.ServiceAddressReservation{
 		Address:     *v.Address,
 		Service:     *v.Service,
@@ -3660,14 +3904,540 @@ func unmarshalServiceAddressReservationResponseToIpamServiceAddressReservation(v
 	return res
 }
 
-// unmarshalUDPPortReservationResponseToIpamUDPPortReservation builds a value
-// of type *ipam.UDPPortReservation from a value of type
-// *UDPPortReservationResponse.
-func unmarshalUDPPortReservationResponseToIpamUDPPortReservation(v *UDPPortReservationResponse) *ipam.UDPPortReservation {
+// unmarshalUDPPortReservationToIpamUDPPortReservation builds a value of type
+// *ipam.UDPPortReservation from a value of type *UDPPortReservation.
+func unmarshalUDPPortReservationToIpamUDPPortReservation(v *UDPPortReservation) *ipam.UDPPortReservation {
 	res := &ipam.UDPPortReservation{
 		Site:   *v.Site,
 		Port:   *v.Port,
 		Device: *v.Device,
+	}
+
+	return res
+}
+
+// marshalIpamRegistryContentsToRegistryContentsRequestBody builds a value of
+// type *RegistryContentsRequestBody from a value of type
+// *ipam.RegistryContents.
+func marshalIpamRegistryContentsToRegistryContentsRequestBody(v *ipam.RegistryContents) *RegistryContentsRequestBody {
+	res := &RegistryContentsRequestBody{}
+	if v.SiteIDs != nil {
+		res.SiteIDs = make([]*SiteIDReservationRequestBody, len(v.SiteIDs))
+		for i, val := range v.SiteIDs {
+			if val == nil {
+				res.SiteIDs[i] = nil
+				continue
+			}
+			res.SiteIDs[i] = marshalIpamSiteIDReservationToSiteIDReservationRequestBody(val)
+		}
+	}
+	if v.Tenants != nil {
+		res.Tenants = make([]*TenantReservationRequestBody, len(v.Tenants))
+		for i, val := range v.Tenants {
+			if val == nil {
+				res.Tenants[i] = nil
+				continue
+			}
+			res.Tenants[i] = marshalIpamTenantReservationToTenantReservationRequestBody(val)
+		}
+	}
+	if v.AddressSpaces != nil {
+		res.AddressSpaces = make([]*AddressSpaceReservationRequestBody, len(v.AddressSpaces))
+		for i, val := range v.AddressSpaces {
+			if val == nil {
+				res.AddressSpaces[i] = nil
+				continue
+			}
+			res.AddressSpaces[i] = marshalIpamAddressSpaceReservationToAddressSpaceReservationRequestBody(val)
+		}
+	}
+	if v.Sources != nil {
+		res.Sources = make([]*SourceRecordRequestBody, len(v.Sources))
+		for i, val := range v.Sources {
+			if val == nil {
+				res.Sources[i] = nil
+				continue
+			}
+			res.Sources[i] = marshalIpamSourceRecordToSourceRecordRequestBody(val)
+		}
+	}
+	if v.SiteMappings != nil {
+		res.SiteMappings = make([]*SiteMappingReservationRequestBody, len(v.SiteMappings))
+		for i, val := range v.SiteMappings {
+			if val == nil {
+				res.SiteMappings[i] = nil
+				continue
+			}
+			res.SiteMappings[i] = marshalIpamSiteMappingReservationToSiteMappingReservationRequestBody(val)
+		}
+	}
+	if v.SubnetPools != nil {
+		res.SubnetPools = make([]*SubnetPoolReservationRequestBody, len(v.SubnetPools))
+		for i, val := range v.SubnetPools {
+			if val == nil {
+				res.SubnetPools[i] = nil
+				continue
+			}
+			res.SubnetPools[i] = marshalIpamSubnetPoolReservationToSubnetPoolReservationRequestBody(val)
+		}
+	}
+	if v.ServiceAddresses != nil {
+		res.ServiceAddresses = make([]*ServiceAddressReservationRequestBody, len(v.ServiceAddresses))
+		for i, val := range v.ServiceAddresses {
+			if val == nil {
+				res.ServiceAddresses[i] = nil
+				continue
+			}
+			res.ServiceAddresses[i] = marshalIpamServiceAddressReservationToServiceAddressReservationRequestBody(val)
+		}
+	}
+	if v.UDPPorts != nil {
+		res.UDPPorts = make([]*UDPPortReservationRequestBody, len(v.UDPPorts))
+		for i, val := range v.UDPPorts {
+			if val == nil {
+				res.UDPPorts[i] = nil
+				continue
+			}
+			res.UDPPorts[i] = marshalIpamUDPPortReservationToUDPPortReservationRequestBody(val)
+		}
+	}
+
+	return res
+}
+
+// marshalIpamSiteIDReservationToSiteIDReservationRequestBody builds a value of
+// type *SiteIDReservationRequestBody from a value of type
+// *ipam.SiteIDReservation.
+func marshalIpamSiteIDReservationToSiteIDReservationRequestBody(v *ipam.SiteIDReservation) *SiteIDReservationRequestBody {
+	res := &SiteIDReservationRequestBody{
+		ID:          v.ID,
+		Site:        v.Site,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalIpamTenantReservationToTenantReservationRequestBody builds a value of
+// type *TenantReservationRequestBody from a value of type
+// *ipam.TenantReservation.
+func marshalIpamTenantReservationToTenantReservationRequestBody(v *ipam.TenantReservation) *TenantReservationRequestBody {
+	res := &TenantReservationRequestBody{
+		Name:        v.Name,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalIpamAddressSpaceReservationToAddressSpaceReservationRequestBody
+// builds a value of type *AddressSpaceReservationRequestBody from a value of
+// type *ipam.AddressSpaceReservation.
+func marshalIpamAddressSpaceReservationToAddressSpaceReservationRequestBody(v *ipam.AddressSpaceReservation) *AddressSpaceReservationRequestBody {
+	res := &AddressSpaceReservationRequestBody{
+		Tenant:      v.Tenant,
+		Name:        v.Name,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalIpamSourceRecordToSourceRecordRequestBody builds a value of type
+// *SourceRecordRequestBody from a value of type *ipam.SourceRecord.
+func marshalIpamSourceRecordToSourceRecordRequestBody(v *ipam.SourceRecord) *SourceRecordRequestBody {
+	res := &SourceRecordRequestBody{
+		Tenant: v.Tenant,
+		Space:  v.Space,
+		Name:   v.Name,
+		Type:   v.Type,
+	}
+	if v.Settings != nil {
+		res.Settings = make(map[string]string, len(v.Settings))
+		for key, val := range v.Settings {
+			tk := key
+			tv := val
+			res.Settings[tk] = tv
+		}
+	}
+
+	return res
+}
+
+// marshalIpamSiteMappingReservationToSiteMappingReservationRequestBody builds
+// a value of type *SiteMappingReservationRequestBody from a value of type
+// *ipam.SiteMappingReservation.
+func marshalIpamSiteMappingReservationToSiteMappingReservationRequestBody(v *ipam.SiteMappingReservation) *SiteMappingReservationRequestBody {
+	res := &SiteMappingReservationRequestBody{
+		Tenant: v.Tenant,
+		Space:  v.Space,
+		SiteID: v.SiteID,
+		Site:   v.Site,
+	}
+
+	return res
+}
+
+// marshalIpamSubnetPoolReservationToSubnetPoolReservationRequestBody builds a
+// value of type *SubnetPoolReservationRequestBody from a value of type
+// *ipam.SubnetPoolReservation.
+func marshalIpamSubnetPoolReservationToSubnetPoolReservationRequestBody(v *ipam.SubnetPoolReservation) *SubnetPoolReservationRequestBody {
+	res := &SubnetPoolReservationRequestBody{
+		CIDR:        v.CIDR,
+		Site:        v.Site,
+		Tenant:      v.Tenant,
+		Space:       v.Space,
+		Usage:       v.Usage,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ViaMappingRequestBody, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalIpamViaMappingToViaMappingRequestBody(val)
+		}
+	}
+
+	return res
+}
+
+// marshalIpamViaMappingToViaMappingRequestBody builds a value of type
+// *ViaMappingRequestBody from a value of type *ipam.ViaMapping.
+func marshalIpamViaMappingToViaMappingRequestBody(v *ipam.ViaMapping) *ViaMappingRequestBody {
+	res := &ViaMappingRequestBody{
+		Label:  v.Label,
+		SiteID: v.SiteID,
+		Site:   v.Site,
+		CIDR:   v.CIDR,
+		Route:  v.Route,
+	}
+
+	return res
+}
+
+// marshalIpamServiceAddressReservationToServiceAddressReservationRequestBody
+// builds a value of type *ServiceAddressReservationRequestBody from a value of
+// type *ipam.ServiceAddressReservation.
+func marshalIpamServiceAddressReservationToServiceAddressReservationRequestBody(v *ipam.ServiceAddressReservation) *ServiceAddressReservationRequestBody {
+	res := &ServiceAddressReservationRequestBody{
+		Address:     v.Address,
+		Service:     v.Service,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalIpamUDPPortReservationToUDPPortReservationRequestBody builds a value
+// of type *UDPPortReservationRequestBody from a value of type
+// *ipam.UDPPortReservation.
+func marshalIpamUDPPortReservationToUDPPortReservationRequestBody(v *ipam.UDPPortReservation) *UDPPortReservationRequestBody {
+	res := &UDPPortReservationRequestBody{
+		Site:   v.Site,
+		Port:   v.Port,
+		Device: v.Device,
+	}
+
+	return res
+}
+
+// marshalRegistryContentsRequestBodyToIpamRegistryContents builds a value of
+// type *ipam.RegistryContents from a value of type
+// *RegistryContentsRequestBody.
+func marshalRegistryContentsRequestBodyToIpamRegistryContents(v *RegistryContentsRequestBody) *ipam.RegistryContents {
+	res := &ipam.RegistryContents{}
+	if v.SiteIDs != nil {
+		res.SiteIDs = make([]*ipam.SiteIDReservation, len(v.SiteIDs))
+		for i, val := range v.SiteIDs {
+			if val == nil {
+				res.SiteIDs[i] = nil
+				continue
+			}
+			res.SiteIDs[i] = marshalSiteIDReservationRequestBodyToIpamSiteIDReservation(val)
+		}
+	}
+	if v.Tenants != nil {
+		res.Tenants = make([]*ipam.TenantReservation, len(v.Tenants))
+		for i, val := range v.Tenants {
+			if val == nil {
+				res.Tenants[i] = nil
+				continue
+			}
+			res.Tenants[i] = marshalTenantReservationRequestBodyToIpamTenantReservation(val)
+		}
+	}
+	if v.AddressSpaces != nil {
+		res.AddressSpaces = make([]*ipam.AddressSpaceReservation, len(v.AddressSpaces))
+		for i, val := range v.AddressSpaces {
+			if val == nil {
+				res.AddressSpaces[i] = nil
+				continue
+			}
+			res.AddressSpaces[i] = marshalAddressSpaceReservationRequestBodyToIpamAddressSpaceReservation(val)
+		}
+	}
+	if v.Sources != nil {
+		res.Sources = make([]*ipam.SourceRecord, len(v.Sources))
+		for i, val := range v.Sources {
+			if val == nil {
+				res.Sources[i] = nil
+				continue
+			}
+			res.Sources[i] = marshalSourceRecordRequestBodyToIpamSourceRecord(val)
+		}
+	}
+	if v.SiteMappings != nil {
+		res.SiteMappings = make([]*ipam.SiteMappingReservation, len(v.SiteMappings))
+		for i, val := range v.SiteMappings {
+			if val == nil {
+				res.SiteMappings[i] = nil
+				continue
+			}
+			res.SiteMappings[i] = marshalSiteMappingReservationRequestBodyToIpamSiteMappingReservation(val)
+		}
+	}
+	if v.SubnetPools != nil {
+		res.SubnetPools = make([]*ipam.SubnetPoolReservation, len(v.SubnetPools))
+		for i, val := range v.SubnetPools {
+			if val == nil {
+				res.SubnetPools[i] = nil
+				continue
+			}
+			res.SubnetPools[i] = marshalSubnetPoolReservationRequestBodyToIpamSubnetPoolReservation(val)
+		}
+	}
+	if v.ServiceAddresses != nil {
+		res.ServiceAddresses = make([]*ipam.ServiceAddressReservation, len(v.ServiceAddresses))
+		for i, val := range v.ServiceAddresses {
+			if val == nil {
+				res.ServiceAddresses[i] = nil
+				continue
+			}
+			res.ServiceAddresses[i] = marshalServiceAddressReservationRequestBodyToIpamServiceAddressReservation(val)
+		}
+	}
+	if v.UDPPorts != nil {
+		res.UDPPorts = make([]*ipam.UDPPortReservation, len(v.UDPPorts))
+		for i, val := range v.UDPPorts {
+			if val == nil {
+				res.UDPPorts[i] = nil
+				continue
+			}
+			res.UDPPorts[i] = marshalUDPPortReservationRequestBodyToIpamUDPPortReservation(val)
+		}
+	}
+
+	return res
+}
+
+// marshalSiteIDReservationRequestBodyToIpamSiteIDReservation builds a value of
+// type *ipam.SiteIDReservation from a value of type
+// *SiteIDReservationRequestBody.
+func marshalSiteIDReservationRequestBodyToIpamSiteIDReservation(v *SiteIDReservationRequestBody) *ipam.SiteIDReservation {
+	res := &ipam.SiteIDReservation{
+		ID:          v.ID,
+		Site:        v.Site,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalTenantReservationRequestBodyToIpamTenantReservation builds a value of
+// type *ipam.TenantReservation from a value of type
+// *TenantReservationRequestBody.
+func marshalTenantReservationRequestBodyToIpamTenantReservation(v *TenantReservationRequestBody) *ipam.TenantReservation {
+	res := &ipam.TenantReservation{
+		Name:        v.Name,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalAddressSpaceReservationRequestBodyToIpamAddressSpaceReservation
+// builds a value of type *ipam.AddressSpaceReservation from a value of type
+// *AddressSpaceReservationRequestBody.
+func marshalAddressSpaceReservationRequestBodyToIpamAddressSpaceReservation(v *AddressSpaceReservationRequestBody) *ipam.AddressSpaceReservation {
+	res := &ipam.AddressSpaceReservation{
+		Tenant:      v.Tenant,
+		Name:        v.Name,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalSourceRecordRequestBodyToIpamSourceRecord builds a value of type
+// *ipam.SourceRecord from a value of type *SourceRecordRequestBody.
+func marshalSourceRecordRequestBodyToIpamSourceRecord(v *SourceRecordRequestBody) *ipam.SourceRecord {
+	res := &ipam.SourceRecord{
+		Tenant: v.Tenant,
+		Space:  v.Space,
+		Name:   v.Name,
+		Type:   v.Type,
+	}
+	if v.Settings != nil {
+		res.Settings = make(map[string]string, len(v.Settings))
+		for key, val := range v.Settings {
+			tk := key
+			tv := val
+			res.Settings[tk] = tv
+		}
+	}
+
+	return res
+}
+
+// marshalSiteMappingReservationRequestBodyToIpamSiteMappingReservation builds
+// a value of type *ipam.SiteMappingReservation from a value of type
+// *SiteMappingReservationRequestBody.
+func marshalSiteMappingReservationRequestBodyToIpamSiteMappingReservation(v *SiteMappingReservationRequestBody) *ipam.SiteMappingReservation {
+	res := &ipam.SiteMappingReservation{
+		Tenant: v.Tenant,
+		Space:  v.Space,
+		SiteID: v.SiteID,
+		Site:   v.Site,
+	}
+
+	return res
+}
+
+// marshalSubnetPoolReservationRequestBodyToIpamSubnetPoolReservation builds a
+// value of type *ipam.SubnetPoolReservation from a value of type
+// *SubnetPoolReservationRequestBody.
+func marshalSubnetPoolReservationRequestBodyToIpamSubnetPoolReservation(v *SubnetPoolReservationRequestBody) *ipam.SubnetPoolReservation {
+	res := &ipam.SubnetPoolReservation{
+		CIDR:        v.CIDR,
+		Site:        v.Site,
+		Tenant:      v.Tenant,
+		Space:       v.Space,
+		Usage:       v.Usage,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+	if v.Mappings != nil {
+		res.Mappings = make([]*ipam.ViaMapping, len(v.Mappings))
+		for i, val := range v.Mappings {
+			if val == nil {
+				res.Mappings[i] = nil
+				continue
+			}
+			res.Mappings[i] = marshalViaMappingRequestBodyToIpamViaMapping(val)
+		}
+	}
+
+	return res
+}
+
+// marshalViaMappingRequestBodyToIpamViaMapping builds a value of type
+// *ipam.ViaMapping from a value of type *ViaMappingRequestBody.
+func marshalViaMappingRequestBodyToIpamViaMapping(v *ViaMappingRequestBody) *ipam.ViaMapping {
+	res := &ipam.ViaMapping{
+		Label:  v.Label,
+		SiteID: v.SiteID,
+		Site:   v.Site,
+		CIDR:   v.CIDR,
+		Route:  v.Route,
+	}
+
+	return res
+}
+
+// marshalServiceAddressReservationRequestBodyToIpamServiceAddressReservation
+// builds a value of type *ipam.ServiceAddressReservation from a value of type
+// *ServiceAddressReservationRequestBody.
+func marshalServiceAddressReservationRequestBodyToIpamServiceAddressReservation(v *ServiceAddressReservationRequestBody) *ipam.ServiceAddressReservation {
+	res := &ipam.ServiceAddressReservation{
+		Address:     v.Address,
+		Service:     v.Service,
+		Owner:       v.Owner,
+		Description: v.Description,
+		Ticket:      v.Ticket,
+		ReservedAt:  v.ReservedAt,
+	}
+
+	return res
+}
+
+// marshalUDPPortReservationRequestBodyToIpamUDPPortReservation builds a value
+// of type *ipam.UDPPortReservation from a value of type
+// *UDPPortReservationRequestBody.
+func marshalUDPPortReservationRequestBodyToIpamUDPPortReservation(v *UDPPortReservationRequestBody) *ipam.UDPPortReservation {
+	res := &ipam.UDPPortReservation{
+		Site:   v.Site,
+		Port:   v.Port,
+		Device: v.Device,
+	}
+
+	return res
+}
+
+// unmarshalImportKindCountsResponseBodyToIpamImportKindCounts builds a value
+// of type *ipam.ImportKindCounts from a value of type
+// *ImportKindCountsResponseBody.
+func unmarshalImportKindCountsResponseBodyToIpamImportKindCounts(v *ImportKindCountsResponseBody) *ipam.ImportKindCounts {
+	res := &ipam.ImportKindCounts{
+		Kind:      *v.Kind,
+		Add:       *v.Add,
+		Unchanged: *v.Unchanged,
+		Update:    *v.Update,
+		Conflict:  *v.Conflict,
+	}
+
+	return res
+}
+
+// unmarshalImportEntryResponseBodyToIpamImportEntry builds a value of type
+// *ipam.ImportEntry from a value of type *ImportEntryResponseBody.
+func unmarshalImportEntryResponseBodyToIpamImportEntry(v *ImportEntryResponseBody) *ipam.ImportEntry {
+	res := &ipam.ImportEntry{
+		Kind:     *v.Kind,
+		Key:      *v.Key,
+		Target:   v.Target,
+		Site:     v.Site,
+		Tenant:   v.Tenant,
+		Space:    v.Space,
+		Action:   *v.Action,
+		Existing: v.Existing,
+		Reason:   v.Reason,
+	}
+	if v.Settings != nil {
+		res.Settings = make(map[string]string, len(v.Settings))
+		for key, val := range v.Settings {
+			tk := key
+			tv := val
+			res.Settings[tk] = tv
+		}
 	}
 
 	return res

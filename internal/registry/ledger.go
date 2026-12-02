@@ -175,26 +175,32 @@ func (l *Ledger) ListSiteIDs(ctx context.Context, tailnet string) ([]SiteIDEntry
 			return readErr
 		}
 		l.logLoaded(snap, true)
-		entries = make([]SiteIDEntry, 0, len(sites))
-		for id, entry := range sites {
-			entries = append(entries, SiteIDEntry{
-				ID: id, Site: entry.Site, ReservationMetadata: entry.ReservationMetadata,
-			})
-		}
+		entries = siteIDEntries(sites)
 		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	sort.SliceStable(entries, func(i, j int) bool {
-		left, leftErr := strconv.Atoi(entries[i].ID)
-		right, rightErr := strconv.Atoi(entries[j].ID)
-		if leftErr == nil && rightErr == nil && left != right {
-			return left < right
-		}
-		return entries[i].ID < entries[j].ID
-	})
 	return entries, nil
+}
+
+// siteIDEntries lists site IDs numerically, the list order.
+func siteIDEntries(sites map[string]Entry) []SiteIDEntry {
+	entries := make([]SiteIDEntry, 0, len(sites))
+	for id, entry := range sites {
+		entries = append(entries, SiteIDEntry{ID: id, Site: entry.Site, ReservationMetadata: entry.ReservationMetadata})
+	}
+	sort.SliceStable(entries, func(i, j int) bool { return lessNumeric(entries[i].ID, entries[j].ID) })
+	return entries
+}
+
+func lessNumeric(left, right string) bool {
+	leftNumber, leftErr := strconv.Atoi(left)
+	rightNumber, rightErr := strconv.Atoi(right)
+	if leftErr == nil && rightErr == nil && leftNumber != rightNumber {
+		return leftNumber < rightNumber
+	}
+	return left < right
 }
 
 // ReserveServiceAddress reserves an IPv4 host for a service.
@@ -287,16 +293,22 @@ func (l *Ledger) ListServiceAddresses(ctx context.Context, tailnet string) ([]Se
 			return readErr
 		}
 		l.logLoaded(snap, false)
-		entries = make([]ServiceAddressEntry, 0, len(addresses))
-		for address, entry := range addresses {
-			entries = append(entries, ServiceAddressEntry{
-				Address: address, Service: entry.Service, ReservationMetadata: entry.ReservationMetadata,
-			})
-		}
+		entries = serviceAddressEntries(addresses)
 		return nil
 	})
 	if err != nil {
 		return nil, err
+	}
+	return entries, nil
+}
+
+// serviceAddressEntries lists addresses numerically, the list order.
+func serviceAddressEntries(addresses map[string]ServiceEntry) []ServiceAddressEntry {
+	entries := make([]ServiceAddressEntry, 0, len(addresses))
+	for address, entry := range addresses {
+		entries = append(entries, ServiceAddressEntry{
+			Address: address, Service: entry.Service, ReservationMetadata: entry.ReservationMetadata,
+		})
 	}
 	sort.SliceStable(entries, func(i, j int) bool {
 		left, leftErr := netip.ParseAddr(entries[i].Address)
@@ -306,7 +318,7 @@ func (l *Ledger) ListServiceAddresses(ctx context.Context, tailnet string) ([]Se
 		}
 		return entries[i].Address < entries[j].Address
 	})
-	return entries, nil
+	return entries
 }
 
 // ReserveUDPPort reserves a UDP listen port for a device within a site.
@@ -397,32 +409,34 @@ func (l *Ledger) ListUDPPorts(ctx context.Context, tailnet, site string) ([]UDPP
 			return readErr
 		}
 		l.logLoaded(snap, true)
-		entries = make([]UDPPortEntry, 0, snap.Counts().UDPPorts)
-		for entrySite, sitePorts := range ports {
-			if site != "" && entrySite != site {
-				continue
-			}
-			for entryPort, entryDevice := range sitePorts {
-				entries = append(entries, UDPPortEntry{Site: entrySite, Port: entryPort, Device: entryDevice})
-			}
-		}
+		entries = udpPortEntries(ports, site)
 		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
+	return entries, nil
+}
+
+// udpPortEntries lists the ports of one site, or of every site when site is
+// empty, by site and then numerically, the list order.
+func udpPortEntries(ports map[string]map[string]string, site string) []UDPPortEntry {
+	entries := []UDPPortEntry{}
+	for entrySite, sitePorts := range ports {
+		if site != "" && entrySite != site {
+			continue
+		}
+		for entryPort, entryDevice := range sitePorts {
+			entries = append(entries, UDPPortEntry{Site: entrySite, Port: entryPort, Device: entryDevice})
+		}
+	}
 	sort.SliceStable(entries, func(i, j int) bool {
 		if entries[i].Site != entries[j].Site {
 			return entries[i].Site < entries[j].Site
 		}
-		left, leftErr := strconv.Atoi(entries[i].Port)
-		right, rightErr := strconv.Atoi(entries[j].Port)
-		if leftErr == nil && rightErr == nil && left != right {
-			return left < right
-		}
-		return entries[i].Port < entries[j].Port
+		return lessNumeric(entries[i].Port, entries[j].Port)
 	})
-	return entries, nil
+	return entries
 }
 
 func (l *Ledger) release(

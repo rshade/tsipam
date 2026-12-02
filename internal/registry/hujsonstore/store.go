@@ -34,9 +34,12 @@ func New(dir string, logger diagnostics.Logger) *Store {
 	return &Store{dir: dir, logger: logger}
 }
 
+// FileSuffix ends the name of every registry file; a file's lock adds ".lock".
+const FileSuffix = ".ipam.hujson"
+
 // FileName returns the registry file name for tailnet.
 func FileName(tailnet string) string {
-	return tailnet + ".ipam.hujson"
+	return tailnet + FileSuffix
 }
 
 // Path returns the registry file path for tailnet inside dir.

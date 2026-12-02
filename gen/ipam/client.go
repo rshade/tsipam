@@ -30,6 +30,8 @@ type Client struct {
 	AddSourceEndpoint             goa.Endpoint
 	RemoveSourceEndpoint          goa.Endpoint
 	ListSpaceObservationsEndpoint goa.Endpoint
+	ExportRegistryEndpoint        goa.Endpoint
+	ImportRegistryEndpoint        goa.Endpoint
 	ListSiteIdsEndpoint           goa.Endpoint
 	ReserveSiteIDEndpoint         goa.Endpoint
 	ReleaseSiteIDEndpoint         goa.Endpoint
@@ -46,7 +48,7 @@ type Client struct {
 }
 
 // NewClient initializes a "ipam" service client given the endpoints.
-func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSources, addSource, removeSource, listSpaceObservations, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
+func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, releaseTenant, listSpaces, reserveSpace, releaseSpace, mapSpace, unmapSpace, listSources, addSource, removeSource, listSpaceObservations, exportRegistry, importRegistry, listSiteIds, reserveSiteID, releaseSiteID, listSubnetPools, reserveSubnetPool, allocateSubnetPool, releaseSubnetPool, listServiceAddresses, reserveServiceAddress, releaseServiceAddress, listUDPPorts, reserveUDPPort, releaseUDPPort goa.Endpoint) *Client {
 	return &Client{
 		PlanEndpoint:                  plan,
 		CheckPolicyEndpoint:           checkPolicy,
@@ -63,6 +65,8 @@ func NewClient(plan, checkPolicy, listHistory, listTenants, reserveTenant, relea
 		AddSourceEndpoint:             addSource,
 		RemoveSourceEndpoint:          removeSource,
 		ListSpaceObservationsEndpoint: listSpaceObservations,
+		ExportRegistryEndpoint:        exportRegistry,
+		ImportRegistryEndpoint:        importRegistry,
 		ListSiteIdsEndpoint:           listSiteIds,
 		ReserveSiteIDEndpoint:         reserveSiteID,
 		ReleaseSiteIDEndpoint:         releaseSiteID,
@@ -281,6 +285,30 @@ func (c *Client) ListSpaceObservations(ctx context.Context, p *ListSpaceObservat
 		return
 	}
 	return ires.([]*SpaceObservation), nil
+}
+
+// ExportRegistry calls the "export_registry" endpoint of the "ipam" service.
+func (c *Client) ExportRegistry(ctx context.Context, p *ExportRegistryPayload) (res *RegistryContents, err error) {
+	var ires any
+	ires, err = c.ExportRegistryEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*RegistryContents), nil
+}
+
+// ImportRegistry calls the "import_registry" endpoint of the "ipam" service.
+// ImportRegistry may return the following errors:
+//   - "invalid_input" (type *goa.ServiceError): A source entry is not one any reserve would accept.
+//   - "import_refused" (type *ImportRefusal): The import was refused as a whole; nothing was written.
+//   - error: internal error
+func (c *Client) ImportRegistry(ctx context.Context, p *ImportRegistryPayload) (res *ImportReport, err error) {
+	var ires any
+	ires, err = c.ImportRegistryEndpoint(ctx, p)
+	if err != nil {
+		return
+	}
+	return ires.(*ImportReport), nil
 }
 
 // ListSiteIds calls the "list_site_ids" endpoint of the "ipam" service.

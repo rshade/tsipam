@@ -58,6 +58,8 @@ space before it is advertised and compares those reservations with live use.
     - [`calc next-free`](#calc-next-free)
     - [`calc info`](#calc-info)
     - [`registry history`](#registry-history)
+    - [`registry export`](#registry-export)
+    - [`registry import <file>`](#registry-import-file)
   - [Inputs by position or by flag](#inputs-by-position-or-by-flag)
   - [Preview, approve, and retry](#preview-approve-and-retry)
   - [Registry format](#registry-format)
@@ -1059,6 +1061,53 @@ adds `tenant=` and `space=` after the eight columns.
 ```bash
 tsipam registry history --kind site_mapping --registry sqlite://./tsipam.db
 ```
+
+#### `registry export`
+
+Writes the registry as one canonical HuJSON document: every reservation, with
+tenants, address spaces, site mappings, pool usage, and source declarations,
+canonical keys, and no comments. The same reservations always export to the
+same bytes, whichever backend holds them, and every map must be valid.
+`--output <file>` replaces the file atomically with mode `0600`, and refuses a
+file the registry keeps. Without it, human output is the document itself and
+JSON output carries it in `document`, beside `counts`. A pipe or a redirect
+selects JSON, so pass `--format human` for the bare document:
+
+```bash
+tsipam site-id reserve 1 hq-vpc
+tsipam registry export --format human
+# {"siteIDs": {
+#     "1": "hq-vpc"
+# }}
+```
+
+Under `--sanitize identity` or `strict` the document holds placeholders: it is
+for sharing, and cannot restore a registry.
+
+#### `registry import <file>`
+
+Applies a registry document, a file or `-` for stdin, in one transaction: every
+entry, or none. Each entry passes its reserve command's rules, and an import never
+deletes. Without `--merge` the registry must hold no reservation. With it, an
+entry the rules refuse is a conflict, and one conflict refuses the whole import
+with exit 1 and `error_code` `import_refused`. `--plan`, like `--dry-run`, reports
+every entry as `add`, `unchanged`, `update`, or `conflict` and writes nothing.
+Comments and non-canonical keys are reported and not carried over, and a
+top-level key this version does not know refuses the import unless
+`--drop-unknown` is given. Human output is the outcome, then one tab-separated
+line per entry: action, kind, key, target, and any of `site=`, `tenant=`,
+`space=`, `existing=`, and `reason=`:
+
+```bash
+tsipam registry export --format human > snapshot.hujson
+tsipam site-id reserve 2 branch-office --tailnet staging
+tsipam registry import snapshot.hujson --merge --tailnet staging
+# imported 1 entry (1 added, 0 updated; 0 unchanged)
+# add  site_id  1  hq-vpc
+```
+
+See [Export and import a registry](./docs/how-to/export-and-import-a-registry.md)
+for moving a file registry into SQLite and back.
 
 ### Inputs by position or by flag
 

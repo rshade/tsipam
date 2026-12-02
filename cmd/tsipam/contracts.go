@@ -38,6 +38,8 @@ func leafContracts() map[string]leafContract {
 	return map[string]leafContract{
 		commandDevicesList:     {class: ax.CapabilityReadOnly},
 		commandRegistryHistory: {class: ax.CapabilityReadOnly},
+		commandRegistryExport:  {class: ax.CapabilityReadOnly},
+		commandRegistryImport:  {class: ax.CapabilityMutate},
 		commandSiteIDList:      {class: ax.CapabilityReadOnly},
 		commandSiteIDReserve:   {class: ax.CapabilityMutate, stamps: true},
 		commandSiteIDRelease:   {class: ax.CapabilityDelete},

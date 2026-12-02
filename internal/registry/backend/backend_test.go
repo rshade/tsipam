@@ -122,3 +122,109 @@ func TestLocationsNameTheRegistryFile(t *testing.T) {
 		t.Errorf("file locations = %v, want %v", got, want)
 	}
 }
+
+func TestOwnsTheFilesARegistryKeeps(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(dir, link); err != nil {
+		t.Fatal(err)
+	}
+	file := backend.File(dir)
+	elsewhere := t.TempDir()
+	database := filepath.Join(dir, "tsipam.db")
+	sqlite, err := backend.Parse("sqlite://" + database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		selector backend.Selector
+		path     string
+		owns     bool
+	}{
+		{file, filepath.Join(dir, "production.ipam.hujson"), true},
+		{file, filepath.Join(dir, "staging.ipam.hujson"), true},
+		{file, filepath.Join(dir, "production.ipam.hujson.lock"), true},
+		{file, filepath.Join(dir, "sub", "..", "production.ipam.hujson"), true},
+		{file, filepath.Join(link, "production.ipam.hujson"), true},
+		{file, filepath.Join(dir, "snapshot.hujson"), false},
+		{file, filepath.Join(elsewhere, "production.ipam.hujson"), false},
+		{sqlite, database, true},
+		{sqlite, database + "-wal", true},
+		{sqlite, database + "-shm", true},
+		{sqlite, database + "-journal", true},
+		{sqlite, filepath.Join(dir, "production.ipam.hujson"), false},
+	} {
+		if got := test.selector.Owns(test.path); got != test.owns {
+			t.Errorf("Owns(%s) = %t, want %t", test.path, got, test.owns)
+		}
+	}
+}
+
+// A rename replaces a symlink itself, while the store reads through it, so both
+// a symlinked registry entry and the file it leads to are the registry's.
+func TestOwnsThroughSymlinks(t *testing.T) {
+	t.Parallel()
+	dir, data := t.TempDir(), t.TempDir()
+	active := filepath.Join(data, "active.json")
+	if err := os.WriteFile(active, []byte("{}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	entry := filepath.Join(dir, "local.ipam.hujson")
+	if err := os.Symlink(active, entry); err != nil {
+		t.Fatal(err)
+	}
+	directory := t.TempDir()
+	database := filepath.Join(directory, "tsipam.db")
+	linked := filepath.Join(t.TempDir(), "linked.db")
+	if err := os.WriteFile(database, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(database, linked); err != nil {
+		t.Fatal(err)
+	}
+	sqlite, err := backend.Parse("sqlite://" + linked)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		selector backend.Selector
+		path     string
+		owns     bool
+	}{
+		{backend.File(dir), entry, true},
+		{backend.File(dir), active, true},
+		{backend.File(dir), filepath.Join(data, "other.json"), false},
+		{sqlite, linked, true},
+		{sqlite, linked + "-wal", true},
+		{sqlite, database, true},
+		{sqlite, database + "-wal", true},
+		{sqlite, database + "-shm", true},
+		{sqlite, filepath.Join(directory, "snapshot.hujson"), false},
+	} {
+		if got := test.selector.Owns(test.path); got != test.owns {
+			t.Errorf("Owns(%s) = %t, want %t", test.path, got, test.owns)
+		}
+	}
+}
+
+// A registry directory reached through a symlink still owns every registry file
+// name in it, including ones not written yet.
+func TestOwnsInASymlinkedRegistryDirectory(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	link := filepath.Join(t.TempDir(), "registries")
+	if err := os.Symlink(dir, link); err != nil {
+		t.Fatal(err)
+	}
+	selector := backend.File(link)
+	for path, owns := range map[string]bool{
+		filepath.Join(dir, "staging.ipam.hujson"):  true,
+		filepath.Join(link, "staging.ipam.hujson"): true,
+		filepath.Join(link, "snapshot.hujson"):     false,
+	} {
+		if got := selector.Owns(path); got != owns {
+			t.Errorf("Owns(%s) = %t, want %t", path, got, owns)
+		}
+	}
+}

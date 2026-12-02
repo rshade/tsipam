@@ -18,13 +18,14 @@ import (
 	"github.com/rshade/tsipam/internal/registry"
 )
 
-// Error codes, documented in ../../docs/reference/exit-codes.md. The first four
+// Error codes, documented in ../../docs/reference/exit-codes.md. The first five
 // are verdicts and exit 1; every other code is an unknown answer and exits 2.
 const (
 	codeRegistryCollision   = "registry_collision"
 	codeSplitTooLarge       = "split_too_large"
 	codeDriftDetected       = "drift_detected"
 	codePolicyDriftDetected = "policy_drift_detected"
+	codeImportRefused       = "import_refused"
 
 	codeValidationError    = "validation_error"
 	codePoolExhausted      = "pool_exhausted"
@@ -37,6 +38,8 @@ const (
 	codeCanceled           = "canceled"
 	codeCommandFailed      = "command_failed"
 	contextDriftCount      = "drift_count"
+	contextRefusal         = "refusal"
+	contextConflictCount   = "conflict_count"
 	kindArgument           = "argument"
 	//nolint:gosec // advice naming variables, not a credential
 	fixMissingCredentials = "set TAILSCALE_TAILNET and either TAILSCALE_API_KEY or an OAuth client ID and secret"
@@ -131,7 +134,7 @@ type failure struct {
 
 func (f failure) exitCode() int {
 	switch f.code {
-	case codeRegistryCollision, codeSplitTooLarge, codeDriftDetected, codePolicyDriftDetected:
+	case codeRegistryCollision, codeSplitTooLarge, codeDriftDetected, codePolicyDriftDetected, codeImportRefused:
 		return exitFailure
 	default:
 		return exitUsage
@@ -151,6 +154,12 @@ func classify(err error) failure {
 			code = codePolicyDriftDetected
 		}
 		return failure{code: code, context: map[string]any{contextDriftCount: drift.count}}
+	}
+	if refused, ok := errors.AsType[*importRefusedError](err); ok {
+		return failure{
+			code: codeImportRefused, fix: importRefusalFix(refused.refusal),
+			context: map[string]any{contextRefusal: refused.refusal, contextConflictCount: refused.conflicts},
+		}
 	}
 	if serviceErr, ok := errors.AsType[*goa.ServiceError](err); ok {
 		return classifyServiceError(serviceErr)
@@ -215,6 +224,17 @@ func classifyServiceError(err *goa.ServiceError) failure {
 	default:
 		return failure{code: codeRegistryFailed}
 	}
+}
+
+// importRefusalFix names what lets a refused import apply.
+func importRefusalFix(refusal string) string {
+	return map[string]string{
+		string(registry.RefusalNonEmptyTarget): "pass --merge to add to a registry that already holds reservations",
+		string(registry.RefusalConflict): "resolve the conflicting entries in the source or the registry; " +
+			"--plan lists them",
+		string(registry.RefusalUnknownKeys): "upgrade tsipam to a version that knows the keys, or pass " +
+			"--drop-unknown to import without them",
+	}[refusal]
 }
 
 func isRegistryCollision(err error) bool {

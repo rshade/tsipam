@@ -84,6 +84,16 @@ func ListSpaceObservationsIpamPath(tailnet string, space string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/spaces/%v/observations", tailnet, space)
 }
 
+// ExportRegistryIpamPath returns the URL path to the ipam service export_registry HTTP endpoint.
+func ExportRegistryIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/export", tailnet)
+}
+
+// ImportRegistryIpamPath returns the URL path to the ipam service import_registry HTTP endpoint.
+func ImportRegistryIpamPath(tailnet string) string {
+	return fmt.Sprintf("/tailnet/%v/ipam/import", tailnet)
+}
+
 // ListSiteIdsIpamPath returns the URL path to the ipam service list_site_ids HTTP endpoint.
 func ListSiteIdsIpamPath(tailnet string) string {
 	return fmt.Sprintf("/tailnet/%v/ipam/site-ids", tailnet)

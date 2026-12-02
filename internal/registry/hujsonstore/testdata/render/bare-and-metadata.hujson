@@ -1,0 +1,19 @@
+{"siteIDs": {
+	"1": "hq",
+	"2": {
+		"site":        "branch",
+		"owner":       "netops",
+		"description": "core",
+		"ticket":      "NET-1",
+		"reservedAt":  "2026-01-02T03:04:05Z"
+	}
+}, "serviceAddresses": {
+	"100.64.0.9": "svc:db",
+	"100.64.0.10": {
+		"service":     "svc:web",
+		"owner":       "netops",
+		"description": "core",
+		"ticket":      "NET-1",
+		"reservedAt":  "2026-01-02T03:04:05Z"
+	}
+}}

@@ -78,6 +78,10 @@ func policyFileInput() inputSpec {
 	return inputSpec{flag: "policy-file", placeholder: "acl-file", usage: "local HuJSON policy file"}
 }
 
+func importSourceInput() inputSpec {
+	return inputSpec{flag: "source", placeholder: "file", usage: "registry document to import, or - for stdin"}
+}
+
 // inputs resolves a command's required values from one source.
 type inputs struct {
 	specs []inputSpec

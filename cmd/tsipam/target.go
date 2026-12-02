@@ -121,6 +121,11 @@ func (t registryTarget) plugins() collect.Lookup {
 	return catalog.Lookup
 }
 
+// owns reports whether path is a file the selected registry keeps.
+func (t registryTarget) owns(path string) bool {
+	return t.selector.Owns(path)
+}
+
 // locations lists the filesystem names that identify the registry, for the
 // sanitizer.
 func (t registryTarget) locations(tailnet string) []string {

@@ -9,6 +9,9 @@ import (
 	"strings"
 	"testing"
 
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+
 	ipam "github.com/rshade/tsipam/gen/ipam"
 	"github.com/rshade/tsipam/internal/ipamhttp"
 )
@@ -65,5 +68,34 @@ func TestNewHandlerMapsCollisionToConflict(t *testing.T) {
 	}
 	if !strings.Contains(recorder.Body.String(), "site ID is taken") {
 		t.Errorf("body = %s, want the service error message", recorder.Body)
+	}
+}
+
+type refusingService struct {
+	ipam.Service
+}
+
+func (refusingService) ImportRegistry(context.Context, *ipam.ImportRegistryPayload) (*ipam.ImportReport, error) {
+	return nil, &ipam.ImportRefusal{Name: "import_refused", Message: "refused", Refusal: "conflict", ConflictCount: 1}
+}
+
+// A custom error type names itself as a goa ServiceError does, so its span
+// carries the declared name.
+func TestSpanNamesACustomErrorType(t *testing.T) {
+	t.Parallel()
+	recorder := tracetest.NewSpanRecorder()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+	request := httptest.NewRequestWithContext(
+		t.Context(), http.MethodPost, "/tailnet/acme/ipam/import", strings.NewReader(`{"contents":{}}`),
+	)
+	request.Header.Set("Content-Type", "application/json")
+	response := httptest.NewRecorder()
+	ipamhttp.NewHandler(refusingService{}, ipamhttp.WithTracerProvider(provider)).ServeHTTP(response, request)
+	if response.Code != http.StatusConflict {
+		t.Fatalf("status = %d, want %d: %s", response.Code, http.StatusConflict, response.Body)
+	}
+	spans := recorder.Ended()
+	if len(spans) != 1 || spans[0].Status().Description != "import_refused" {
+		t.Errorf("spans = %+v, want one span with status import_refused", spans)
 	}
 }

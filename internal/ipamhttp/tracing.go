@@ -41,10 +41,16 @@ func traceEndpoint(provider trace.TracerProvider) func(goa.Endpoint) goa.Endpoin
 	}
 }
 
-// errorName is the goa name of a declared error, or "" for any other error.
+// errorName is the goa name of a declared error, or "" for any other error. A
+// declared error is a *goa.ServiceError or a custom error type, and both name
+// themselves through GoaErrorName.
 func errorName(err error) string {
-	if serviceErr, ok := errors.AsType[*goa.ServiceError](err); ok {
-		return serviceErr.Name
+	named, ok := errors.AsType[interface {
+		error
+		GoaErrorName() string
+	}](err)
+	if !ok {
+		return ""
 	}
-	return ""
+	return named.GoaErrorName()
 }

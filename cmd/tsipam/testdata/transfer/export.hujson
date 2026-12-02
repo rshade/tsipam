@@ -1,0 +1,41 @@
+{"siteIDs": {
+	"1": "hq",
+	"3": {
+		"site":  "Boston",
+		"owner": "netops"
+	}
+}, "tenants": {
+	"acme": {
+		"owner": "netops",
+		"addressSpaces": {
+			"corp": {"sources": {
+				"use1": {
+					"type": "aws-vpc",
+					"settings": {
+						"region": "us-east-1"
+					}
+				}
+			}, "sites": {
+				"3": "Boston"
+			}, "subnetPools": {
+				"10.1.0.0/16": {
+					"site":  "plant",
+					"usage": "external"
+				}
+			}}
+		}
+	},
+	"globex": {"addressSpaces": {
+		"corp": {"subnetPools": {
+			"10.1.0.0/16": "Chicago"
+		}}
+	}}
+}, "subnetPools": {
+	"10.0.0.0/24": "hq"
+}, "serviceAddresses": {
+	"100.100.100.7": "svc:payments"
+}, "udpPorts": {
+	"hq": {
+		"41642": "fw01"
+	}
+}}

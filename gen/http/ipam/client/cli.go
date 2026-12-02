@@ -598,6 +598,78 @@ func BuildListSpaceObservationsPayload(ipamListSpaceObservationsTailnet *string,
 	return v, nil
 }
 
+// BuildExportRegistryPayload builds the payload for the ipam export_registry
+// endpoint from CLI flags.
+func BuildExportRegistryPayload(ipamExportRegistryTailnet *string) (*ipam.ExportRegistryPayload, error) {
+	var tailnet string
+	{
+		if ipamExportRegistryTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamExportRegistryTailnet
+	}
+	v := &ipam.ExportRegistryPayload{}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
+// BuildImportRegistryPayload builds the payload for the ipam import_registry
+// endpoint from CLI flags.
+func BuildImportRegistryPayload(ipamImportRegistryBody *string, ipamImportRegistryTailnet *string) (*ipam.ImportRegistryPayload, error) {
+	var err error
+	var body ImportRegistryRequestBody
+	{
+		if ipamImportRegistryBody == nil {
+			return nil, fmt.Errorf("missing required flag --body")
+		}
+		err = json.Unmarshal([]byte(*ipamImportRegistryBody), &body)
+		if err != nil {
+			return nil, fmt.Errorf("invalid JSON for body, \nerror: %s, \nexample of valid JSON:\n%s", err, "'{\n      \"contents\": {\n         \"address_spaces\": [\n            {\n               \"description\": \"Adipisci enim placeat qui aut.\",\n               \"name\": \"Atque qui culpa rerum id.\",\n               \"owner\": \"Quos eos autem ratione.\",\n               \"reserved_at\": \"1972-01-24T02:57:39Z\",\n               \"tenant\": \"Corporis amet.\",\n               \"ticket\": \"Ab asperiores dicta excepturi eius quis.\"\n            },\n            {\n               \"description\": \"Adipisci enim placeat qui aut.\",\n               \"name\": \"Atque qui culpa rerum id.\",\n               \"owner\": \"Quos eos autem ratione.\",\n               \"reserved_at\": \"1972-01-24T02:57:39Z\",\n               \"tenant\": \"Corporis amet.\",\n               \"ticket\": \"Ab asperiores dicta excepturi eius quis.\"\n            },\n            {\n               \"description\": \"Adipisci enim placeat qui aut.\",\n               \"name\": \"Atque qui culpa rerum id.\",\n               \"owner\": \"Quos eos autem ratione.\",\n               \"reserved_at\": \"1972-01-24T02:57:39Z\",\n               \"tenant\": \"Corporis amet.\",\n               \"ticket\": \"Ab asperiores dicta excepturi eius quis.\"\n            }\n         ],\n         \"service_addresses\": [\n            {\n               \"address\": \"Accusamus provident.\",\n               \"description\": \"Quidem sapiente voluptatem.\",\n               \"owner\": \"Qui voluptas corporis et pariatur.\",\n               \"reserved_at\": \"2009-09-06T05:13:56Z\",\n               \"service\": \"Maiores eligendi blanditiis incidunt voluptas adipisci maiores.\",\n               \"ticket\": \"Id velit dignissimos.\"\n            },\n            {\n               \"address\": \"Accusamus provident.\",\n               \"description\": \"Quidem sapiente voluptatem.\",\n               \"owner\": \"Qui voluptas corporis et pariatur.\",\n               \"reserved_at\": \"2009-09-06T05:13:56Z\",\n               \"service\": \"Maiores eligendi blanditiis incidunt voluptas adipisci maiores.\",\n               \"ticket\": \"Id velit dignissimos.\"\n            }\n         ],\n         \"site_ids\": [\n            {\n               \"description\": \"Accusamus sapiente nesciunt consequatur.\",\n               \"id\": \"Error ipsum illum soluta voluptas debitis.\",\n               \"owner\": \"Tempore qui vel ab.\",\n               \"reserved_at\": \"2009-03-24T17:11:36Z\",\n               \"site\": \"Sint excepturi dicta porro.\",\n               \"ticket\": \"Qui et deleniti laboriosam est enim.\"\n            },\n            {\n               \"description\": \"Accusamus sapiente nesciunt consequatur.\",\n               \"id\": \"Error ipsum illum soluta voluptas debitis.\",\n               \"owner\": \"Tempore qui vel ab.\",\n               \"reserved_at\": \"2009-03-24T17:11:36Z\",\n               \"site\": \"Sint excepturi dicta porro.\",\n               \"ticket\": \"Qui et deleniti laboriosam est enim.\"\n            }\n         ],\n         \"site_mappings\": [\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            },\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            },\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            },\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            }\n         ],\n         \"sources\": [\n            {\n               \"name\": \"Nostrum magnam.\",\n               \"settings\": {\n                  \"Labore et.\": \"Quidem a vitae.\",\n                  \"Quo at ex est.\": \"Hic id.\"\n               },\n               \"space\": \"Odio ipsum occaecati placeat ipsum eos officiis.\",\n               \"tenant\": \"Ut magni.\",\n               \"type\": \"Id et sed vitae.\"\n            },\n            {\n               \"name\": \"Nostrum magnam.\",\n               \"settings\": {\n                  \"Labore et.\": \"Quidem a vitae.\",\n                  \"Quo at ex est.\": \"Hic id.\"\n               },\n               \"space\": \"Odio ipsum occaecati placeat ipsum eos officiis.\",\n               \"tenant\": \"Ut magni.\",\n               \"type\": \"Id et sed vitae.\"\n            },\n            {\n               \"name\": \"Nostrum magnam.\",\n               \"settings\": {\n                  \"Labore et.\": \"Quidem a vitae.\",\n                  \"Quo at ex est.\": \"Hic id.\"\n               },\n               \"space\": \"Odio ipsum occaecati placeat ipsum eos officiis.\",\n               \"tenant\": \"Ut magni.\",\n               \"type\": \"Id et sed vitae.\"\n            }\n         ],\n         \"subnet_pools\": [\n            {\n               \"cidr\": \"Molestias accusantium voluptatem pariatur.\",\n               \"description\": \"Qui ea.\",\n               \"mappings\": [\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  }\n               ],\n               \"owner\": \"Voluptas assumenda earum ea facere.\",\n               \"reserved_at\": \"2001-09-22T10:18:33Z\",\n               \"site\": \"Dolorem et id non.\",\n               \"space\": \"Id rerum.\",\n               \"tenant\": \"Minima incidunt.\",\n               \"ticket\": \"Cupiditate vel nemo explicabo voluptatem dicta.\",\n               \"usage\": \"Deserunt natus facere quas accusantium iste fuga.\"\n            },\n            {\n               \"cidr\": \"Molestias accusantium voluptatem pariatur.\",\n               \"description\": \"Qui ea.\",\n               \"mappings\": [\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  }\n               ],\n               \"owner\": \"Voluptas assumenda earum ea facere.\",\n               \"reserved_at\": \"2001-09-22T10:18:33Z\",\n               \"site\": \"Dolorem et id non.\",\n               \"space\": \"Id rerum.\",\n               \"tenant\": \"Minima incidunt.\",\n               \"ticket\": \"Cupiditate vel nemo explicabo voluptatem dicta.\",\n               \"usage\": \"Deserunt natus facere quas accusantium iste fuga.\"\n            }\n         ],\n         \"tenants\": [\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            },\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            },\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            },\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            }\n         ],\n         \"udp_ports\": [\n            {\n               \"device\": \"Quam tenetur accusamus placeat nulla minus.\",\n               \"port\": \"Doloremque eum nisi quae nihil hic adipisci.\",\n               \"site\": \"Voluptatibus rerum.\"\n            },\n            {\n               \"device\": \"Quam tenetur accusamus placeat nulla minus.\",\n               \"port\": \"Doloremque eum nisi quae nihil hic adipisci.\",\n               \"site\": \"Voluptatibus rerum.\"\n            }\n         ]\n      },\n      \"merge\": true,\n      \"plan\": true\n   }'")
+		}
+		if body.Contents == nil {
+			err = goa.MergeErrors(err, goa.MissingFieldError("contents", "body"))
+		}
+		if body.Contents != nil {
+			if err2 := validateRegistryContentsRequestBody(body.Contents, "body.contents"); err2 != nil {
+				err = goa.MergeErrors(err, err2)
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	var tailnet string
+	{
+		if ipamImportRegistryTailnet == nil {
+			return nil, fmt.Errorf("missing required flag --tailnet")
+		}
+		tailnet = *ipamImportRegistryTailnet
+	}
+	v := &ipam.ImportRegistryPayload{
+		Merge: body.Merge,
+		Plan:  body.Plan,
+	}
+	if body.Contents != nil {
+		v.Contents = marshalRegistryContentsRequestBodyToIpamRegistryContents(body.Contents)
+	}
+	{
+		var zero bool
+		if v.Merge == zero {
+			v.Merge = false
+		}
+	}
+	{
+		var zero bool
+		if v.Plan == zero {
+			v.Plan = false
+		}
+	}
+	v.Tailnet = tailnet
+
+	return v, nil
+}
+
 // BuildListSiteIdsPayload builds the payload for the ipam list_site_ids
 // endpoint from CLI flags.
 func BuildListSiteIdsPayload(ipamListSiteIdsTailnet *string) (*ipam.ListSiteIdsPayload, error) {

@@ -57,9 +57,11 @@ type historyFlags struct {
 func newRegistryCommand(state *commandState) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   commandRegistry,
-		Short: "Inspect the registry itself.",
+		Short: "Inspect the registry itself, and move it between registries.",
 	}
-	cmd.AddCommand(newRegistryHistoryCommand(state))
+	cmd.AddCommand(
+		newRegistryHistoryCommand(state), newRegistryExportCommand(state), newRegistryImportCommand(state),
+	)
 	return cmd
 }
 

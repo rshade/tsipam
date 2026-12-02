@@ -1,0 +1,16 @@
+{"subnetPools": {
+	"10.0.0.0/24": "hq",
+	"10.9.0.0/16": {
+		"site":  "plant",
+		"usage": "external"
+	},
+	"10.10.0.0/16": {
+		"site":        "lab",
+		"owner":       "netops",
+		"description": "core",
+		"ticket":      "NET-1",
+		"reservedAt":  "2026-01-02T03:04:05Z",
+		"usage":       "external"
+	},
+	"2001:db8::/48": "hq"
+}}

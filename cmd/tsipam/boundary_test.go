@@ -25,12 +25,13 @@ const (
 // the API. Shared packages serve both sides and import neither.
 func packageRoles() map[string]string {
 	return map[string]string{
-		"gen/ipam":             roleShared,
-		"internal/addrplan":    roleShared,
-		"internal/diagnostics": roleShared,
-		"internal/redact":      roleShared,
-		"internal/registry":    roleShared,
-		"internal/usage":       roleShared,
+		"gen/ipam":              roleShared,
+		"internal/addrplan":     roleShared,
+		"internal/diagnostics":  roleShared,
+		"internal/redact":       roleShared,
+		"internal/registry":     roleShared,
+		"internal/registrywire": roleShared,
+		"internal/usage":        roleShared,
 
 		"internal/sources":                   roleShared,
 		"internal/sources/awsvpc/descriptor": roleShared,
@@ -73,6 +74,8 @@ func commandExceptions() map[string][]string {
 		},
 		// devices list reads the Tailscale API from the caller's machine.
 		"devices.go": {"internal/devices"},
+		// registry export and import render and parse the file format locally.
+		"transfer.go": {"internal/registry/hujsonstore"},
 	}
 }
 

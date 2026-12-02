@@ -31,7 +31,7 @@ func pinnedTools() []string {
 		"tsipam-calc-aggregate", "tsipam-calc-info", "tsipam-calc-next-free", "tsipam-calc-split",
 		"tsipam-check-policy", "tsipam-devices-list", "tsipam-plan",
 		"tsipam-port-list", "tsipam-port-release", "tsipam-port-reserve",
-		"tsipam-registry-history",
+		"tsipam-registry-export", "tsipam-registry-history", "tsipam-registry-import",
 		"tsipam-service-list", "tsipam-service-release", "tsipam-service-reserve",
 		"tsipam-site-id-list", "tsipam-site-id-release", "tsipam-site-id-reserve",
 		"tsipam-source-add", "tsipam-source-list", "tsipam-source-remove",
@@ -267,7 +267,8 @@ func assertToolHints(t *testing.T, tools []mcpTool) {
 		switch {
 		case strings.HasSuffix(tool.Name, "-reserve"), strings.HasSuffix(tool.Name, "-release"),
 			strings.HasSuffix(tool.Name, "-map"), strings.HasSuffix(tool.Name, "-unmap"),
-			strings.HasSuffix(tool.Name, "-add"), strings.HasSuffix(tool.Name, "-remove"):
+			strings.HasSuffix(tool.Name, "-add"), strings.HasSuffix(tool.Name, "-remove"),
+			strings.HasSuffix(tool.Name, "-import"):
 			if destructive == nil || !*destructive || tool.Annotations.ReadOnlyHint {
 				t.Errorf("%s hints = %+v, want destructive", tool.Name, tool.Annotations)
 			}

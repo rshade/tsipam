@@ -23,7 +23,7 @@ import (
 //	command (subcommand1|subcommand2|...)
 func UsageCommands() []string {
 	return []string{
-		"ipam (plan|check-policy|list-history|list-tenants|reserve-tenant|release-tenant|list-spaces|reserve-space|release-space|map-space|unmap-space|list-sources|add-source|remove-source|list-space-observations|list-site-ids|reserve-site-id|release-site-id|list-subnet-pools|reserve-subnet-pool|allocate-subnet-pool|release-subnet-pool|list-service-addresses|reserve-service-address|release-service-address|list-udp-ports|reserve-udp-port|release-udp-port)",
+		"ipam (plan|check-policy|list-history|list-tenants|reserve-tenant|release-tenant|list-spaces|reserve-space|release-space|map-space|unmap-space|list-sources|add-source|remove-source|list-space-observations|export-registry|import-registry|list-site-ids|reserve-site-id|release-site-id|list-subnet-pools|reserve-subnet-pool|allocate-subnet-pool|release-subnet-pool|list-service-addresses|reserve-service-address|release-service-address|list-udp-ports|reserve-udp-port|release-udp-port)",
 	}
 }
 
@@ -139,6 +139,13 @@ func ParseEndpoint(
 		ipamListSpaceObservationsSpaceFlag   = new(cliStringFlag)
 		ipamListSpaceObservationsTenantFlag  = new(cliStringFlag)
 
+		ipamExportRegistryFlags       = flag.NewFlagSet("export-registry", flag.ExitOnError)
+		ipamExportRegistryTailnetFlag = new(cliStringFlag)
+
+		ipamImportRegistryFlags       = flag.NewFlagSet("import-registry", flag.ExitOnError)
+		ipamImportRegistryBodyFlag    = new(cliStringFlag)
+		ipamImportRegistryTailnetFlag = new(cliStringFlag)
+
 		ipamListSiteIdsFlags       = flag.NewFlagSet("list-site-ids", flag.ExitOnError)
 		ipamListSiteIdsTailnetFlag = new(cliStringFlag)
 
@@ -237,6 +244,9 @@ func ParseEndpoint(
 	ipamListSpaceObservationsFlags.Var(ipamListSpaceObservationsTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamListSpaceObservationsFlags.Var(ipamListSpaceObservationsSpaceFlag, "space", "Named address space whose sources to read.")
 	ipamListSpaceObservationsFlags.Var(ipamListSpaceObservationsTenantFlag, "tenant", "")
+	ipamExportRegistryFlags.Var(ipamExportRegistryTailnetFlag, "tailnet", "Routing/storage key for the registry.")
+	ipamImportRegistryFlags.Var(ipamImportRegistryBodyFlag, "body", "")
+	ipamImportRegistryFlags.Var(ipamImportRegistryTailnetFlag, "tailnet", "Routing/storage key for the registry.")
 	ipamListSiteIdsFlags.Var(ipamListSiteIdsTailnetFlag, "tailnet", "Routing/storage key for the registry. May be a synthetic alias, not necessarily the live Tailscale tailnet name.")
 	ipamReserveSiteIDFlags.Var(ipamReserveSiteIDBodyFlag, "body", "")
 	ipamReserveSiteIDFlags.Var(ipamReserveSiteIDTailnetFlag, "tailnet", "Routing/storage key for the registry.")
@@ -282,6 +292,8 @@ func ParseEndpoint(
 	ipamAddSourceFlags.Usage = ipamAddSourceUsage
 	ipamRemoveSourceFlags.Usage = ipamRemoveSourceUsage
 	ipamListSpaceObservationsFlags.Usage = ipamListSpaceObservationsUsage
+	ipamExportRegistryFlags.Usage = ipamExportRegistryUsage
+	ipamImportRegistryFlags.Usage = ipamImportRegistryUsage
 	ipamListSiteIdsFlags.Usage = ipamListSiteIdsUsage
 	ipamReserveSiteIDFlags.Usage = ipamReserveSiteIDUsage
 	ipamReleaseSiteIDFlags.Usage = ipamReleaseSiteIDUsage
@@ -374,6 +386,12 @@ func ParseEndpoint(
 
 			case "list-space-observations":
 				epf = ipamListSpaceObservationsFlags
+
+			case "export-registry":
+				epf = ipamExportRegistryFlags
+
+			case "import-registry":
+				epf = ipamImportRegistryFlags
 
 			case "list-site-ids":
 				epf = ipamListSiteIdsFlags
@@ -484,6 +502,12 @@ func ParseEndpoint(
 			case "list-space-observations":
 				endpoint = c.ListSpaceObservations()
 				data, err = ipamc.BuildListSpaceObservationsPayload(ipamListSpaceObservationsTailnetFlag.value, ipamListSpaceObservationsSpaceFlag.value, ipamListSpaceObservationsTenantFlag.value)
+			case "export-registry":
+				endpoint = c.ExportRegistry()
+				data, err = ipamc.BuildExportRegistryPayload(ipamExportRegistryTailnetFlag.value)
+			case "import-registry":
+				endpoint = c.ImportRegistry()
+				data, err = ipamc.BuildImportRegistryPayload(ipamImportRegistryBodyFlag.value, ipamImportRegistryTailnetFlag.value)
 			case "list-site-ids":
 				endpoint = c.ListSiteIds()
 				data, err = ipamc.BuildListSiteIdsPayload(ipamListSiteIdsTailnetFlag.value)
@@ -553,6 +577,8 @@ func ipamUsage() {
 	fmt.Fprintln(os.Stderr, `    add-source: Declare a read-only live source on a named space. Validates the type and settings and contacts nothing.`)
 	fmt.Fprintln(os.Stderr, `    remove-source: Remove a source declaration. The space's pools are unaffected.`)
 	fmt.Fprintln(os.Stderr, `    list-space-observations: Read every source of a space and return the prefixes they report, ordered by prefix, then source, then resource.`)
+	fmt.Fprintln(os.Stderr, `    export-registry: Return every reservation of the registry. Every map must validate.`)
+	fmt.Fprintln(os.Stderr, `    import-registry: Apply reservations to the registry in one transaction: every entry, or none. An import adds and updates, and never deletes.`)
 	fmt.Fprintln(os.Stderr, `    list-site-ids: ListSiteIds implements list_site_ids.`)
 	fmt.Fprintln(os.Stderr, `    reserve-site-id: ReserveSiteID implements reserve_site_id.`)
 	fmt.Fprintln(os.Stderr, `    release-site-id: ReleaseSiteID implements release_site_id.`)
@@ -898,6 +924,44 @@ func ipamListSpaceObservationsUsage() {
 	fmt.Fprintln(os.Stderr)
 	fmt.Fprintln(os.Stderr, "Example:")
 	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam list-space-observations --tailnet \"Non vel atque.\" --space \"Eius consequatur autem saepe sapiente nesciunt.\" --tenant \"Voluptatem sunt.\"")
+}
+
+func ipamExportRegistryUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam export-registry", os.Args[0])
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Return every reservation of the registry. Every map must validate.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam export-registry --tailnet \"Iusto optio.\"")
+}
+
+func ipamImportRegistryUsage() {
+	// Header with flags
+	fmt.Fprintf(os.Stderr, "%s [flags] ipam import-registry", os.Args[0])
+	fmt.Fprint(os.Stderr, " -body JSON")
+	fmt.Fprint(os.Stderr, " -tailnet STRING")
+	fmt.Fprintln(os.Stderr)
+
+	// Description
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, `Apply reservations to the registry in one transaction: every entry, or none. An import adds and updates, and never deletes.`)
+
+	// Flags list
+	fmt.Fprintln(os.Stderr, `    -body JSON: `)
+	fmt.Fprintln(os.Stderr, `    -tailnet STRING: Routing/storage key for the registry.`)
+
+	fmt.Fprintln(os.Stderr)
+	fmt.Fprintln(os.Stderr, "Example:")
+	fmt.Fprintf(os.Stderr, "    %s %s\n", os.Args[0], "ipam import-registry --body '{\n      \"contents\": {\n         \"address_spaces\": [\n            {\n               \"description\": \"Adipisci enim placeat qui aut.\",\n               \"name\": \"Atque qui culpa rerum id.\",\n               \"owner\": \"Quos eos autem ratione.\",\n               \"reserved_at\": \"1972-01-24T02:57:39Z\",\n               \"tenant\": \"Corporis amet.\",\n               \"ticket\": \"Ab asperiores dicta excepturi eius quis.\"\n            },\n            {\n               \"description\": \"Adipisci enim placeat qui aut.\",\n               \"name\": \"Atque qui culpa rerum id.\",\n               \"owner\": \"Quos eos autem ratione.\",\n               \"reserved_at\": \"1972-01-24T02:57:39Z\",\n               \"tenant\": \"Corporis amet.\",\n               \"ticket\": \"Ab asperiores dicta excepturi eius quis.\"\n            },\n            {\n               \"description\": \"Adipisci enim placeat qui aut.\",\n               \"name\": \"Atque qui culpa rerum id.\",\n               \"owner\": \"Quos eos autem ratione.\",\n               \"reserved_at\": \"1972-01-24T02:57:39Z\",\n               \"tenant\": \"Corporis amet.\",\n               \"ticket\": \"Ab asperiores dicta excepturi eius quis.\"\n            }\n         ],\n         \"service_addresses\": [\n            {\n               \"address\": \"Accusamus provident.\",\n               \"description\": \"Quidem sapiente voluptatem.\",\n               \"owner\": \"Qui voluptas corporis et pariatur.\",\n               \"reserved_at\": \"2009-09-06T05:13:56Z\",\n               \"service\": \"Maiores eligendi blanditiis incidunt voluptas adipisci maiores.\",\n               \"ticket\": \"Id velit dignissimos.\"\n            },\n            {\n               \"address\": \"Accusamus provident.\",\n               \"description\": \"Quidem sapiente voluptatem.\",\n               \"owner\": \"Qui voluptas corporis et pariatur.\",\n               \"reserved_at\": \"2009-09-06T05:13:56Z\",\n               \"service\": \"Maiores eligendi blanditiis incidunt voluptas adipisci maiores.\",\n               \"ticket\": \"Id velit dignissimos.\"\n            }\n         ],\n         \"site_ids\": [\n            {\n               \"description\": \"Accusamus sapiente nesciunt consequatur.\",\n               \"id\": \"Error ipsum illum soluta voluptas debitis.\",\n               \"owner\": \"Tempore qui vel ab.\",\n               \"reserved_at\": \"2009-03-24T17:11:36Z\",\n               \"site\": \"Sint excepturi dicta porro.\",\n               \"ticket\": \"Qui et deleniti laboriosam est enim.\"\n            },\n            {\n               \"description\": \"Accusamus sapiente nesciunt consequatur.\",\n               \"id\": \"Error ipsum illum soluta voluptas debitis.\",\n               \"owner\": \"Tempore qui vel ab.\",\n               \"reserved_at\": \"2009-03-24T17:11:36Z\",\n               \"site\": \"Sint excepturi dicta porro.\",\n               \"ticket\": \"Qui et deleniti laboriosam est enim.\"\n            }\n         ],\n         \"site_mappings\": [\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            },\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            },\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            },\n            {\n               \"site\": \"Nulla non reiciendis quia non.\",\n               \"site_id\": \"Eos voluptatibus quidem ut aut.\",\n               \"space\": \"Voluptas excepturi delectus voluptas.\",\n               \"tenant\": \"Magnam quo ex quasi animi suscipit.\"\n            }\n         ],\n         \"sources\": [\n            {\n               \"name\": \"Nostrum magnam.\",\n               \"settings\": {\n                  \"Labore et.\": \"Quidem a vitae.\",\n                  \"Quo at ex est.\": \"Hic id.\"\n               },\n               \"space\": \"Odio ipsum occaecati placeat ipsum eos officiis.\",\n               \"tenant\": \"Ut magni.\",\n               \"type\": \"Id et sed vitae.\"\n            },\n            {\n               \"name\": \"Nostrum magnam.\",\n               \"settings\": {\n                  \"Labore et.\": \"Quidem a vitae.\",\n                  \"Quo at ex est.\": \"Hic id.\"\n               },\n               \"space\": \"Odio ipsum occaecati placeat ipsum eos officiis.\",\n               \"tenant\": \"Ut magni.\",\n               \"type\": \"Id et sed vitae.\"\n            },\n            {\n               \"name\": \"Nostrum magnam.\",\n               \"settings\": {\n                  \"Labore et.\": \"Quidem a vitae.\",\n                  \"Quo at ex est.\": \"Hic id.\"\n               },\n               \"space\": \"Odio ipsum occaecati placeat ipsum eos officiis.\",\n               \"tenant\": \"Ut magni.\",\n               \"type\": \"Id et sed vitae.\"\n            }\n         ],\n         \"subnet_pools\": [\n            {\n               \"cidr\": \"Molestias accusantium voluptatem pariatur.\",\n               \"description\": \"Qui ea.\",\n               \"mappings\": [\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  }\n               ],\n               \"owner\": \"Voluptas assumenda earum ea facere.\",\n               \"reserved_at\": \"2001-09-22T10:18:33Z\",\n               \"site\": \"Dolorem et id non.\",\n               \"space\": \"Id rerum.\",\n               \"tenant\": \"Minima incidunt.\",\n               \"ticket\": \"Cupiditate vel nemo explicabo voluptatem dicta.\",\n               \"usage\": \"Deserunt natus facere quas accusantium iste fuga.\"\n            },\n            {\n               \"cidr\": \"Molestias accusantium voluptatem pariatur.\",\n               \"description\": \"Qui ea.\",\n               \"mappings\": [\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  },\n                  {\n                     \"cidr\": \"Quaerat architecto earum magnam.\",\n                     \"label\": \"Hic eum qui.\",\n                     \"route\": \"Sit dolore omnis quos illum.\",\n                     \"site\": \"Possimus ad voluptas.\",\n                     \"site_id\": \"Sed voluptas vitae ut dolor.\"\n                  }\n               ],\n               \"owner\": \"Voluptas assumenda earum ea facere.\",\n               \"reserved_at\": \"2001-09-22T10:18:33Z\",\n               \"site\": \"Dolorem et id non.\",\n               \"space\": \"Id rerum.\",\n               \"tenant\": \"Minima incidunt.\",\n               \"ticket\": \"Cupiditate vel nemo explicabo voluptatem dicta.\",\n               \"usage\": \"Deserunt natus facere quas accusantium iste fuga.\"\n            }\n         ],\n         \"tenants\": [\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            },\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            },\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            },\n            {\n               \"description\": \"Quisquam laborum voluptas aut quia est.\",\n               \"name\": \"Enim inventore.\",\n               \"owner\": \"Omnis sunt.\",\n               \"reserved_at\": \"1979-03-29T12:43:05Z\",\n               \"ticket\": \"Ut eos tempora non aut.\"\n            }\n         ],\n         \"udp_ports\": [\n            {\n               \"device\": \"Quam tenetur accusamus placeat nulla minus.\",\n               \"port\": \"Doloremque eum nisi quae nihil hic adipisci.\",\n               \"site\": \"Voluptatibus rerum.\"\n            },\n            {\n               \"device\": \"Quam tenetur accusamus placeat nulla minus.\",\n               \"port\": \"Doloremque eum nisi quae nihil hic adipisci.\",\n               \"site\": \"Voluptatibus rerum.\"\n            }\n         ]\n      },\n      \"merge\": true,\n      \"plan\": true\n   }' --tailnet \"Est voluptas rerum tempora.\"")
 }
 
 func ipamListSiteIdsUsage() {

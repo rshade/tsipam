@@ -18,8 +18,21 @@ tsipam subnet list --tailnet production
 The first reserve creates the database, but not its directory. One database
 holds every `--tailnet` routing key.
 
-A SQLite registry starts empty. No command moves an existing HuJSON registry
-into it yet, so reserve again anything you need to carry over.
+A SQLite registry starts empty. To carry over an existing HuJSON registry, export
+it and import the document into the database:
+
+```bash
+tsipam registry export --registry-dir ./registries --tailnet production --output snapshot.hujson
+tsipam registry import snapshot.hujson --registry sqlite:///var/lib/tsipam/tsipam.db --tailnet production
+```
+
+The import records one `import` event per entry in the database's history. If
+the database already exists, back it up first: the first import, like any
+other write, upgrades an older database to the current schema version, and an
+older `tsipam` then refuses it. Upgrade every `tsipam` that writes the database
+before you export tenants or source declarations. The way back is the same two
+commands with the backends swapped. See
+[Export and import a registry](export-and-import-a-registry.md).
 
 An explicit flag overrides the variable, so a file registry stays reachable:
 

@@ -200,6 +200,11 @@ type outputEnvelope struct {
 	Comparison       *comparisonOutput       `json:"comparison,omitempty"`
 	PolicyComparison *policyComparisonOutput `json:"policy_comparison,omitempty"`
 	Events           *[]eventOutput          `json:"events,omitempty"`
+	// Document is an exported registry document, already sanitized when
+	// rendered, because a file written from it must be too.
+	Document *string               `json:"document,omitempty"`
+	Counts   *transferCountsOutput `json:"counts,omitempty"`
+	Import   *importOutput         `json:"import,omitempty"`
 
 	// messageBuilder, when set, renders Message from this envelope's own
 	// exported fields at emit time instead of Message being pre-formatted
@@ -232,6 +237,13 @@ func newOutput(command, status, message, tailnet string) *outputEnvelope {
 }
 
 func renderHuman(writer io.Writer, result *outputEnvelope) error {
+	if result.Document != nil {
+		_, err := io.WriteString(writer, *result.Document)
+		return err
+	}
+	if result.Import != nil {
+		return renderImport(writer, result.Import, result.Message)
+	}
 	if result.SiteIDs != nil {
 		return renderSiteIDs(writer, *result.SiteIDs)
 	}
@@ -517,6 +529,9 @@ func sanitizeOutput(input *outputEnvelope, output *sanitize.Sanitizer) *outputEn
 	result.Comparison = sanitizeComparison(input.Comparison, output)
 	result.PolicyComparison = sanitizePolicyComparison(input.PolicyComparison, output)
 	result.Events = sanitizeEvents(input.Events, output)
+	result.Document = input.Document
+	result.Counts = input.Counts
+	result.Import = sanitizeImport(input.Import, output)
 	if input.FreeBlocks != nil {
 		blocks := make([]string, len(*input.FreeBlocks))
 		for index, block := range *input.FreeBlocks {

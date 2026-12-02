@@ -92,6 +92,7 @@ var _ = Service("ipam", func() {
 	tenantMethods()
 	spaceMethods()
 	sourceMethods()
+	transferMethods()
 
 	Method("list_site_ids", func() {
 		Payload(func() {

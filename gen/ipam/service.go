@@ -51,6 +51,11 @@ type Service interface {
 	// Read every source of a space and return the prefixes they report, ordered by
 	// prefix, then source, then resource.
 	ListSpaceObservations(context.Context, *ListSpaceObservationsPayload) (res []*SpaceObservation, err error)
+	// Return every reservation of the registry. Every map must validate.
+	ExportRegistry(context.Context, *ExportRegistryPayload) (res *RegistryContents, err error)
+	// Apply reservations to the registry in one transaction: every entry, or none.
+	// An import adds and updates, and never deletes.
+	ImportRegistry(context.Context, *ImportRegistryPayload) (res *ImportReport, err error)
 	// ListSiteIds implements list_site_ids.
 	ListSiteIds(context.Context, *ListSiteIdsPayload) (res []*SiteIDReservation, err error)
 	// ReserveSiteID implements reserve_site_id.
@@ -95,7 +100,7 @@ const ServiceName = "ipam"
 // MethodNames lists the service method names as defined in the design. These
 // are the same values that are set in the endpoint request contexts under the
 // MethodKey key.
-var MethodNames = [28]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_sources", "add_source", "remove_source", "list_space_observations", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
+var MethodNames = [30]string{"plan", "check_policy", "list_history", "list_tenants", "reserve_tenant", "release_tenant", "list_spaces", "reserve_space", "release_space", "map_space", "unmap_space", "list_sources", "add_source", "remove_source", "list_space_observations", "export_registry", "import_registry", "list_site_ids", "reserve_site_id", "release_site_id", "list_subnet_pools", "reserve_subnet_pool", "allocate_subnet_pool", "release_subnet_pool", "list_service_addresses", "reserve_service_address", "release_service_address", "list_udp_ports", "reserve_udp_port", "release_udp_port"}
 
 // AddSourcePayload is the payload type of the ipam service add_source method.
 type AddSourcePayload struct {
@@ -121,6 +126,22 @@ type AddSourceResult struct {
 	Source *SourceRecord
 	// False when the same declaration was already present.
 	Changed bool
+}
+
+// A reserved named address space, without its contents.
+type AddressSpaceReservation struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Space name.
+	Name string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
 }
 
 // AllocateSubnetPoolPayload is the payload type of the ipam service
@@ -233,6 +254,92 @@ type ComparisonReport struct {
 	// Allocation kinds with no live counterpart (udp_port), and the origins --only
 	// left out: tailnet, or sources:<space> and sources:<tenant>/<space>.
 	Excluded []string
+}
+
+// ExportRegistryPayload is the payload type of the ipam service
+// export_registry method.
+type ExportRegistryPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+}
+
+// One source entry and what the import does, or would do, with it.
+type ImportEntry struct {
+	// Reservation kind.
+	Kind string
+	// Canonical key: a site ID, name, CIDR, address, or port.
+	Key string
+	// Site, service, device, or source type; absent for a tenant or space.
+	Target *string
+	// Site of a UDP port.
+	Site *string
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space; absent for the tailnet space.
+	Space *string
+	// Settings of a source.
+	Settings map[string]string
+	// What the import does with the entry.
+	Action string
+	// What the target holds that the entry was compared with.
+	Existing *string
+	// Why a conflict is one.
+	Reason *string
+}
+
+// The actions of one kind.
+type ImportKindCounts struct {
+	// Reservation kind.
+	Kind string
+	// Entries added.
+	Add int
+	// Entries the target already held as given.
+	Unchanged int
+	// Entries whose metadata was merged.
+	Update int
+	// Entries the reserve rules refuse.
+	Conflict int
+}
+
+// An import refused as a whole. Nothing was written.
+type ImportRefusal struct {
+	// Error name: import_refused.
+	Name string
+	// What refused the import, naming the first conflict when there is one.
+	Message string
+	// Why the import was refused.
+	Refusal string
+	// Number of conflicting entries.
+	ConflictCount int
+}
+
+// ImportRegistryPayload is the payload type of the ipam service
+// import_registry method.
+type ImportRegistryPayload struct {
+	// Routing/storage key for the registry.
+	Tailnet string
+	// Reservations to apply.
+	Contents *RegistryContents
+	// Add to a registry that holds reservations.
+	Merge bool
+	// Report what the import would do and write nothing.
+	Plan bool
+}
+
+// ImportReport is the result type of the ipam service import_registry method.
+type ImportReport struct {
+	// Whether the import required an empty target.
+	Mode string
+	// Nothing was written because only a plan was asked.
+	Planned bool
+	// Entries added or updated, or that a plan would add or update.
+	Changed int
+	// Action counts, one row per kind in planning order.
+	Counts []*ImportKindCounts
+	// Source entries in planning order.
+	Entries []*ImportEntry
+	// Why a plan would be refused; absent when it would apply.
+	Refusal *string
 }
 
 // ListHistoryPayload is the payload type of the ipam service list_history
@@ -412,6 +519,27 @@ type PolicyReserved struct {
 	Space *string
 	// 4via6 identities, ordered by site ID.
 	Mappings []*ViaMapping
+}
+
+// RegistryContents is the result type of the ipam service export_registry
+// method.
+type RegistryContents struct {
+	// Site IDs.
+	SiteIDs []*SiteIDReservation
+	// Tenants; the default tenant only when it carries metadata.
+	Tenants []*TenantReservation
+	// Named address spaces.
+	AddressSpaces []*AddressSpaceReservation
+	// Live-source declarations of named spaces.
+	Sources []*SourceRecord
+	// Site IDs mapped by named spaces.
+	SiteMappings []*SiteMappingReservation
+	// Subnet pools of every space.
+	SubnetPools []*SubnetPoolReservation
+	// Service addresses.
+	ServiceAddresses []*ServiceAddressReservation
+	// UDP ports.
+	UDPPorts []*UDPPortReservation
 }
 
 // One append-only audit record of a registry change.
@@ -891,6 +1019,18 @@ type SiteIDReservation struct {
 	ReservedAt *string
 }
 
+// A site ID a named space maps, and the site its routes serve.
+type SiteMappingReservation struct {
+	// Tenant that owns the space; absent for the default tenant.
+	Tenant *string
+	// Named address space that maps the site ID.
+	Space string
+	// Decimal site ID.
+	SiteID string
+	// Site the ID is bound to.
+	Site string
+}
+
 // A live-source declaration of a named address space.
 type SourceRecord struct {
 	// Tenant that owns the space; absent for the default tenant.
@@ -985,6 +1125,20 @@ type TenantRecord struct {
 	ReservedAt *string
 }
 
+// A reserved tenant, without its spaces.
+type TenantReservation struct {
+	// Tenant name.
+	Name string
+	// Operator or team that owns this reservation.
+	Owner *string
+	// Free-text description of why this address space is reserved.
+	Description *string
+	// Tracking ticket or issue reference for this reservation.
+	Ticket *string
+	// RFC 3339 timestamp this reservation's metadata was recorded.
+	ReservedAt *string
+}
+
 // A UDP listen port reserved for a device within one site/firewall boundary.
 type UDPPortReservation struct {
 	// Canonical site/firewall-boundary label.
@@ -1034,6 +1188,23 @@ type ViaMapping struct {
 	CIDR string
 	// Via prefix that encodes the site ID and CIDR.
 	Route string
+}
+
+// Error returns an error description.
+func (e *ImportRefusal) Error() string {
+	return "An import refused as a whole. Nothing was written."
+}
+
+// ErrorName returns the error name.
+//
+// Deprecated: Use GoaErrorName - https://github.com/goadesign/goa/issues/3105
+func (e *ImportRefusal) ErrorName() string {
+	return e.GoaErrorName()
+}
+
+// GoaErrorName returns the error name.
+func (e *ImportRefusal) GoaErrorName() string {
+	return e.Name
 }
 
 // MakeComparisonFailed builds a goa.ServiceError from an error.
