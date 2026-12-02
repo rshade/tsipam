@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/rshade/tsipam/compare/v0.2.0...v0.3.0) (2026-12-02)
+
+
+### Features
+
+* add registry export and import ([#83](https://github.com/rshade/tsipam/issues/83)) ([262a272](https://github.com/rshade/tsipam/commit/262a272bda0a54f8cd6fe4cda71c293f6b549537)), closes [#22](https://github.com/rshade/tsipam/issues/22)
+* **registry:** update entries and precondition removals ([#86](https://github.com/rshade/tsipam/issues/86)) ([98b6210](https://github.com/rshade/tsipam/commit/98b6210ea0a7d819f05565b7bd5d8bd81a81263c))
+* **webui:** add tsipam ui to serve read-only pages locally ([#81](https://github.com/rshade/tsipam/issues/81)) ([47106ca](https://github.com/rshade/tsipam/commit/47106ca8dd2e9fac42abe778b13a94bdeb72d236))
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 ([#79](https://github.com/rshade/tsipam/issues/79)) ([f8ec45b](https://github.com/rshade/tsipam/commit/f8ec45b1af9ff22632445e2cb8a4978d69293e00))
+* **deps:** update sqlite to v1.64.0 ([#77](https://github.com/rshade/tsipam/issues/77)) ([ba47cca](https://github.com/rshade/tsipam/commit/ba47cca7d84d138beffba772a06d9d8d14c0e4ab))
+
 ## [0.2.0](https://github.com/rshade/tsipam/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
