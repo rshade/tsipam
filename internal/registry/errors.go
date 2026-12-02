@@ -94,8 +94,25 @@ func (e *InvalidTenantError) ClaimingSpace(id string) (string, bool) {
 type InUseError struct {
 	Subject string
 	Reason  string
+	// Action is what was refused, in the past tense. "" means released.
+	Action string
 }
 
 func (e *InUseError) Error() string {
-	return fmt.Sprintf("%s cannot be released: %s", e.Subject, e.Reason)
+	action := e.Action
+	if action == "" {
+		action = "released"
+	}
+	return fmt.Sprintf("%s cannot be %s: %s", e.Subject, action, e.Reason)
+}
+
+// StaleError reports a write that carried a precondition the stored entry no
+// longer meets: the entry changed since the caller read it, or an update's
+// entry was removed. Nothing was written.
+type StaleError struct {
+	Subject string
+}
+
+func (e *StaleError) Error() string {
+	return fmt.Sprintf("%s changed since it was read", e.Subject)
 }
