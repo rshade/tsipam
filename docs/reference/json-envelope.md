@@ -102,6 +102,8 @@ Every field below is inside `data`.
 | `plan`, `check` | `comparison` | see below |
 | `check-policy` | `policy_comparison` | see below |
 | `registry history` | `events` | see below |
+| `registry export` | `document`, `counts` | `document` is the registry document as one string, absent with `--output`, which writes it to the file instead; `counts` holds `site_ids`, `tenants`, `address_spaces`, `site_mappings`, `sources`, `subnet_pools`, `service_addresses`, and `udp_ports` |
+| `registry import` | `changed`, `import` | see below |
 | `source list` | `sources` | each with `tenant` (named tenants only), `space`, `name`, `type`, and `settings`; `[]` when none |
 | `source add`, `source remove` | `source` | the declaration; `remove` carries `tenant`, `space`, and `name` only |
 
@@ -239,6 +241,46 @@ A `map` event of a site ID has an empty `before` and the site in `after.target`:
 ```
 
 Events are newest first.
+
+## `data.import`
+
+```json
+{
+  "mode": "merge",
+  "planned": false,
+  "changed": 1,
+  "counts": [
+    { "kind": "site_id", "add": 1, "unchanged": 1, "update": 0, "conflict": 0 }
+  ],
+  "entries": [
+    { "kind": "site_id", "key": "1", "target": "hq", "action": "unchanged", "existing": "hq" },
+    { "kind": "site_id", "key": "2", "target": "branch", "action": "add" }
+  ],
+  "dropped": { "comments": true, "raw_keys": [], "unknown_keys": [] }
+}
+```
+
+- `mode`: `empty` when the registry had to hold no reservation, `merge` with
+  `--merge`.
+- `planned`: `true` for `--plan` and `--dry-run`, which write nothing. A plan
+  reports what the import would do: `status` is `ok` and `changed` is `true`
+  when it would write, as every dry run reports.
+- `changed`: entries added or updated, or that a plan would add or update.
+- `counts`: one row per kind, in the order an import plans them: `site_id`,
+  `tenant`, `address_space`, `source`, `site_mapping`, `subnet_pool`,
+  `service_address`, `udp_port`.
+- `entries`: every source entry in that order. `action` is `add`,
+  `unchanged`, `update` (metadata merged), or `conflict`. `site` is present for
+  `udp_port` rows, `tenant` and `space` for rows inside a named tenant, and
+  `settings` for `source` rows, whose `key` is the source name and `target` its
+  type. `existing` is what the registry holds that the entry was compared with,
+  and `reason` says why a conflict is one.
+- `dropped`: what the source held that the import does not carry over:
+  whether it had `comments`, each key spelled other than canonically as
+  `{kind, raw, canonical}`, and the top-level `unknown_keys`.
+- `refusal`: present when a plan would be refused: `non_empty_target`,
+  `conflict`, or `unknown_keys`. The report is on stdout, and the command then
+  exits `1` with `error_code` `import_refused`.
 
 ## Under sanitization
 

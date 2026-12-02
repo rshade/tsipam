@@ -6,7 +6,7 @@ catalog in machine-readable form.
 | Code | Meaning | stdout |
 | --- | --- | --- |
 | `0` | The command completed. Includes no-op reserves and releases. | Result |
-| `1` | A well-formed request was refused, or a check found drift. | Report for `check` and `check-policy`; empty for refusals |
+| `1` | A well-formed request was refused, or a check found drift. | Report for `check`, `check-policy`, and a refused `registry import` plan; empty for refusals |
 | `2` | The request was invalid, or the command could not complete. | Empty |
 
 ## The error object
@@ -49,7 +49,7 @@ those commands are arithmetic on your own input. See
 
 ## Codes that exit `1`
 
-These four are verdicts: the question was answered, and the answer is no.
+These five are verdicts: the question was answered, and the answer is no.
 
 | `error_code` | When |
 | --- | --- |
@@ -57,6 +57,7 @@ These four are verdicts: the question was answered, and the answer is no.
 | `split_too_large` | `calc split` would produce more than 65,536 children. |
 | `drift_detected` | `check` finished and at least one row is not `matched`. `context.drift_count` holds the count. |
 | `policy_drift_detected` | `check-policy` finished and an authored CIDR has no containing pool, or nobody references a pool. `context.drift_count` holds the count. |
+| `import_refused` | `registry import` was refused as a whole and wrote nothing: the registry holds reservations and `--merge` was not given, an entry conflicts with the reserve rules, or the source holds a top-level key this version does not know and `--drop-unknown` was not given. `context.refusal` is `non_empty_target`, `conflict`, or `unknown_keys`, and `context.conflict_count` counts the conflicts. With `--plan` or `--dry-run` the report is on stdout first. |
 
 `plan` never exits `1`: it reports and exits `0`.
 
@@ -67,10 +68,10 @@ unknown.
 
 | `error_code` | When |
 | --- | --- |
-| `validation_error` | An unknown flag or command, a wrong argument count, a missing required flag, an invalid `--format` or `--sanitize` value, an invalid registry URL, `--registry` together with `--registry-dir`, an invalid `registry history` filter, `registry history` on a file registry, or malformed input: a CIDR with host bits set, a site ID outside `0`–`65535`, a service address that is not a bare IPv4 host or `/32`, a UDP port outside `1024`–`65535`, a control character in a label. Also an unknown tenant or space, a name or `--usage` value the grammar refuses (such as `tailnet` as a space name, or `default` as a tenant), a `space map` for a site ID that is not reserved, and a named tenant given no `--space`, or `--space tailnet`. |
+| `validation_error` | An unknown flag or command, a wrong argument count, a missing required flag, an invalid `--format` or `--sanitize` value, an invalid registry URL, `--registry` together with `--registry-dir`, an invalid `registry history` filter, `registry history` on a file registry, or malformed input: a CIDR with host bits set, a site ID outside `0`–`65535`, a service address that is not a bare IPv4 host or `/32`, a UDP port outside `1024`–`65535`, a control character in a label. Also an unknown tenant or space, a name or `--usage` value the grammar refuses (such as `tailnet` as a space name, or `default` as a tenant), a `space map` for a site ID that is not reserved, and a named tenant given no `--space`, or `--space tailnet`. Also a `registry import` source that cannot be read, is not UTF-8, or fails the registry loader's rules, an entry in it no reserve would accept, and a `registry export --output` that names a file the selected registry keeps: a registry file or its lock beside a file registry, or a SQLite database or its sidecar files. |
 | `confirmation_required` | A `release` or `space unmap` ran without `--yes` and nobody approved it. |
 | `pool_exhausted` | `calc next-free` or `subnet allocate` found no free block of the requested size. Nothing is written. |
-| `registry_failed` | The registry is missing, unreadable, or fails validation for the map the command touches. Reserve and allocate create a missing file, with two exceptions: `space reserve` in a named tenant and `space map` need the registry to exist, and fail with `registry_failed` without creating it. `tenant reserve` and `space reserve` in the default tenant create it. List, release, unmap, aggregate, and next-free do not create it either. Also a SQLite database that is missing, holds no registry for the routing key, was written by a newer `tsipam`, or was created by another program, and a write that waits more than 5 seconds for another command's lock. |
+| `registry_failed` | The registry is missing, unreadable, or fails validation for the map the command touches; `registry export` needs every map valid. Reserve and allocate create a missing file, with two exceptions: `space reserve` in a named tenant and `space map` need the registry to exist, and fail with `registry_failed` without creating it. `tenant reserve` and `space reserve` in the default tenant create it. List, release, unmap, aggregate, and next-free do not create it either. Also a SQLite database that is missing, holds no registry for the routing key, was written by a newer `tsipam`, or was created by another program, and a write that waits more than 5 seconds for another command's lock. |
 | `credentials_missing` | A live command ran without `TAILSCALE_TAILNET` or credentials, or a source it reads found no usable credentials in its provider's environment. |
 | `collection_failed` | `devices list`, `calc next-free`, or `subnet allocate` could not read the Tailscale API, or a source it reads was denied, throttled, timed out, or failed. A denial names the missing permission. |
 | `comparison_failed` | `plan` or `check` could not compare everything: an unreadable registry, a malformed tenant, a space that maps a site ID with no reservation, a failed API read, or a live value it cannot parse. Both exit 2 with empty stdout. |

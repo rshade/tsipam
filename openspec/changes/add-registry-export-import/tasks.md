@@ -130,11 +130,11 @@
 
 ## 5. Documentation and smoke
 
-- [ ] 5.1 Document both commands in `docs/reference/json-envelope.md` (the
+- [x] 5.1 Document both commands in `docs/reference/json-envelope.md` (the
       `document`/`counts` and `import` payloads), `exit-codes.md`
       (`import_refused` at 1, source failures at 2), and `registry-format.md` (export
       is canonical, not a byte copy); verify `mise run lint-md` passes
-- [ ] 5.2 Add `docs/how-to/export-and-import-a-registry.md` (snapshot for CI,
+- [x] 5.2 Add `docs/how-to/export-and-import-a-registry.md` (snapshot for CI,
       copy between tailnets, merge, plan, `--format human` in a pipe or
       redirect, and the sanitized-backup warning), link it from
       `docs/README.md`, and replace the no-migration note in
@@ -144,13 +144,13 @@
       tenants or sources;
       verify `mise run lint-md` passes and every
       command in it runs as written against a temp registry
-- [ ] 5.3 Add README examples for export and a merge import with their
+- [x] 5.3 Add README examples for export and a merge import with their
       `smoke/` cases in the same commit; verify `mise run smoke` passes
 
 ## 6. Integration verification
 
-- [ ] 6.1 Run `mise run test ::: lint ::: cross ::: smoke` and verify all pass
-- [ ] 6.2 Verify that no existing golden fixture other than the three schema
+- [x] 6.1 Run `mise run test ::: lint ::: cross ::: smoke` and verify all pass
+- [x] 6.2 Verify that no existing golden fixture other than the three schema
       goldens changed (`git diff --stat main -- '*testdata*'`)
 
 ## Workflow follow-up

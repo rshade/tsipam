@@ -161,6 +161,17 @@ Reserve creates the file when it is absent. List, release, `plan`, `check`,
 `check-policy`, `calc aggregate --from-registry`, and `calc next-free` require
 it to exist.
 
+## Exporting
+
+`tsipam registry export` writes a registry's reservations as a document in this
+format, from any backend. It is canonical, not a copy of the file: canonical
+keys, entries in the order the list commands sort them, site names without
+surrounding whitespace, bare strings for entries without metadata, no comments,
+and no empty maps. The same reservations always export to the same bytes, and
+the document is exactly the file `registry import` writes into an empty file
+registry. See
+[Export and import a registry](../how-to/export-and-import-a-registry.md).
+
 ## Version control
 
 Commit the registry next to the policy file it describes. The file is
