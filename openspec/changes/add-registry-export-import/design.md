@@ -212,9 +212,12 @@ spec. A pool's `usage` is copied the same way, and an external pool keeps
 - `--output` writes through a temporary file in the destination directory
   with mode `0600`, then renames it; stdout gets the summary envelope or
   message. Export stays `read-only`, so `--dry-run` writes no file and reports
-  the one it would write, and an `--output` that resolves to the selected
-  registry's own file is refused: replacing it, with a sanitized document above
-  all, would destroy the registry behind its lock. Over MCP the tool keeps its
+  the one it would write, and an `--output` that resolves to a file the selected
+  registry keeps (`backend.Selector.Owns`: any tailnet's registry file or lock
+  beside a file registry, or a SQLite database or its sidecars) is refused:
+  replacing one, with a sanitized document above all, would destroy a registry
+  behind its lock. A shell redirect cannot be refused, so the how-to names
+  snapshots apart from registry files. Over MCP the tool keeps its
   read-only hint, although `output` can still name another file; ax-go cannot
   hide one flag from a tool. A write error keeps its cause but not the OS path,
   which would name the destination directory unredacted.

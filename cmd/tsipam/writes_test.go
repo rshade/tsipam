@@ -56,7 +56,7 @@ func dryRunCases() map[string]dryRunCase {
 	return map[string]dryRunCase{
 		commandRegistryImport: {
 			args:  []string{"testdata/transfer/add-site-id.hujson", "--merge"},
-			would: "dry run: would import 1 entries (1 added, 0 updated; 0 unchanged)",
+			would: "dry run: would import 1 entry (1 added, 0 updated; 0 unchanged)",
 			// A refusal of the whole import keeps its report; one the source
 			// fails is the refusal that leaves stdout empty.
 			repeat:  []string{"testdata/transfer/held-site-id.hujson", "--merge"},

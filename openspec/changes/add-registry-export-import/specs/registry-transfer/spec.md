@@ -77,9 +77,7 @@ Without `--output`, export SHALL write the document itself to stdout in human
 mode, and in JSON mode an envelope whose `document` field holds the document
 text. With `--output <file>`, export SHALL write the document to
 that file atomically with mode `0600` and print only a summary result. With
-`--dry-run` it SHALL write no file and report the file it would write. An
-`--output` that resolves to the selected registry's own file SHALL be refused
-with exit 2, writing nothing.
+`--dry-run` it SHALL write no file and report the file it would write.
 
 #### Scenario: JSON export embeds the document
 
@@ -95,12 +93,25 @@ with exit 2, writing nothing.
 - **THEN** `snapshot.hujson` holds the document with mode `0600`, stdout holds
   only the summary result, and no partially written file is ever visible
 
+### Requirement: Export never replaces a registry file
+
+An `--output` that resolves to a file the selected registry keeps SHALL be
+refused with exit 2, writing nothing: beside a file registry, the registry file of
+any tailnet or its lock; for SQLite, the database or its sidecar files.
+
 #### Scenario: Export cannot replace its own registry
 
 - **WHEN** an operator runs `tsipam registry export --output` naming the
-  selected file registry, by any spelling of its path
-- **THEN** the command exits 2 with `error_code` `validation_error`, and the
+  selected file registry, or another tailnet's registry file beside it, by any
+  spelling of its path
+- **THEN** the command exits 2 with `error_code` `validation_error`, and every
   registry file is unchanged
+
+#### Scenario: A registry file name elsewhere is an ordinary file
+
+- **WHEN** `--output` names `production.ipam.hujson` in a directory that holds no
+  selected registry
+- **THEN** export writes the document there and exits 0
 
 ### Requirement: Export requires a complete, valid registry
 

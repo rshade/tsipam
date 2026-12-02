@@ -407,8 +407,27 @@ func TestExportRefusesTheRegistryFile(t *testing.T) {
 			t.Errorf("--output %s: run = %+v, want %s", output, run, codeValidationError)
 		}
 	}
+	other := filepath.Join(dir, "staging.ipam.hujson")
+	run := runTransfer(t, dir, "", commandRegistry, "export", "--output", other)
+	if failure := decodeFailure(t, run.stderr); run.code != exitUsage || failure.ErrorCode != codeValidationError {
+		t.Errorf("--output %s: run = %+v, want %s", other, run, codeValidationError)
+	}
 	if raw, err := os.ReadFile(path); err != nil || string(raw) != transferRegistry {
 		t.Errorf("the registry changed: %s, %v", raw, err)
+	}
+}
+
+// A file named like a registry, but outside the registry's directory, is just
+// a file.
+func TestExportWritesARegistryNameElsewhere(t *testing.T) {
+	t.Parallel()
+	output := filepath.Join(t.TempDir(), localTailnet+".ipam.hujson")
+	run := runTransfer(t, registryDirWith(t, transferRegistry), "", commandRegistry, "export", "--output", output)
+	if run.code != exitOK {
+		t.Fatalf("run = %+v", run)
+	}
+	if _, err := os.Stat(output); err != nil {
+		t.Errorf("no file at %s: %v", output, err)
 	}
 }
 
@@ -420,5 +439,21 @@ func TestReadAllCancelableEndsWithItsContext(t *testing.T) {
 	cancel()
 	if _, err := readAllCancelable(ctx, reader); !errors.Is(err, context.Canceled) {
 		t.Errorf("error = %v, want context.Canceled from a read that never ends", err)
+	}
+}
+
+// A refusal names its conflicts in words: one entry, or many.
+func TestRefusalCountsConflictsInWords(t *testing.T) {
+	t.Parallel()
+	for source, want := range map[string]string{
+		`{"siteIDs": {"3": "Chicago"}}`:              "(conflict): 1 conflicting entry\n",
+		`{"siteIDs": {"3": "Chicago", "01": "lab"}}`: "(conflict): 2 conflicting entries\n",
+	} {
+		run := runTransfer(t, registryDirWith(t, transferRegistry), "",
+			commandRegistry, "import", writeSource(t, source), "--merge", "--plan", "--format", formatHuman)
+		first, _, _ := strings.Cut(run.stdout, "\n")
+		if run.code != exitFailure || !strings.HasSuffix(first+"\n", want) {
+			t.Errorf("run = %+v, want a first line ending %q", run, want)
+		}
 	}
 }

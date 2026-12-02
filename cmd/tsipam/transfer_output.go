@@ -171,7 +171,7 @@ func importMessage(o *outputEnvelope) string {
 	for _, counts := range report.Counts {
 		add, update, unchanged = add+counts.Add, update+counts.Update, unchanged+counts.Unchanged
 	}
-	object := fmt.Sprintf("%d entries (%d added, %d updated; %d unchanged)", add+update, add, update, unchanged)
+	object := fmt.Sprintf("%s (%d added, %d updated; %d unchanged)", entries(add+update), add, update, unchanged)
 	const nothing = "every entry is unchanged"
 	// --plan and --dry-run are one rehearsal, so they say the same.
 	switch {
@@ -186,6 +186,14 @@ func importMessage(o *outputEnvelope) string {
 	}
 }
 
+// entries counts import entries in words.
+func entries(count int) string {
+	if count == 1 {
+		return "1 entry"
+	}
+	return fmt.Sprintf("%d entries", count)
+}
+
 func (o *importOutput) conflicts() int {
 	conflicts := 0
 	for _, counts := range o.Counts {
@@ -197,7 +205,7 @@ func (o *importOutput) conflicts() int {
 func (o *importOutput) refusalText() string {
 	text := "the import would be refused (" + o.Refusal + ")"
 	if conflicts := o.conflicts(); conflicts > 0 {
-		text += fmt.Sprintf(": %d conflicting entries", conflicts)
+		text += ": " + strings.Replace(entries(conflicts), "entr", "conflicting entr", 1)
 	}
 	return text
 }

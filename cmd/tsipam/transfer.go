@@ -72,7 +72,7 @@ func executeExport(cmd *cobra.Command, state *commandState, tailnetFlag, outputP
 		return err
 	}
 	registerSweepValue(outputSanitizer, kindPath, outputPath)
-	if err = refuseRegistryOutput(cmd, state, tailnet, outputPath); err != nil {
+	if err = refuseRegistryOutput(cmd, state, outputPath); err != nil {
 		return err
 	}
 	rehearsing := ax.DryRunFromContext(cmd.Context())
@@ -107,10 +107,10 @@ func executeExport(cmd *cobra.Command, state *commandState, tailnetFlag, outputP
 		})
 }
 
-// refuseRegistryOutput refuses an --output that is the selected registry's own
-// file: replacing it with a document, a sanitized one above all, would destroy
-// the registry, and would bypass its lock.
-func refuseRegistryOutput(cmd *cobra.Command, state *commandState, tailnet, outputPath string) error {
+// refuseRegistryOutput refuses an --output that is a file the selected registry
+// keeps: replacing one with a document, a sanitized one above all, would
+// destroy a registry behind its lock.
+func refuseRegistryOutput(cmd *cobra.Command, state *commandState, outputPath string) error {
 	if outputPath == "" {
 		return nil
 	}
@@ -118,26 +118,12 @@ func refuseRegistryOutput(cmd *cobra.Command, state *commandState, tailnet, outp
 	if err != nil {
 		return err
 	}
-	output := resolvedPath(outputPath)
-	for _, location := range target.locations(tailnet) {
-		if resolvedPath(location) == output {
-			return invalidInput(
-				fmt.Errorf("--output %s is the registry being exported; choose another file", outputPath),
-			)
-		}
+	if target.owns(outputPath) {
+		return invalidInput(
+			fmt.Errorf("--output %s is a file of the selected registry; choose another file", outputPath),
+		)
 	}
 	return nil
-}
-
-// resolvedPath is path made absolute, with symlinks resolved when it exists.
-func resolvedPath(path string) string {
-	if resolved, err := filepath.EvalSymlinks(path); err == nil {
-		path = resolved
-	}
-	if absolute, err := filepath.Abs(path); err == nil {
-		return absolute
-	}
-	return filepath.Clean(path)
 }
 
 // pathFreeError keeps an OS error's operation and cause but not its path, which
