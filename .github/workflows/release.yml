@@ -141,7 +141,7 @@ jobs:
           ref: ${{ inputs.repair_tag != '' && inputs.repair_tag || needs.release-please.outputs.tag_name }}
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Build artifacts with goreleaser
         run: mise run release-build

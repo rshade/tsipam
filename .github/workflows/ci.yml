@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Run markdownlint
         run: mise run lint-md
@@ -43,7 +43,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Lint PR commits
         env:
@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Run govulncheck
         run: mise run govulncheck
@@ -74,7 +74,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: go.mod Go version matches mise.toml
         run: mise run go-version-check
@@ -100,7 +100,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Build
         run: mise run build
@@ -123,7 +123,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Run golangci-lint
         run: mise run lint-go
@@ -137,7 +137,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install pinned tools
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Check dependency licenses
         run: mise run license-check
@@ -170,7 +170,7 @@ jobs:
 
       - name: Install pinned tools
         if: steps.goreleaser.outputs.changed == 'true'
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
 
       - name: Validate and snapshot-build
         if: steps.goreleaser.outputs.changed == 'true'
