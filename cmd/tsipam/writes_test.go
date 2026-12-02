@@ -54,6 +54,14 @@ const writesRegistry = `{
 // dryRunCases covers every command whose contract says it writes.
 func dryRunCases() map[string]dryRunCase {
 	return map[string]dryRunCase{
+		commandRegistryImport: {
+			args:  []string{"testdata/transfer/add-site-id.hujson", "--merge"},
+			would: "dry run: would import 1 entries (1 added, 0 updated; 0 unchanged)",
+			// A refusal of the whole import keeps its report; one the source
+			// fails is the refusal that leaves stdout empty.
+			repeat:  []string{"testdata/transfer/held-site-id.hujson", "--merge"},
+			refused: []string{"testdata/transfer/host-bits.hujson", "--merge"}, refusedCode: codeValidationError,
+		},
 		commandSiteIDReserve: {
 			args: []string{"2", "branch"}, would: "dry run: would reserve site ID 2 for \"branch\"",
 			repeat: []string{"1", "hq"}, refused: []string{"1", "branch"}, refusedCode: codeRegistryCollision,
@@ -183,6 +191,8 @@ func TestCapabilityClassesArePublished(t *testing.T) {
 			want = "mutate"
 		case "allocate":
 			want = "create"
+		case "import":
+			want = "mutate"
 		case "release", "unmap", "remove":
 			want = "delete"
 		}
@@ -277,6 +287,10 @@ func TestDryRunReportsTheOutcomeAndWritesNothing(t *testing.T) {
 				t.Errorf("real run = %+v, want a write and no mark", committed)
 			}
 			data.Message, actual.Message = "", ""
+			// An import's rehearsal is its plan, which says so in its own report too.
+			if data.Import != nil && actual.Import != nil {
+				data.Import.Planned, actual.Import.Planned = false, false
+			}
 			if got, want := marshalOutput(t, data), marshalOutput(t, actual); got != want {
 				t.Errorf("rehearsed data %s, real data %s", got, want)
 			}

@@ -126,6 +126,10 @@ func inputCases() []inputCase {
 			flags: [][2]string{{"cidr", "10.0.0.0/25"}, {"cidr", "10.0.0.128/25"}},
 		},
 		{command: []string{commandCheckPolicy}, flags: [][2]string{{"policy-file", "private-policy.hujson"}}},
+		{
+			command: []string{commandRegistry, "import"}, flags: [][2]string{{"source", "import-source.hujson"}},
+			extra: []string{"--merge"},
+		},
 	}
 }
 
@@ -144,10 +148,17 @@ func runInput(t *testing.T, env map[string]string, args []string) inputRun {
 	dir := t.TempDir()
 	path := writeAggregateRegistry(t, dir, localTailnet, inputsRegistry)
 	policy := policyFile(t, dir, `{"ipsets":{"ipset:hq":["10.0.0.0/25"]}}`)
+	source := filepath.Join(dir, "import-source.hujson")
+	if err := os.WriteFile(source, []byte(`{"siteIDs": {"9": "nine"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	args = slices.Clone(args)
 	for index, arg := range args {
-		if arg == "private-policy.hujson" {
+		switch arg {
+		case "private-policy.hujson":
 			args[index] = policy
+		case "import-source.hujson":
+			args[index] = source
 		}
 	}
 	if args[0] != commandCalc || args[1] == "next-free" {

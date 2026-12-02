@@ -211,7 +211,13 @@ spec. A pool's `usage` is copied the same way, and an external pool keeps
   `export | import -` scenario say so.
 - `--output` writes through a temporary file in the destination directory
   with mode `0600`, then renames it; stdout gets the summary envelope or
-  message.
+  message. Export stays `read-only`, so `--dry-run` writes no file and reports
+  the one it would write, and an `--output` that resolves to the selected
+  registry's own file is refused: replacing it, with a sanitized document above
+  all, would destroy the registry behind its lock. Over MCP the tool keeps its
+  read-only hint, although `output` can still name another file; ax-go cannot
+  hide one flag from a tool. A write error keeps its cause but not the OS path,
+  which would name the destination directory unredacted.
 
 The `--output` path and the import source path are registered as `kindPath`
 sweep values, like `check-policy`'s policy path.
@@ -243,7 +249,10 @@ existing stderr notice that sanitization is active makes that visible.
 - **Side-effect class:** `registry export` is `read-only` and `registry import`
   is `mutate` in `leafContracts`. Import adds and updates, and never removes.
 - **Dry run:** `--dry-run` on `import` is the same run as `--plan`, with
-  `meta.dry_run` set. A pure plan needs no rehearsing transaction.
+  `meta.dry_run` set. A pure plan needs no rehearsing transaction. Both report
+  as every tsipam rehearsal does: `status` `ok` and `changed` `true` when the
+  import would write, and one message beginning `dry run:`, so their `.data` is
+  equal.
 - **Inputs:** `import` takes its source by position or by `--source`, through
   `bindInputs`. `-` means stdin either way. In an MCP call there is no stdin, so
   `-` reads nothing and fails as an empty document.

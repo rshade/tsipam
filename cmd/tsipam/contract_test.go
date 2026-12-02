@@ -390,6 +390,27 @@ func TestInvalidSanitizeKeyRefusesBeforeRegistryMutation(t *testing.T) {
 	}
 }
 
+// TestTransferOutputTypesRequireExplicitFieldDecisions covers the registry
+// import report, which nests its own types.
+func TestTransferOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
+	t.Parallel()
+	if missing := sanitize.UnhandledFields[importOutput](
+		"Mode", "Planned", "Changed", "Counts", "Entries", "Dropped", "Refusal",
+	); len(missing) != 0 {
+		t.Errorf("importOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[importEntryOutput](
+		"Tenant", "Space", "Kind", "Key", "Target", "Site", "Settings", "Action", "Existing", "Reason",
+	); len(missing) != 0 {
+		t.Errorf("importEntryOutput fields without an explicit sanitization decision: %v", missing)
+	}
+	if missing := sanitize.UnhandledFields[rawKeyOutput](
+		"Tenant", "Space", "Kind", "Site", "Raw", "Canonical",
+	); len(missing) != 0 {
+		t.Errorf("rawKeyOutput fields without an explicit sanitization decision: %v", missing)
+	}
+}
+
 func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 	t.Parallel()
 
@@ -398,6 +419,7 @@ func TestSanitizedOutputTypesRequireExplicitFieldDecisions(t *testing.T) {
 		"Changed", "ID", "CIDR", "Address", "Site", "Service", "SiteIDs", "SubnetPools",
 		"ServiceAddresses", "Port", "Device", "UDPPorts", "Devices", "Subnets", "Supernets", "FreeBlocks", "BlockInfo",
 		"Comparison", "PolicyComparison", "Events", "Usage", "Mappings", "Tenants", "Spaces", "Source", "Sources",
+		"Document", "Counts", "Import",
 	); len(missing) != 0 {
 		t.Errorf("outputEnvelope fields without an explicit sanitization decision: %v", missing)
 	}

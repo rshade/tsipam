@@ -1322,3 +1322,183 @@ func TestInvalidSourceSanitizesItsIdentities(t *testing.T) {
 		}
 	}
 }
+
+// transferSecrets is a registry whose every identity is a secret, and the
+// values that must stay visible.
+const transferSecrets = `{
+	"siteIDs": {"3": {"site": "site-secret", "owner": "owner-secret"}},
+	"subnetPools": {"10.44.0.0/16": "pool-site-secret"},
+	"serviceAddresses": {"100.100.100.44": "svc:service-secret"},
+	"udpPorts": {"udp-site-secret": {"41642": "device-secret"}},
+	"tenants": {
+		"acme-secret": {"addressSpaces": {"corp-secret": {
+			"sites": {"3": "site-secret"},
+			"sources": {"source-secret": {"type": "aws-vpc", "settings": {"region": "eu-north-1", "resource": "subnet"}}},
+		}}},
+		"globex-secret": {"addressSpaces": {"corp-secret": {}}},
+	},
+}`
+
+func transferSecretValues() []string {
+	return []string{
+		"site-secret", "owner-secret", "10.44.0.0/16", "pool-site-secret", "100.100.100.44", "service-secret",
+		"udp-site-secret", "device-secret", "acme-secret", "globex-secret", "corp-secret", "source-secret",
+		"eu-north-1",
+	}
+}
+
+// A sanitized export hides every identity, keeps site IDs, ports, source types,
+// setting names, and enum values, and keeps two tenants apart.
+func TestSanitizedExportDocument(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	writeAggregateRegistry(t, dir, localTailnet, transferSecrets)
+	var stdout, stderr bytes.Buffer
+	code := runCLI(context.Background(), []string{
+		commandRegistry, "export", "--registry-dir", dir, "--sanitize", "identity", "--format", formatHuman,
+	}, fixedKeyGetenv, &stdout, &stderr, nil)
+	if code != exitOK {
+		t.Fatalf("exit = %d: %s", code, stderr.String())
+	}
+	document := stdout.String()
+	for _, secret := range transferSecretValues() {
+		assertNoLeak(t, document, secret)
+	}
+	for _, visible := range []string{`"3"`, `"41642"`, `"aws-vpc"`, `"region"`, `"resource": "subnet"`} {
+		if !strings.Contains(document, visible) {
+			t.Errorf("sanitized document lost %s:\n%s", visible, document)
+		}
+	}
+	acme, globex := placeholderFor(t, kindTenant, "acme-secret"), placeholderFor(t, kindTenant, "globex-secret")
+	if acme == globex || !strings.Contains(document, acme) || !strings.Contains(document, globex) {
+		t.Errorf("tenants %s and %s are not both distinct in:\n%s", acme, globex, document)
+	}
+}
+
+func TestSanitizedImportReport(t *testing.T) {
+	t.Parallel()
+	source := filepath.Join(t.TempDir(), "source.hujson")
+	if err := os.WriteFile(source, []byte(transferSecrets), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{formatJSON, formatHuman} {
+		var stdout, stderr bytes.Buffer
+		code := runCLI(context.Background(), []string{
+			commandRegistry, "import", source, "--plan", "--registry-dir", t.TempDir(), "--sanitize", "identity",
+			"--format", mode,
+		}, fixedKeyGetenv, &stdout, &stderr, nil)
+		if code != exitOK {
+			t.Fatalf("%s: exit = %d: %s", mode, code, stderr.String())
+		}
+		for _, secret := range transferSecretValues() {
+			assertNoLeak(t, stdout.String(), secret)
+		}
+		if !strings.Contains(stdout.String(), "aws-vpc") {
+			t.Errorf("%s: the source type is hidden: %s", mode, stdout.String())
+		}
+	}
+}
+
+// The loader refuses these sources with errors that echo what they read,
+// before any of it validated.
+func TestImportSourceErrorsAreSwept(t *testing.T) {
+	t.Parallel()
+	for name, content := range map[string]string{
+		"tenant name": `{"tenants": {"bad:acme-secret": {}}}`,
+		"pool":        `{"subnetPools": {"10.44.0.1/16": "pool-site-secret"}}`,
+		"source":      `{"tenants": {"acme-secret": {"addressSpaces": {"corp-secret": {"sources": {"source-secret": {"type": "aws-vpc", "settings": {"region": "eu-north-1", "token": "x"}}}}}}}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			source := filepath.Join(t.TempDir(), "source-secret.hujson")
+			if err := os.WriteFile(source, []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			code := runCLI(context.Background(), []string{
+				commandRegistry, "import", source, "--registry-dir", t.TempDir(), "--sanitize", "identity",
+			}, fixedKeyGetenv, &stdout, &stderr, nil)
+			stderrText := failureText(t, stderr.String())
+			if code != exitUsage || stdout.Len() != 0 {
+				t.Fatalf("exit = %d, stdout %q; stderr: %s", code, stdout.String(), stderrText)
+			}
+			for _, secret := range append(transferSecretValues(), "bad:acme-secret", "10.44.0.1/16", source) {
+				assertNoLeak(t, stderrText, secret)
+			}
+		})
+	}
+}
+
+// A planned conflict's reason names what only the target holds, and a raw
+// UDP-site spelling is a site; both are redacted, and a source's stored type
+// stays visible.
+func TestSanitizedPlanReasonsAndRawKeys(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	writeAggregateRegistry(t, dir, localTailnet, `{
+		"siteIDs": {"3": "target-site-secret"},
+		"tenants": {
+			"zeta-secret": {"addressSpaces": {"hidden-secret": {
+				"sites": {"3": "target-site-secret"},
+				"subnetPools": {"10.77.0.0/16": "Boston"},
+				"sources": {"use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}}},
+			}}},
+			"globex": {"addressSpaces": {"corp": {}}},
+		},
+	}`)
+	source := filepath.Join(t.TempDir(), "source.hujson")
+	if err := os.WriteFile(source, []byte(`{
+		"udpPorts": {" udp-site-secret ": {"41641": "gw01"}},
+		"tenants": {
+			"zeta-secret": {"addressSpaces": {"hidden-secret": {
+				"subnetPools": {"10.77.2.0/24": "Chicago"},
+				"sources": {"use1": {"type": "aws-vpc", "settings": {"region": "us-east-1"}}},
+			}}},
+			"globex": {"addressSpaces": {"corp": {"sites": {"3": "target-site-secret"}}}},
+		},
+	}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{formatJSON, formatHuman} {
+		var stdout, stderr bytes.Buffer
+		code := runCLI(context.Background(), []string{
+			commandRegistry, "import", source, "--merge", "--plan", "--registry-dir", dir,
+			"--sanitize", "identity", "--format", mode,
+		}, fixedKeyGetenv, &stdout, &stderr, nil)
+		if code != exitFailure {
+			t.Fatalf("%s: exit = %d, want a refused plan: %s", mode, code, stderr.String())
+		}
+		for _, secret := range []string{
+			"10.77.0.0/16", "zeta-secret", "hidden-secret", "target-site-secret", "udp-site-secret", "Boston",
+		} {
+			assertNoLeak(t, stdout.String(), secret)
+			assertNoLeak(t, failureText(t, stderr.String()), secret)
+		}
+		if mode == formatJSON && !strings.Contains(stdout.String(), `"existing":"aws-vpc"`) {
+			t.Errorf("the stored source type is hidden: %s", stdout.String())
+		}
+	}
+}
+
+// An --output failure names neither the destination directory nor its file.
+func TestExportOutputFailureIsSwept(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	writeAggregateRegistry(t, dir, localTailnet, `{"siteIDs": {"1": "hq"}}`)
+	locked := filepath.Join(t.TempDir(), "acmecorp-private")
+	if err := os.Mkdir(locked, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := runCLI(context.Background(), []string{
+		commandRegistry, "export", "--output", filepath.Join(locked, "globex-backup.hujson"),
+		"--registry-dir", dir, "--sanitize", "identity",
+	}, fixedKeyGetenv, &stdout, &stderr, nil)
+	text := failureText(t, stderr.String())
+	if code != exitUsage || stdout.Len() != 0 {
+		t.Fatalf("exit = %d, stdout %q: %s", code, stdout.String(), text)
+	}
+	for _, secret := range []string{"acmecorp-private", "globex-backup"} {
+		assertNoLeak(t, text, secret)
+	}
+}

@@ -119,6 +119,14 @@ func classifyCases() []classifyCase {
 			err: &driftError{sentinel: errPolicyDrift, count: 2},
 		},
 		{
+			name: "import refused", exit: exitFailure, code: codeImportRefused, fix: "--plan lists them",
+			err: &importRefusedError{message: text, refusal: "conflict", conflicts: 2},
+		},
+		{
+			name: "import plan refused", exit: exitFailure, code: codeImportRefused, fix: "--merge",
+			err: &importRefusedError{message: "plan: " + text, refusal: "non_empty_target"},
+		},
+		{
 			name: "credentials", err: &credentialsError{err: plain},
 			code: codeCredentialsMissing, exit: exitUsage, fix: "TAILSCALE_API_KEY",
 		},

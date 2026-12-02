@@ -85,7 +85,7 @@
 
 ## 4. CLI: `registry export` and `registry import`
 
-- [ ] 4.1 Add `export` to the `registry` command group (`--output`, the
+- [x] 4.1 Add `export` to the `registry` command group (`--output`, the
       registry flags) rendering text, JSON envelope (`document`, `counts`), or
       a `0600` atomic temp-file-and-rename write. Call the service through
       `target.go`, and give each command file that imports `hujsonstore` its
@@ -94,7 +94,7 @@
       envelope golden with the `tenants`, `address_spaces`, `site_mappings`,
       and `sources` counts, file mode and the absence of a temp file on failure, and exit 2 for
       a missing registry, a malformed map, and an invalid tenant
-- [ ] 4.2 Add `import <file|->` with `--merge`, `--plan`, and
+- [x] 4.2 Add `import <file|->` with `--merge`, `--plan`, and
       `--drop-unknown`: read the source, reject invalid UTF-8, pre-register
       sweep values, parse, apply the unknown-keys refusal, call the service
       through `target.go`, and render the `import` envelope with `dropped` and
@@ -103,14 +103,14 @@
       mode (exit 1, empty stdout) and plan mode (exit 1, report on stdout),
       success (exit 0, `status: ok`), an all-unchanged merge (`status:
       no_changes`), and a `tenants` source that is not refused as unknown
-- [ ] 4.3 Add a CLI test that exports a HuJSON registry, imports it with
+- [x] 4.3 Add a CLI test that exports a HuJSON registry, imports it with
       `--registry sqlite://`, exports that, and compares the two documents
       byte for byte; verify it passes
-- [ ] 4.4 Give `import_refused` its error code in `classify`, with the verdict
+- [x] 4.4 Give `import_refused` its error code in `classify`, with the verdict
       codes that exit 1, and return it after a refused plan's report; verify the
       table test in `errors_test.go` gains both rows and CLI tests assert the
       code, the exit status, and empty stdout on an applied refusal
-- [ ] 4.5 Wire sanitization: placeholders applied after ordering in the
+- [x] 4.5 Wire sanitization: placeholders applied after ordering in the
       rendered export, tenant, space, and source names and identifying
       source setting values as identities, the import
       report's field kinds, and path sweep values; verify
@@ -118,11 +118,11 @@
       whose placeholders differ, a sanitized source declaration (type and
       setting names visible), a sanitized import report, and a loader error
       that echoes a tenant or source value
-- [ ] 4.6 Update `schema.go`'s exit-code 1 text and sanitization text, then
+- [x] 4.6 Update `schema.go`'s exit-code 1 text and sanitization text, then
       regenerate the three schema goldens in `testdata/` with `-update`; verify
       the golden diffs add only the `registry` commands and the two text
       changes, and that the schema delta's scenarios hold
-- [ ] 4.7 Declare both commands in `leafContracts` (`read-only` and `mutate`),
+- [x] 4.7 Declare both commands in `leafContracts` (`read-only` and `mutate`),
       take the import source through `bindInputs` as `--source`, make
       `--dry-run` on import the same run as `--plan`, and add both to the pinned
       MCP tool set; verify `import` has a dry-run case and an input case, and

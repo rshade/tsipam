@@ -3,7 +3,7 @@
   "version": "tsipam 0.0.0-unknown",
   "schema_version": "1",
   "description": "Allocate and plan Tailscale address space through a local, comment-preserving registry and read-only control-plane inventory.",
-  "sanitization": "TAILSCALE_SANITIZE=off|identity|strict sanitizes rendered output after collection; a non-off environment value overrides --sanitize. Device names, addresses, and routes; device users and hostnames; tailnet routing keys; site names; service identities; reservation owners; reserved subnet CIDRs; reserved service addresses; and UDP-port site and device labels are replaced. Device tags stay visible at identity as policy vocabulary and are redacted at strict. Device OS, authorized, and ephemeral stay visible. UDP port numbers remain visible. strict otherwise matches identity. calc split, positional aggregate, and info output (stateless arithmetic over CLI-supplied CIDRs) is not sanitized because it contains no tailnet-derived data; calc aggregate --from-registry and calc next-free output reflects registry or live-route data and is sanitized. plan/check redact comparison identities and both tailnet sources; numeric site IDs and drift counts remain visible. check-policy redacts ipset names, CIDRs, site labels, and registry aliases; drift counts remain visible. Set TAILSCALE_SANITIZE_KEY (64 hex characters) for stable tailnet-scoped placeholders; without it placeholders are artifact-scoped.",
+  "sanitization": "TAILSCALE_SANITIZE=off|identity|strict sanitizes rendered output after collection; a non-off environment value overrides --sanitize. Device names, addresses, and routes; device users and hostnames; tailnet routing keys; site names; service identities; reservation owners; reserved subnet CIDRs; reserved service addresses; and UDP-port site and device labels are replaced. Device tags stay visible at identity as policy vocabulary and are redacted at strict. Device OS, authorized, and ephemeral stay visible. UDP port numbers remain visible. strict otherwise matches identity. calc split, positional aggregate, and info output (stateless arithmetic over CLI-supplied CIDRs) is not sanitized because it contains no tailnet-derived data; calc aggregate --from-registry and calc next-free output reflects registry or live-route data and is sanitized. plan/check redact comparison identities and both tailnet sources; numeric site IDs and drift counts remain visible. check-policy redacts ipset names, CIDRs, site labels, and registry aliases; drift counts remain visible. registry export documents and registry import reports are sanitized like registry list output, so a sanitized export is for sharing and cannot restore a registry. Set TAILSCALE_SANITIZE_KEY (64 hex characters) for stable tailnet-scoped placeholders; without it placeholders are artifact-scoped.",
   "flags": [
     {
       "name": "dry-run",
@@ -402,8 +402,35 @@
     },
     {
       "name": "registry",
-      "summary": "Inspect the registry itself.",
+      "summary": "Inspect the registry itself, and move it between registries.",
       "usage": "registry"
+    },
+    {
+      "name": "registry export",
+      "summary": "Write the registry as one canonical HuJSON document.",
+      "usage": "registry export",
+      "flags": [
+        {
+          "name": "output",
+          "usage": "write the document to this file instead of stdout",
+          "default": ""
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        }
+      ]
     },
     {
       "name": "registry history",
@@ -438,6 +465,48 @@
         {
           "name": "since",
           "usage": "keep only events at or after this RFC 3339 time",
+          "default": ""
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "registry import",
+      "summary": "Apply a HuJSON registry document to the registry in one transaction.",
+      "usage": "registry import \u003cfile\u003e",
+      "flags": [
+        {
+          "name": "drop-unknown",
+          "usage": "import without top-level keys this version does not know, instead of refusing",
+          "default": "false"
+        },
+        {
+          "name": "merge",
+          "usage": "add to a registry that already holds reservations",
+          "default": "false"
+        },
+        {
+          "name": "plan",
+          "usage": "report what the import would do and write nothing",
+          "default": "false"
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "source",
+          "usage": "registry document to import, or - for stdin (instead of \u003cfile\u003e)",
           "default": ""
         },
         {
@@ -1298,7 +1367,7 @@
     },
     {
       "code": 1,
-      "description": "a valid operation was refused, such as a registry collision or a calc split producing too many subnets to materialize, or check/check-policy found allocation drift"
+      "description": "a valid operation was refused, such as a registry collision or a calc split producing too many subnets to materialize, or check/check-policy found allocation drift, or a registry import was refused, or planned as refused"
     },
     {
       "code": 2,

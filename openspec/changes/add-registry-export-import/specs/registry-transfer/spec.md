@@ -76,7 +76,10 @@ registry and exporting again SHALL reproduce the first export byte for byte.
 Without `--output`, export SHALL write the document itself to stdout in human
 mode, and in JSON mode an envelope whose `document` field holds the document
 text. With `--output <file>`, export SHALL write the document to
-that file atomically with mode `0600` and print only a summary result.
+that file atomically with mode `0600` and print only a summary result. With
+`--dry-run` it SHALL write no file and report the file it would write. An
+`--output` that resolves to the selected registry's own file SHALL be refused
+with exit 2, writing nothing.
 
 #### Scenario: JSON export embeds the document
 
@@ -91,6 +94,13 @@ that file atomically with mode `0600` and print only a summary result.
 - **WHEN** an operator runs `tsipam registry export --output snapshot.hujson`
 - **THEN** `snapshot.hujson` holds the document with mode `0600`, stdout holds
   only the summary result, and no partially written file is ever visible
+
+#### Scenario: Export cannot replace its own registry
+
+- **WHEN** an operator runs `tsipam registry export --output` naming the
+  selected file registry, by any spelling of its path
+- **THEN** the command exits 2 with `error_code` `validation_error`, and the
+  registry file is unchanged
 
 ### Requirement: Export requires a complete, valid registry
 
@@ -368,7 +378,8 @@ in which case they SHALL be reported as dropped. The known top-level keys are
 ### Requirement: Import result envelope
 
 Import SHALL emit an envelope with `command` `"registry import"`, `status`
-`"ok"` when it wrote, or `"no_changes"` when it did not, and an `import`
+`"ok"` when it wrote, or for a plan would write, and `"no_changes"` otherwise,
+and an `import`
 object holding `mode` (`empty` or `merge`), `planned`, `changed`, per-kind
 action counts, the sorted `entries`, a `dropped` object, and `refusal` when a
 plan would be refused.
