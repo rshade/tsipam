@@ -14,7 +14,8 @@ The owner decided the following on 2026-11-30.
 
 - **`update` commands.** `site-id`, `subnet`, `service`, `port`, `tenant`, and
   `space` gain `update`. It sets and clears metadata, and for a reservation can
-  move it to another site, Service, or device. It never changes the key and
+  move it to another site ID, Service, or device. A pool keeps its site and
+  ticket. It never changes the key and
   never creates one. Reassigning needs approval, as a release does.
 - **Preconditions.** Update and removal API methods accept an optional
   precondition, so a form that shows old state cannot overwrite or remove a

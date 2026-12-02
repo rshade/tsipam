@@ -27,7 +27,7 @@ NOT change its key.
 
 - **GIVEN** `10.0.0.0/24` is reserved in space `corp` of `acme` and in the
   default space
-- **WHEN** `subnet update 10.0.0.0/24 --tenant acme --space corp --ticket T-2` runs
+- **WHEN** `subnet update 10.0.0.0/24 --tenant acme --space corp --owner bob` runs
 - **THEN** only the pool in `corp` changes
 
 ### Requirement: Update never creates
@@ -58,11 +58,12 @@ Update SHALL set each supplied `--owner`, `--description`, `--ticket`, or
 `--reserved-at`, clear each field named by a repeatable `--clear`, and keep every
 other field. `--clear` SHALL accept `owner`, `description`, `ticket`, and
 `reserved_at`. UDP ports have no metadata, so `port update` SHALL have none of
-these flags.
+these flags. `subnet update` SHALL have no `--ticket` and SHALL refuse
+`--clear ticket` (see "A pool keeps its site and ticket").
 
 #### Scenario: Clearing a field
 
-- **GIVEN** a reservation with owner `alice` and ticket `T-1`
+- **GIVEN** a Service address reserved with owner `alice` and ticket `T-1`
 - **WHEN** it is updated with `--clear ticket`
 - **THEN** it keeps owner `alice` and has no ticket field in any output
 
@@ -102,11 +103,10 @@ stored `reserved_at` unless asked to by one of those two flags.
 
 ### Requirement: Reservations can be reassigned
 
-`--new-site` on `site-id update` and `subnet update`, `--new-service` on
-`service update`, and `--new-device` on `port update` SHALL change what the key
-is assigned to, validating the value as `reserve` does. A value equal to the
-stored one SHALL change nothing. A UDP port's site is part of its key and SHALL
-NOT change.
+`--new-site` on `site-id update`, `--new-service` on `service update`, and
+`--new-device` on `port update` SHALL change what the key is assigned to,
+validating the value as `reserve` does. A value equal to the stored one SHALL
+change nothing. A UDP port's site is part of its key and SHALL NOT change.
 
 #### Scenario: Moving a Service address
 
@@ -119,23 +119,75 @@ NOT change.
 - **WHEN** `service reserve 100.100.100.8 svc:other` runs on that address
 - **THEN** it is refused with `registry_collision`, as before
 
-### Requirement: A pool reassignment obeys the overlap rule
+### Requirement: A pool keeps its site and ticket
 
-`subnet update --new-site` SHALL be refused with `registry_collision` when
-another pool of the same space and address family overlaps the CIDR and belongs
-to a site other than the new one. The pool being updated SHALL NOT count against
-itself. `subnet update --usage` SHALL change usage as a repeat `reserve` does.
+`subnet update` SHALL have no `--new-site` and no `--ticket` flag, and SHALL
+refuse `--clear ticket` with `validation_error`. The `update_subnet_pool` method
+SHALL carry neither, SHALL refuse `ticket` in its clear list with
+`invalid_input`, and SHALL still return the stored entry. `--usage` SHALL change
+usage as a repeat `reserve` does.
 
-#### Scenario: A nested pool blocks the move
+#### Scenario: Moving a pool
+
+- **GIVEN** `10.0.1.0/24` is reserved for `hq` with ticket `T-1`
+- **WHEN** `subnet update 10.0.1.0/24 --new-site lab --yes` runs
+- **THEN** it exits 2 with `validation_error` for the unknown flag, and the pool
+  is still reserved for `hq` with ticket `T-1`
+
+#### Scenario: Changing a pool's ticket
+
+- **GIVEN** `10.0.1.0/24` is reserved for `hq` with ticket `T-1`
+- **WHEN** `subnet update 10.0.1.0/24 --ticket T-2` runs
+- **THEN** it exits 2 with `validation_error` for the unknown flag, and the
+  ticket is still `T-1`
+
+#### Scenario: Clearing a pool's ticket
+
+- **GIVEN** `10.0.1.0/24` is reserved for `hq` with ticket `T-1`
+- **WHEN** `subnet update 10.0.1.0/24 --clear ticket` runs
+- **THEN** it exits 2 with `validation_error` saying a pool's ticket does not
+  change, and the ticket is still `T-1`
+
+#### Scenario: The schema omits them
+
+- **WHEN** `tsipam -schema` runs
+- **THEN** `subnet update` lists neither `new-site` nor `ticket`
+
+#### Scenario: The API refuses a ticket clear
+
+- **GIVEN** `10.0.1.0/24` is reserved for `hq` with ticket `T-1`
+- **WHEN** `update_subnet_pool` is called with `ticket` in its clear list
+- **THEN** it fails with `invalid_input` and the ticket is still `T-1`
+
+#### Scenario: A pool's other metadata
+
+- **GIVEN** `10.0.1.0/24` is reserved for `hq` with ticket `T-1` and usage
+  `routed`
+- **WHEN** `subnet update 10.0.1.0/24 --owner bob --usage external` runs
+- **THEN** the pool has owner `bob` and usage `external`, and keeps site `hq`
+  and ticket `T-1`
+
+### Requirement: Moving a pool is documented
+
+The help of `subnet update` and the registry reference SHALL say that a pool's
+site changes by release and reserve, and what that costs.
+
+#### Scenario: What the command says about moving
+
+- **WHEN** `subnet update --help` runs
+- **THEN** it says that moving a pool is release and reserve, that a retry of
+  the original `subnet allocate --ticket` for the old site then finds no match,
+  because replay needs the same site, and reserves another block or exits 2 with
+  `pool_exhausted` when none is free, that a new `subnet reserve` keeps a ticket only when
+  it is given one, and that the release commits first, so an overlapping pool of
+  another site blocks the new reserve
+
+#### Scenario: A nested pool blocks the new reserve
 
 - **GIVEN** `10.0.0.0/16` and `10.0.1.0/24` are both reserved for `hq`
-- **WHEN** `subnet update 10.0.1.0/24 --new-site lab --yes` runs
-- **THEN** it exits 1 with `registry_collision` and neither pool changes
-
-#### Scenario: A pool with no overlap moves
-
-- **WHEN** a pool that overlaps no other is moved to `lab`
-- **THEN** it is reserved for `lab` and `subnet list` shows `lab`
+- **WHEN** `subnet release 10.0.1.0/24 --yes` and then
+  `subnet reserve 10.0.1.0/24 lab` run
+- **THEN** the release succeeds and the reserve exits 1 with `registry_collision`
 
 ### Requirement: A mapped site ID cannot be reassigned
 
@@ -177,7 +229,7 @@ the stored entry as the matching `reserve` result does.
 
 #### Scenario: Rehearsal
 
-- **WHEN** `subnet update 10.0.0.0/24 --new-site lab --dry-run` runs
+- **WHEN** `subnet update 10.0.0.0/24 --owner bob --dry-run` runs
 - **THEN** it reports the would-be entry with `changed=true` and writes nothing
 
 #### Scenario: Repeating an update

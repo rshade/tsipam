@@ -49,7 +49,7 @@ See `proposal.md` for motivation. What constrains the approach:
 
 Six `update_*` goa methods and `Ledger.Update*` operations. Each takes the key,
 optional metadata to set, a list of fields to clear, and, for reservations, an
-optional new assignment. Each reads the entry inside one `Update` transaction,
+optional new assignment. A pool takes neither a new site nor a ticket. Each reads the entry inside one `Update` transaction,
 fails if it is absent, applies the changes, checks the rules, and puts only a
 changed value.
 
@@ -60,9 +60,10 @@ key is free in between, and history loses the link.
 
 Rules per kind:
 
-- **Subnet pool.** `validateSubnetPoolOverlap` runs against the space's pools
-  with the updated CIDR removed. Nested pools of the old site therefore block a
-  move; a person releases or moves them first. There is no subtree move.
+- **Subnet pool.** Owner, description, usage, and timestamp change; site and
+  ticket do not (owner decision, 2026-12-01). A move is release and reserve, so
+  the overlap rule runs only there and `validateSubnetPoolOverlap` is not reused.
+  There is no subtree move.
 - **Site ID.** A move is refused while a space maps the ID, through
   `refuseMappedSiteID`. A mapping holds its own site label, so allowing the move
   would silently leave the reservation and the 4via6 identity naming different
@@ -70,10 +71,8 @@ Rules per kind:
 - **UDP port.** Only the device changes. The site is half the key.
 - **Tenant and space.** Metadata only. Renaming would rewrite every contained
   key.
-- **Allocation replay.** `subnet allocate --ticket` matches on site and ticket,
-  so a moved or re-ticketed pool replays under its new values. A retry of the
-  command that first allocated it no longer matches and reserves a second block
-  (see Risks).
+- **Allocation replay.** `subnet allocate --ticket` matches on site and ticket.
+  A pool keeps both, so a retry of the command that made it still finds it.
 
 ### D2. Record updates as `reserve` events
 
@@ -283,11 +282,7 @@ pages only, nothing left behind. Verification question 1 names both exceptions.
 
 ## Open Questions
 
-- Changing a pool's site or ticket makes a repeat of the original
-  `subnet allocate --ticket` reserve a second block. Either `subnet update`
-  refuses those two changes, which narrows reassignment for pools, or the
-  behavior stays and the command's help and the registry reference say so. The
-  owner decides before section 1 starts.
+None.
 
 ## Migration Plan
 
@@ -297,12 +292,15 @@ revert; entries an update wrote are ordinary entries.
 Order: the read-only `tsipam ui` (task section 3) goes first, by the owner's
 decision on 2026-11-30. `add-address-spaces` and `add-live-sources`,
 which the other sections need, are archived. `add-serve-tsnet` and
-`add-server-observability` come later and must carry these points:
+`add-server-observability` come later and must carry these points. The container
+deployment is `serve` (owner, 2026-12-01); `tsipam ui` stays the local command,
+and the forms take a `Write` and no guard, so `serve` mounts them:
 
 - Every update is authorized against the stored site or service inside the write
   transaction, as a release is. A metadata or usage change needs `reserve` there;
-  a reassignment also needs `release` there and `reserve` on the new site or
-  service, so the transaction guard must see both. A UDP port's site is part of
-  its key, so a device change is authorized against that site.
+  a reassignment of a site ID or Service address also needs `release` there and
+  `reserve` on the new site or service, so the transaction guard must see both.
+  A UDP port's site is part of its key, so a device change is authorized against
+  that site only.
 - `server-ui` drops "`GET` and `HEAD` only" and its non-goal on writes, and
   passes `Write` built over the authorized endpoints.

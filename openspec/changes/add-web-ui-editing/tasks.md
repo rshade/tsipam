@@ -18,9 +18,9 @@ can merge on its own. Every section ends with
       each `registry-update` metadata scenario pass against every store with
       `-race`, including that a cleared field is gone from the stored entry and,
       for tenants and spaces, that their contents are unchanged
-- [ ] 1.3 Add the reassignment rules: pool overlap excluding the updated CIDR,
-      mapped site ID refused, usage changes, default tenant and space refused;
-      verify `storetest` cases for the nested-pool, mapped-ID, free-pool, and
+- [ ] 1.3 Add the reassignment rules: mapped site ID refused, pool usage
+      changes, pool site and ticket kept, default tenant and space refused;
+      verify `storetest` cases for the mapped-ID, pool-keeps-site-and-ticket, and
       same-value scenarios, and that a SQLite history event holds the before and
       after targets
 - [ ] 1.4 Accept an optional fingerprint on every update, release, unmap, and
@@ -41,8 +41,9 @@ can merge on its own. Every section ends with
       each method, `dry_run`, `stale`, and every error name, and that
       `mise run gen-check` passes
 - [ ] 2.2 Add the six `update` commands with `leafContracts` rows (`mutate`),
-      `bindInputs`, `--new-site`, `--new-service`, `--new-device`, `--usage`,
-      metadata flags, and `--clear`, with `stamps: true` on every update row but
+      `bindInputs`, `--new-site` (site IDs only), `--new-service`, `--new-device`, `--usage`,
+      metadata flags and `--clear` (`subnet update` gets no `--ticket` and refuses
+      `--clear ticket`), with `stamps: true` on every update row but
       `port update`, and `update` pinned as `mutate` in
       `TestCapabilityClassesArePublished`; verify command tests for every
       `registry-update` scenario at the CLI, a dry-run case and an input case per
@@ -62,7 +63,9 @@ can merge on its own. Every section ends with
       both backends, an update and then a release both succeed through the
       loopback, or take the fallback in design.md D3 and record it
 - [ ] 2.6 Document the commands in `README.md`, `docs/reference/exit-codes.md`,
-      and `docs/reference/json-envelope.md`, with smoke cases for the README
+      and `docs/reference/json-envelope.md`, including that moving a pool is
+      release and reserve, after which a retry of the original
+      `subnet allocate --ticket` for the old site finds no match, with smoke cases for the README
       examples; verify `mise run smoke ::: lint-md`
 
 ## 3. `tsipam ui`, read-only
@@ -118,8 +121,8 @@ can merge on its own. Every section ends with
       collision, and the page-policy test (no script or inline style) over the new
       pages
 - [ ] 5.2 Subnet pool reserve, update, and release forms with tenant, space, and
-      usage; verify handler tests including a pool in a named space and the
-      nested-pool refusal
+      usage, without site or ticket on the update form; verify handler tests
+      including a pool in a named space and that an update cannot move a pool
 - [ ] 5.3 Allocation form with the one-time token and `LiveRoutes`, wired from
       the command's `allocationLive`, with the longer response and shutdown
       limits of design.md D6; verify tests for a double and a concurrent
