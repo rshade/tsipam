@@ -6,9 +6,9 @@
 Tailscale first: site IDs, subnet pools, Service VIPs, and listen ports are
 reserved in a registry, and that intent is checked against what the tailnet
 advertises. [`CONTEXT.md`](./CONTEXT.md) sets the boundaries. The short
-version: it never writes to a network it plans, runs no daemon except the
-opt-in `tsipam serve`, and never lets live state rewrite declared intent on
-its own.
+version: it never writes to a network it plans, listens only when you run
+`tsipam serve` or `tsipam ui`, and never lets live state rewrite declared intent
+on its own.
 
 Planning for this module lived in the `tailscale-utils` monorepo until the
 2026-11-16 extraction. Open work moved here; the history stays there.
@@ -25,8 +25,8 @@ File an issue for an item below before picking it up.
 
 ### Shared registry server
 
-Promoted from Parked on 2026-11-20. `CONTEXT.md` now allows `tsipam serve` as
-the one long-running process, under the conditions it lists. Each step is an
+Promoted from Parked on 2026-11-20. `CONTEXT.md` allows `tsipam serve` as a
+long-running process, under the conditions it lists. Each step is an
 OpenSpec change under `openspec/changes/`, listed in dependency order.
 
 - **`refactor-client-server-boundary`** `[M]`, no issue filed, archived:
@@ -47,6 +47,15 @@ Not filed yet, in order after #22:
   `/metrics`, and the read-only web UI, all on the same `svc:tsipam` mux
   and behind the `read` capability. Needs `serve`. The web UI pages landed
   early, unmounted (PR #68, merged 2026-11-29).
+
+### Web UI on one machine
+
+Added 2026-11-30. `add-web-ui-editing` is an OpenSpec change under
+`openspec/changes/`.
+
+- **`add-web-ui-editing`** `[L]`, no issue filed: `tsipam ui` serves the web
+  pages on a loopback address, first read-only. `update` commands and editing
+  from the pages follow.
 
 ### Beyond the tailnet
 
@@ -197,8 +206,8 @@ From [`CONTEXT.md`](./CONTEXT.md):
   listings are read.
   `tsipam serve` joins as a node and advertises a Service the operator
   defined, and edits nothing.
-- No daemon except the opt-in `tsipam serve`; every other command leaves
-  nothing running.
+- No daemon: only `tsipam serve` and the foreground `tsipam ui` listen; every
+  other command leaves nothing running.
 - Live state never writes declared intent without an explicit decision.
 - `gen/` is generated from `design/`, never edited by hand.
 - Policy and address logic come from `tsacl`, not reimplemented here.

@@ -1,6 +1,6 @@
 {{define "content"}}
 {{if not .Registries}}
-<p class="lede">Your grants cover no registry on this server. Run tsipam whoami to see the grants the server found for you.</p>
+<p class="lede">{{if .Local}}There is no registry to show.{{else}}Your grants cover no registry on this server. Run tsipam whoami to see the grants the server found for you.{{end}}</p>
 {{end}}
 {{range .Registries}}
 <section class="registry-summary">

@@ -101,6 +101,8 @@ func printSchema(writer io.Writer, root *cobra.Command) error {
 			"check-policy redacts ipset names, CIDRs, site labels, and registry aliases; drift counts remain visible. " +
 			"registry export documents and registry import reports are sanitized like registry list output, " +
 			"so a sanitized export is for sharing and cannot restore a registry. " +
+			"ui sanitizes the pages it serves; the address it prints, which holds only the run's host name and " +
+			"secret, is not replaced. " +
 			"Set TAILSCALE_SANITIZE_KEY (64 hex characters) for stable tailnet-scoped placeholders; " +
 			"without it placeholders are artifact-scoped.",
 		Flags:    flagSchemaFor(root.Flags()),

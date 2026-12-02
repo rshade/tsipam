@@ -3,7 +3,7 @@
   "version": "tsipam 0.0.0-unknown",
   "schema_version": "1",
   "description": "Allocate and plan Tailscale address space through a local, comment-preserving registry and read-only control-plane inventory.",
-  "sanitization": "TAILSCALE_SANITIZE=off|identity|strict sanitizes rendered output after collection; a non-off environment value overrides --sanitize. Device names, addresses, and routes; device users and hostnames; tailnet routing keys; site names; service identities; reservation owners; reserved subnet CIDRs; reserved service addresses; and UDP-port site and device labels are replaced. Device tags stay visible at identity as policy vocabulary and are redacted at strict. Device OS, authorized, and ephemeral stay visible. UDP port numbers remain visible. strict otherwise matches identity. calc split, positional aggregate, and info output (stateless arithmetic over CLI-supplied CIDRs) is not sanitized because it contains no tailnet-derived data; calc aggregate --from-registry and calc next-free output reflects registry or live-route data and is sanitized. plan/check redact comparison identities and both tailnet sources; numeric site IDs and drift counts remain visible. check-policy redacts ipset names, CIDRs, site labels, and registry aliases; drift counts remain visible. registry export documents and registry import reports are sanitized like registry list output, so a sanitized export is for sharing and cannot restore a registry. Set TAILSCALE_SANITIZE_KEY (64 hex characters) for stable tailnet-scoped placeholders; without it placeholders are artifact-scoped.",
+  "sanitization": "TAILSCALE_SANITIZE=off|identity|strict sanitizes rendered output after collection; a non-off environment value overrides --sanitize. Device names, addresses, and routes; device users and hostnames; tailnet routing keys; site names; service identities; reservation owners; reserved subnet CIDRs; reserved service addresses; and UDP-port site and device labels are replaced. Device tags stay visible at identity as policy vocabulary and are redacted at strict. Device OS, authorized, and ephemeral stay visible. UDP port numbers remain visible. strict otherwise matches identity. calc split, positional aggregate, and info output (stateless arithmetic over CLI-supplied CIDRs) is not sanitized because it contains no tailnet-derived data; calc aggregate --from-registry and calc next-free output reflects registry or live-route data and is sanitized. plan/check redact comparison identities and both tailnet sources; numeric site IDs and drift counts remain visible. check-policy redacts ipset names, CIDRs, site labels, and registry aliases; drift counts remain visible. registry export documents and registry import reports are sanitized like registry list output, so a sanitized export is for sharing and cannot restore a registry. ui sanitizes the pages it serves; the address it prints, which holds only the run's host name and secret, is not replaced. Set TAILSCALE_SANITIZE_KEY (64 hex characters) for stable tailnet-scoped placeholders; without it placeholders are artifact-scoped.",
   "flags": [
     {
       "name": "dry-run",
@@ -1355,6 +1355,33 @@
         {
           "name": "ticket",
           "usage": "tracking ticket or issue reference for this reservation",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "ui",
+      "summary": "Serve the registry as web pages on this machine until interrupted.",
+      "usage": "ui",
+      "flags": [
+        {
+          "name": "listen",
+          "usage": "127.0.0.1 or [::1] and a port, listened on at both; port 0 picks a free one",
+          "default": "127.0.0.1:0"
+        },
+        {
+          "name": "registry",
+          "usage": "registry URL: file://\u003cdirectory\u003e or sqlite://\u003cpath\u003e (default: $TSIPAM_REGISTRY, or \"file://.\"); mutually exclusive with --registry-dir",
+          "default": ""
+        },
+        {
+          "name": "registry-dir",
+          "usage": "directory holding \u003ctailnet\u003e.ipam.hujson registry files",
+          "default": "."
+        },
+        {
+          "name": "tailnet",
+          "usage": "routing/storage key for the registry (default: $TAILSCALE_TAILNET, or \"local\")",
           "default": ""
         }
       ]

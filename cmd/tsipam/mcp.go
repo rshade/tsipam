@@ -18,7 +18,7 @@ func newMCPServerCommand(root *cobra.Command, state *commandState) *cobra.Comman
 	return &cobra.Command{
 		Use:   commandMCPServer,
 		Short: "Serve the commands to an MCP client over stdin and stdout.",
-		Long: "Serve every leaf command except check as a tool to an MCP client on this machine.\n\n" +
+		Long: "Serve every leaf command except check and ui as a tool to an MCP client on this machine.\n\n" +
 			"The client starts this command as a child, speaks the Model Context Protocol on its\n" +
 			"stdin and stdout, and ends it by closing stdin. It opens no network listener, and logs\n" +
 			"go to stderr. The client gets the caller's own authority: it can read any registry or\n" +
@@ -51,13 +51,14 @@ func refuseCallFlags(cmd *cobra.Command) error {
 	return nil
 }
 
-// excludeTools keeps the root and check out of the tool list. A failed call
-// returns no result, so check would report drift without its rows; plan returns
-// the same report as a result.
+// excludeTools keeps the root, check, and ui out of the tool list. A failed
+// call returns no result, so check would report drift without its rows; plan
+// returns the same report as a result. ui opens a listener and runs until it is
+// interrupted, which a tool call must not do.
 func excludeTools(root *cobra.Command) {
 	mcp.Exclude(root)
 	for _, cmd := range root.Commands() {
-		if cmd.Name() == commandCheck {
+		if cmd.Name() == commandCheck || cmd.Name() == commandUI {
 			mcp.Exclude(cmd)
 		}
 	}

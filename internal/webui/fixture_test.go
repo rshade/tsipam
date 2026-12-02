@@ -256,6 +256,8 @@ type options struct {
 	level  sanitize.Level
 	keyHex string
 	drift  map[string]webui.Drift
+	// local is a host that serves the person who started it.
+	local bool
 	// driftErr fails every drift read the grant allows.
 	driftErr error
 	history  []*ipam.RegistryEvent
@@ -279,6 +281,7 @@ func server(t *testing.T, svc *registryService, opts options) http.Handler {
 		api = opts.api(api)
 	}
 	cfg := webui.Config{
+		Local:      opts.local,
 		API:        scopedAPI{api: api, grant: opts.grant},
 		Tailnets:   func(context.Context) ([]string, error) { return []string{alias, lab}, nil },
 		Redact:     set,

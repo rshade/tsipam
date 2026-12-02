@@ -70,20 +70,20 @@ can merge on its own. Every section ends with
 
 ## 3. `tsipam ui`, read-only
 
-- [ ] 3.1 Amend `CONTEXT.md` (identity text, the daemon hard no and its
+- [x] 3.1 Amend `CONTEXT.md` (identity text, the daemon hard no and its
       conditions, interaction model, Verification question 1), `AGENTS.md`, and
       `ROADMAP.md`; verify each names `serve` and `ui` as the only listeners and
       `mise run lint-md` passes
-- [ ] 3.2 Add `internal/localui` (server role): loopback-only address parsing,
+- [x] 3.2 Add `internal/localui` (server role): loopback-only address parsing,
       both loopback addresses on one port, per-run host name and secret, `Host`
       check, cookie exchange, and graceful shutdown; verify tests for wildcard
       and host-name addresses, a held loopback address, a foreign
       `Host`, no cookie, a wrong and an old-run cookie, the redirect dropping the
       key, and that no log line contains the secret
-- [ ] 3.3 Add a loopback-backed `*ipam.Client` and the `ui` wiring in
+- [x] 3.3 Add a loopback-backed `*ipam.Client` and the `ui` wiring in
       `target.go`, with its `commandExceptions` entries; verify
       `boundary_test.go` passes and a test lists reservations through that client
-- [ ] 3.4 Add the `ui` command (flags, `leafContracts` row, `mcp.Exclude`,
+- [x] 3.4 Add the `ui` command (flags, `leafContracts` row, `mcp.Exclude`,
       registry-exists check, one envelope with the URL kept
       through sanitization, interrupt as success, one tailnet, no drift source,
       sanitize level passed to the pages), read-only for now. `ui` blocks, so
@@ -93,7 +93,7 @@ can merge on its own. Every section ends with
       tests for each `local-web-ui` startup, selection, output, and interrupt
       scenario, `--strict` included, a span test (not parallel) showing no secret, a termination-signal
       test leaving no lock file, and that the tool list excludes `tsipam-ui`
-- [ ] 3.5 Add `docs/how-to/use-the-web-ui.md` with the security limits from
+- [x] 3.5 Add `docs/how-to/use-the-web-ui.md` with the security limits from
       design.md, and a smoke case that starts `ui`, fetches the overview with the
       printed address, and interrupts it; verify `mise run smoke ::: lint-md`
 

@@ -117,6 +117,7 @@ type overviewPage struct {
 	Nav
 
 	Title      string
+	Local      bool
 	Registries []Summary
 }
 
@@ -126,7 +127,7 @@ func (s *server) overview(w http.ResponseWriter, r *http.Request) {
 		s.readFailed(w, "overview", err)
 		return
 	}
-	page := overviewPage{Title: "Registries"}
+	page := overviewPage{Title: "Registries", Local: s.cfg.Local}
 	for _, t := range tailnets {
 		v := s.view(r.Context(), t)
 		summary := Summary{Nav: t.nav("overview"), View: v, PoolsIncomplete: v.PoolsIncomplete()}
@@ -161,13 +162,14 @@ type spacesPage struct {
 	Nav
 
 	Title  string
+	Local  bool
 	View   *View
 	Tenant string
 }
 
 func (s *server) spaces(w http.ResponseWriter, r *http.Request, t *tailnet) {
 	v := s.view(r.Context(), t)
-	page := spacesPage{Nav: t.nav("spaces"), Title: "Tenants and spaces", View: v}
+	page := spacesPage{Nav: t.nav("spaces"), Title: "Tenants and spaces", Local: s.cfg.Local, View: v}
 	if wanted := r.URL.Query().Get("tenant"); wanted != "" {
 		page.Tenant = wanted
 		v.Tenants = onlyTenant(v.Tenants, wanted)
@@ -296,6 +298,7 @@ const (
 	routesNoRun      = "no completed drift run covers this registry"
 	routesHidden     = "your grant does not cover the live routes"
 	routesUnreadable = "the latest drift run could not be read"
+	routesLocal      = "no comparison with the live tailnet runs here"
 )
 
 // liveRoutes returns the routes of the latest complete drift run, or why there
@@ -304,6 +307,8 @@ func (s *server) liveRoutes(r *http.Request, t *tailnet) ([]netip.Prefix, string
 	switch {
 	case !t.whole:
 		return nil, routesHidden
+	case s.cfg.Local:
+		return nil, routesLocal
 	case s.cfg.Drift == nil:
 		return nil, routesNoRun
 	}
@@ -388,6 +393,7 @@ type driftPage struct {
 	Nav
 
 	Title       string
+	Local       bool
 	Configured  bool
 	Complete    bool
 	Stale       bool
@@ -407,7 +413,7 @@ func (s *server) drift(w http.ResponseWriter, r *http.Request, t *tailnet) {
 		s.fail(w, http.StatusForbidden)
 		return
 	}
-	page := driftPage{Nav: t.nav("drift"), Title: "Drift"}
+	page := driftPage{Nav: t.nav("drift"), Title: "Drift", Local: s.cfg.Local}
 	if s.cfg.Drift == nil {
 		s.render(w, http.StatusOK, "drift", page)
 		return

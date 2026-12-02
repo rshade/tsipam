@@ -37,6 +37,8 @@ length of one invocation (`internal/loopback`). A local call and a remote
 call therefore share one transport, encoding, and validation path. The
 planned `tsipam serve` puts that same generated server on the tailnet as a
 Tailscale Service, and remote mode swaps the Unix socket for an HTTPS client.
+`tsipam ui` shows one registry tailnet as web pages on a loopback address, and
+its pages read through the same generated client.
 
 ## Technical Boundaries ("Hard No's")
 
@@ -53,10 +55,10 @@ Crossing one of these is a bug, not a trade-off.
   tagged node and advertises `svc:tsipam`, but the operator defines that Service,
   its tags, and its grants; `tsipam` never edits policy, Service
   definitions, routes, or devices.
-- **No daemon, except `tsipam serve`.** Every other command leaves nothing
-  running: no listener, no PID file, no supervision. `tsipam serve` is the
-  one long-running process (decided 2026-11-20, specified in the
-  `add-serve-tsnet` OpenSpec change), and it holds to these conditions:
+- **No daemon. Only `tsipam serve` and `tsipam ui` listen.** Every other
+  command leaves nothing running: no listener, no PID file, no supervision.
+  `tsipam serve` (decided 2026-11-20, specified in the `add-serve-tsnet`
+  OpenSpec change) holds to these conditions:
   - It starts only when run explicitly. No command spawns it, and a command
     talks to it only when given `--server` or `TSIPAM_SERVER`. Local mode
     stays the default.
@@ -68,6 +70,18 @@ Crossing one of these is a bug, not a trade-off.
     authorized by a grant app capability. No matching grant means deny;
     nothing is trusted from HTTP headers.
   - It runs one replica against a SQLite registry and refuses `file://`.
+
+  `tsipam ui` (decided 2026-11-30, specified in the `add-web-ui-editing`
+  OpenSpec change) holds to these conditions:
+  - It starts only when run explicitly, runs in the foreground, and ends when
+    interrupted, terminated, or its terminal closes. It leaves no process, PID
+    file, or lock behind.
+  - It listens on the loopback addresses and nowhere else.
+  - Every request needs the secret of that run, under a host name made for that
+    run; any other host name is refused. It has no caller identity: whoever holds the secret
+    has the authority of the user who started it.
+  - It serves the web pages of one registry tailnet and no API. The pages are
+    read-only until editing from that change ships.
 
   `tsipam mcp-server` is not a daemon: an MCP client starts it as a child,
   it speaks only over that client's stdio, opens no listener, and exits when
@@ -120,8 +134,9 @@ literal `local`.
   credentials (`TAILSCALE_API_KEY` or an OAuth client) for the live commands;
   `calc` and the registry commands need none. An MCP client on the same
   machine reaches the same commands as tools over the stdio of
-  `tsipam mcp-server`. Planned: HTTPS requests from tailnet callers to
-  `tsipam serve` through `svc:tsipam`.
+  `tsipam mcp-server`. A browser on the same machine reaches `tsipam ui` over
+  loopback HTTP. Planned: HTTPS requests from tailnet callers to `tsipam serve`
+  through `svc:tsipam`.
 - **Outbound:** read-only Tailscale API calls; read-only calls to the networks
   a space's sources observe (for `aws-vpc`, the EC2 API of one region), with the
   credentials of the provider's standard environment; reads and writes of the
@@ -138,8 +153,9 @@ literal `local`.
 Ask these of any proposed feature:
 
 1. Does it write to the tailnet or to any other network it plans, or keep a
-   process running after the command exits? If so, it violates a hard no,
-   unless it is `tsipam serve` acting within the conditions above.
+   process running after the command exits? Does it open a listener? If so, it
+   violates a hard no, unless it is `tsipam serve` or `tsipam ui` acting within
+   the conditions above.
 2. Does it detect collisions in what is already live, or author policy? If
    so, it belongs in `tailnet-audit` or `tsacl`.
 3. Does it change a command, flag, exit code, the JSON envelope, or the

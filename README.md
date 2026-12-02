@@ -60,6 +60,7 @@ space before it is advertised and compares those reservations with live use.
     - [`registry history`](#registry-history)
     - [`registry export`](#registry-export)
     - [`registry import <file>`](#registry-import-file)
+    - [`ui`](#ui)
   - [Inputs by position or by flag](#inputs-by-position-or-by-flag)
   - [Preview, approve, and retry](#preview-approve-and-retry)
   - [Registry format](#registry-format)
@@ -90,6 +91,8 @@ help with; this README stays the command and flag reference.
     registry between concurrent writers and keep an audit history.
   - [Use tsipam from an MCP client](./docs/how-to/use-from-an-mcp-client.md):
     serve the commands to an agent as tools, over stdio.
+  - [Look at a registry in a browser](./docs/how-to/use-the-web-ui.md): serve
+    read-only pages from your own machine.
   - [Smoke-test a release](./docs/how-to/release-smoke.md): exercise a built
     binary and the release archives before merging a release PR.
 - Reference
@@ -1108,6 +1111,25 @@ tsipam registry import snapshot.hujson --merge --tailnet staging
 
 See [Export and import a registry](./docs/how-to/export-and-import-a-registry.md)
 for moving a file registry into SQLite and back.
+
+#### `ui`
+
+Serves one registry tailnet as read-only web pages on this machine, for tenants
+and spaces, reservations, pool usage, and history. It prints the address to open,
+which holds a secret made for that run, and serves until interrupted or
+terminated, or until its terminal closes.
+
+```bash
+tsipam ui
+tsipam ui --registry-dir /etc/tsipam --tailnet production
+tsipam ui --listen 127.0.0.1:8080
+```
+
+It listens on the loopback addresses only, under a host name ending in
+`.localhost` that your browser resolves to this machine. The pages never read the
+tailnet, so no credentials are needed. Whoever has the address can read the
+registry, so do not share it. See [Look at a registry in a browser](./docs/how-to/use-the-web-ui.md)
+for its limits.
 
 ### Inputs by position or by flag
 

@@ -13,6 +13,13 @@ type stampedResult struct {
 	ReservedAt string `json:"reserved_at" ax:"nondeterministic"`
 }
 
+// servedResult is the result of a command that serves: its address holds the
+// port it was given and the run's secret, and its message gives that address.
+type servedResult struct {
+	URL     string `json:"url"     ax:"nondeterministic"`
+	Message string `json:"message" ax:"nondeterministic"`
+}
+
 // steadyResult is a result no field of which varies between identical runs.
 type steadyResult struct{}
 
@@ -24,6 +31,8 @@ type leafContract struct {
 	class ax.Capability
 	// stamps is true when the command can stamp reserved_at.
 	stamps bool
+	// serves is true when the command prints an address and serves it.
+	serves bool
 }
 
 func (c leafContract) writes() bool { return c.class != "" && c.class != ax.CapabilityReadOnly }
@@ -71,6 +80,7 @@ func leafContracts() map[string]leafContract {
 		commandPlan:            {class: ax.CapabilityReadOnly},
 		commandCheck:           {class: ax.CapabilityReadOnly},
 		commandCheckPolicy:     {class: ax.CapabilityReadOnly},
+		commandUI:              {class: ax.CapabilityMutate, serves: true},
 	}
 }
 
@@ -83,10 +93,13 @@ func declareContracts(root *cobra.Command) {
 			return
 		}
 		mustDeclare(ax.DeclareCapability(cmd, contract.class, ""))
-		if contract.stamps {
+		switch {
+		case contract.stamps:
 			ax.WithNonDeterministicFields[stampedResult](cmd)
-			return
+		case contract.serves:
+			ax.WithNonDeterministicFields[servedResult](cmd)
+		default:
+			ax.WithNonDeterministicFields[steadyResult](cmd)
 		}
-		ax.WithNonDeterministicFields[steadyResult](cmd)
 	})
 }

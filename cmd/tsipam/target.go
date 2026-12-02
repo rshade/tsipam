@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net/netip"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -13,14 +14,18 @@ import (
 	ipamclient "github.com/rshade/tsipam/gen/http/ipam/client"
 	"github.com/rshade/tsipam/internal/devices"
 	"github.com/rshade/tsipam/internal/diagnostics"
+	"github.com/rshade/tsipam/internal/ipamconn"
 	"github.com/rshade/tsipam/internal/ipamhttp"
 	"github.com/rshade/tsipam/internal/ipamsvc"
+	"github.com/rshade/tsipam/internal/localui"
 	"github.com/rshade/tsipam/internal/loopback"
+	"github.com/rshade/tsipam/internal/redact"
 	"github.com/rshade/tsipam/internal/registry"
 	"github.com/rshade/tsipam/internal/registry/backend"
 	"github.com/rshade/tsipam/internal/sources"
 	"github.com/rshade/tsipam/internal/sources/catalog"
 	"github.com/rshade/tsipam/internal/sources/collect"
+	"github.com/rshade/tsipam/internal/webui"
 )
 
 const (
@@ -126,6 +131,67 @@ func (t registryTarget) owns(path string) bool {
 	return t.selector.Owns(path)
 }
 
+// webPages is one run of the web pages.
+type webPages struct {
+	// tailnet is the one registry the pages show.
+	tailnet   string
+	listen    netip.AddrPort
+	redaction *redact.Set
+	// announce tells the person the address that opens the pages.
+	announce func(address string) error
+}
+
+// parseListenAddress reads the address the web pages listen on.
+func parseListenAddress(value string) (netip.AddrPort, error) {
+	address, err := localui.ParseListen(value)
+	return address, invalidInput(err)
+}
+
+// serveWeb serves the registry's pages until ctx ends. Nothing is listened on
+// until the registry has been read, and the pages read it through the same
+// client a command uses.
+func (t registryTarget) serveWeb(ctx context.Context, pages webPages) error {
+	if err := t.requireRegistry(ctx, pages.tailnet); err != nil {
+		return err
+	}
+	return t.run(ctx, func(ctx context.Context, client *ipamclient.Client) error {
+		handler, err := webui.New(webui.Config{
+			API: ipamconn.Methods(client),
+			Tailnets: func(context.Context) ([]string, error) {
+				return []string{pages.tailnet}, nil
+			},
+			Redact: pages.redaction, Logger: t.logger, Local: true,
+		})
+		if err != nil {
+			return err
+		}
+		server, err := localui.Listen(ctx, pages.listen, t.logger)
+		if err != nil {
+			return err
+		}
+		if err = pages.announce(server.URL()); err != nil {
+			return errors.Join(err, server.Close())
+		}
+		return server.Serve(ctx, handler)
+	})
+}
+
+// requireRegistry fails, as a list command would, when the registry cannot be
+// read at all: absent, unreadable, or one this tsipam must not open. A broken
+// map does not stop it, because the pages report that themselves.
+func (t registryTarget) requireRegistry(ctx context.Context, tailnet string) error {
+	store, closeStore, err := t.openStore()
+	if err != nil {
+		return err
+	}
+	defer closeStore()
+	err = store.View(ctx, tailnet, registry.TxOptions{}, func(registry.Snapshot) error { return nil })
+	if err != nil {
+		return &registryReadError{err: err}
+	}
+	return nil
+}
+
 // locations lists the filesystem names that identify the registry, for the
 // sanitizer.
 func (t registryTarget) locations(tailnet string) []string {
@@ -146,11 +212,19 @@ func (t registryTarget) identities(ctx context.Context, tailnet string, rehearsi
 }
 
 func (t registryTarget) openLedger() (*registry.Ledger, func(), error) {
+	store, closeStore, err := t.openStore()
+	if err != nil {
+		return nil, nil, err
+	}
+	return registry.NewLedger(store, t.logger), closeStore, nil
+}
+
+func (t registryTarget) openStore() (registry.Store, func(), error) {
 	store, err := backend.Open(t.selector, t.logger)
 	if err != nil {
 		return nil, nil, err
 	}
-	return registry.NewLedger(store, t.logger), func() {
+	return store, func() {
 		closer, ok := store.(io.Closer)
 		if !ok {
 			return

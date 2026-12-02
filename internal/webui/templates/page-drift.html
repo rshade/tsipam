@@ -1,5 +1,7 @@
 {{define "content"}}
-{{if not .Configured}}
+{{if .Local}}
+<p class="lede">No scheduled comparison runs here. Run tsipam plan to compare the registry with the live tailnet.</p>
+{{else if not .Configured}}
 <p class="lede">This registry is not a drift target. Start the server with --drift-tailnet to compare it with the live tailnet on a schedule.</p>
 {{else}}
 {{if .Stale}}

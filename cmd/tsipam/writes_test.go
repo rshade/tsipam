@@ -170,7 +170,8 @@ func TestEveryWriteHasADryRunCase(t *testing.T) {
 	t.Parallel()
 	var writes []string
 	for name, contract := range leafContracts() {
-		if contract.writes() {
+		// ui serves until interrupted, so TestUIDryRunChangesNothing rehearses it.
+		if contract.writes() && name != commandUI {
 			writes = append(writes, name)
 		}
 	}
@@ -187,7 +188,7 @@ func TestCapabilityClassesArePublished(t *testing.T) {
 	for name, contract := range leafContracts() {
 		want := "read-only"
 		switch name[strings.LastIndex(name, " ")+1:] {
-		case "reserve", "map", "add":
+		case "reserve", "map", "add", commandUI:
 			want = "mutate"
 		case "allocate":
 			want = "create"

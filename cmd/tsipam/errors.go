@@ -98,6 +98,13 @@ type collectionError struct {
 func (e *collectionError) Error() string { return e.err.Error() }
 func (e *collectionError) Unwrap() error { return e.err }
 
+// registryReadError is a registry this process could not read before serving
+// it.
+type registryReadError struct{ err error }
+
+func (e *registryReadError) Error() string { return e.err.Error() }
+func (e *registryReadError) Unwrap() error { return e.err }
+
 // policyReadError reports that a policy could not be read for comparison.
 type policyReadError struct{ err error }
 
@@ -191,6 +198,9 @@ func classifyCommandError(err error) failure {
 	}
 	if _, ok := errors.AsType[*outputError](err); ok {
 		return failure{code: codeOutputFailed}
+	}
+	if _, ok := errors.AsType[*registryReadError](err); ok {
+		return failure{code: codeRegistryFailed}
 	}
 	// A registry method answers a fault it does not declare with a status the
 	// generated client cannot decode.
